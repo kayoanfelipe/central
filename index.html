@@ -3183,6 +3183,7 @@
     const af = e.target.closest('[data-anf]'); if (af) { e.preventDefault(); e.stopPropagation(); anelFiltro = af.dataset.anf; renderMembros(); return; }
     const an = e.target.closest('[data-anel]'); if (an) { e.stopPropagation(); salvaMembro(an.dataset.anel, 'anel', an.dataset.v).then(() => toast(`Anel: ${ANEL[an.dataset.v].toLowerCase()}`)); return; }
     // O link "ficha" da lista de contratos é <a href="#">: sem o preventDefault, a página voltava para o Hoje.
+    const ap = e.target.closest('[data-apl]'); if (ap) { e.preventDefault(); e.stopPropagation(); openApl(ap.dataset.apl); return; }
     const op = e.target.closest('[data-open]'); if (op) { e.preventDefault(); e.stopPropagation(); openMembro(op.dataset.open); }
   }, true);
 
@@ -3271,6 +3272,13 @@
   // Convidado: nome e WhatsApp vêm da aplicação que ele fez pelo link (aplicacao_id, migração 55).
   const aplDoConvite = c => c.aplicacao_id ? apls.find(a => a.id === c.aplicacao_id) : null;
   const convidadoNome = c => (aplDoConvite(c) || {}).nome || '';
+  // Ficha do convidado: a aplicação guarda membro_id quando ele entra; sem isso, procura a ficha de status Convidado com o mesmo nome.
+  function fichaDoConvidado(c) {
+    const a = aplDoConvite(c); if (a && a.membro_id && byId(a.membro_id)) return a.membro_id;
+    const nm = norm(convidadoNome(c) || '').replace(/\s+/g, ' ').trim(); if (!nm) return null;
+    const m = membros.find(x => x.status === 'convidado' && norm(x.nome).replace(/\s+/g, ' ').trim() === nm);
+    return m ? m.id : null;
+  }
   const somaMeses = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
   // Ações depois da curadoria: liberar os 3 meses, encerrar e dar +3 meses para quem convidou (convite_membro_bonus).
   const cmBotoes = c => (c.status === 'aprovado' ? `<button class="abtn pri" data-cmlib="${c.id}">Liberar acesso</button>` : '')
@@ -3314,7 +3322,9 @@
     const linha = c => {
       const a = aplDoConvite(c), wa = a ? waLink(a.whatsapp) : '', d = dFim(c);
       const sit = c.status === 'ativo' && c.fim ? `<span class="${d < 0 ? 'late' : ''}">${d < 0 ? `Terminou há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'Termina hoje' : `Termina em ${d} ${d === 1 ? 'dia' : 'dias'}`}</span> · de ${dataBR(c.inicio)} a ${dataBR(c.fim)}` : (CMST[c.status] || c.status) + (c.aberturas && ['gerado', 'aberto'].includes(c.status) ? ` · aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}` : '');
-      return `<div class="arow"><button class="anm" data-open="${c.membro_id}"><b>${esc(convidadoNome(c) || c.para || 'Convite ainda sem convidado')}</b><span>Convidado por ${esc(c.membro_nome)}${c.onde ? ' · ' + esc(c.onde) : ''} · ${sit}${c.bonus_em ? ' · +3 meses já dados' : ''}</span></button>
+      // Clicar no nome abre a ficha do convidado (28/11/2026). Sem ficha ainda, abre a aplicação dele; sem aplicação, a ficha de quem convidou (onde está o link).
+      const fid = fichaDoConvidado(c), alvo = fid ? `data-open="${fid}"` : a ? `data-apl="${a.id}"` : `data-open="${c.membro_id}"`;
+      return `<div class="arow"><button class="anm" ${alvo}><b>${esc(convidadoNome(c) || c.para || 'Convite ainda sem convidado')}</b><span>Convidado por ${esc(c.membro_nome)}${c.onde ? ' · ' + esc(c.onde) : ''} · ${sit}${c.bonus_em ? ' · +3 meses já dados' : ''}</span></button>
         <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${cmBotoes(c)}</span></div>`;
     };
     $('#mgrid').innerHTML = (g.length ? g.map(([k, t, xs]) => `<section class="agrp${k === 'atrasado' ? ' atrasado' : ''}"><h3>${t} <span>${xs.length}</span></h3>${xs.map(linha).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhum convidado de membro ainda. O convite é gerado na ficha do membro, em Convite de membro.</div>')
