@@ -1047,10 +1047,13 @@
       <div class="kwarn" id="k-valaviso" hidden></div>
       <div class="sec">Pagamento combinado na call</div>
       <div class="fields">
-        <label class="fld"><span>Meio de pagamento</span><select name="meio" class="sel"><option value="">Escolha</option><option value="pix">Pix ou transferência</option><option value="link">Link de pagamento (cartão)</option><option value="cripto">Criptomoeda</option><option value="payoneer">Payoneer</option><option value="lootrush">LootRush</option></select></label>
-        <label class="fld"><span>Condições combinadas</span><input name="condicoes" maxlength="300" placeholder="Ex.: à vista até 20/11 ou 10x no cartão pelo link"></label>
+        <label class="fld"><span>Forma de pagamento</span><select name="forma_pg" class="sel"><option value="">Escolha</option><option value="vista_pix">À vista no Pix</option><option value="vista_cartao">À vista no cartão</option><option value="vista_cripto">À vista em cripto</option><option value="parc_cartao">Parcelado no cartão</option><option value="contrato_3x">3 vezes no contrato</option></select></label>
+        <label class="fld" id="k-parcwrap" hidden><span>Parcelas no cartão</span><select name="parc_pg" class="sel"><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10" selected>10x</option><option value="11">11x</option><option value="12">12x</option></select></label>
+        <label class="fld"><span id="k-venclbl">Pagar até</span><input name="venc_pg" type="date"></label>
+        <input type="hidden" name="meio">
+        <label class="fld" style="grid-column:1/-1"><span>Como vai escrito no contrato</span><input name="condicoes" maxlength="300" placeholder="Escolha a forma e a data"></label>
       </div>
-      <div class="venc">Vai escrito no contrato (cláusula 5.3). O membro só vê, não muda.</div></div>
+      <div class="venc" id="k-pgtxt">Vai escrito no contrato (cláusula 5.3). O texto se monta sozinho; dá para ajustar. O membro só vê, não muda.</div></div>
       <div id="k-dados" hidden>
         <div class="sec">Dados pessoais</div>
         <div class="fields">
@@ -2120,8 +2123,8 @@
   // A renovação é R$ 15 mil.
   const PLANO_NOVO = { plano: 'R$ 30.000 · pagamento combinado na call', valor_renovacao: 15000 };
   const VALOR_ENTRADA = 30000;
-  const MEIO_TXT = { pix: 'Pix ou transferência', link: 'Link de pagamento (cartão)', cripto: 'Criptomoeda', payoneer: 'Payoneer', lootrush: 'LootRush' };
-  const MEIO_CURTO = { pix: 'Pix', link: 'link de pagamento', cripto: 'cripto', payoneer: 'Payoneer', lootrush: 'LootRush' };
+  const MEIO_TXT = { pix: 'Pix ou transferência', link: 'Link de pagamento (cartão)', cripto: 'Criptomoeda', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3 vezes no contrato' };
+  const MEIO_CURTO = { pix: 'Pix', link: 'link de pagamento', cripto: 'cripto', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3x no contrato' };
   const waLink = t => { let d = String(t || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; };
   // Conexões de um membro: as que estão na ficha dele e as que outros fizeram citando ele.
   function conexoesDe(id) {
@@ -3546,7 +3549,7 @@
     const f = $('#kform'); f.reset(); document.querySelectorAll('#kform .bad').forEach(x => x.classList.remove('bad')); $('#k-erro').textContent = ''; $('#k-res').innerHTML = '';
     f.modo.value = 'membro'; f.mnome.value = m ? m.nome : ''; f.mtel.value = m ? (m.telefone || '') : ''; f.nome.value = m ? m.nome : ''; f.email.value = m ? (m.email || '') : ''; f.tel.value = m ? (m.telefone || '') : '';
     $('#k-para').textContent = kFicha ? `Fica ligado à ficha de ${m.nome}.` : apl ? `Para ${apl.nome}, da aplicação. Depois do aceite, dá para criar a ficha com um toque.` : 'Depois do aceite, dá para criar a ficha do membro com um toque.';
-    kApl = apl || null; K_APL.forEach(k => { delete f[k].dataset.ok; }); kMarcaApl(); f.tipo.value = kFicha && !apl ? 'renovacao' : 'entrada'; K_PADRAO = K_TIPOS[f.tipo.value]; kTrava(true); kTipo(); kConfFecha();
+    kPgCond(); kApl = apl || null; K_APL.forEach(k => { delete f[k].dataset.ok; }); kMarcaApl(); f.tipo.value = kFicha && !apl ? 'renovacao' : 'entrada'; K_PADRAO = K_TIPOS[f.tipo.value]; kTrava(true); kTipo(); kConfFecha();
     kSyncEnd(); kModo(); sheetOn($('#ksheet')); $('#ksheet .body').scrollTop = 0;
   }
   /* E-mail e WhatsApp que vieram da aplicação: marcados até serem conferidos. */
@@ -3583,13 +3586,37 @@
   const rs2 = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function kTrava(on) {
     const f = $('#kform'); if (on) Object.entries(K_PADRAO).forEach(([k, v]) => { f[k].value = v; });
-    Object.keys(K_PADRAO).forEach(k => { f[k].readOnly = on; }); $('#k-mudar').textContent = on ? 'Mudar valores' : 'Voltar ao padrão'; kValAviso();
+    Object.keys(K_PADRAO).forEach(k => { f[k].readOnly = on; }); $('#k-mudar').textContent = on ? 'Mudar valores' : 'Voltar ao padrão'; kValAviso(); if (typeof kPgCond === 'function' && f.forma_pg) kPgCond();
   }
   function kValAviso() {
     const f = $('#kform'), dif = Object.keys(K_PADRAO).filter(k => Number(f[k].value) !== K_PADRAO[k]);
     $('#k-valaviso').hidden = !dif.length; $('#k-valtxt').hidden = !!dif.length;
     if (dif.length) $('#k-valaviso').innerHTML = `<b>Valores diferentes do padrão.</b> ${dif.map(k => k === 'anual' ? `Valor do contrato ${rs2(f.anual.value)} (padrão ${rs2(K_PADRAO.anual)})` : `Renovação de ${rs2(f.renovacao.value)} (padrão ${rs2(K_PADRAO.renovacao)})`).join('. ')}.`;
   }
+  // Forma de pagamento (30/11/2026): à vista no Pix, no cartão ou em cripto; parcelado no cartão; ou 3 vezes no contrato (3 parcelas mensais).
+  // A plataforma não importa: o meio guardado é pix, link, cripto ou parcelado3, e o texto da cláusula 5.3 se monta aqui.
+  const PG_MEIO = { vista_pix: 'pix', vista_cartao: 'link', vista_cripto: 'cripto', parc_cartao: 'link', contrato_3x: 'parcelado3' };
+  function kParcelas3(total, iso) {
+    const c = Math.round(Number(total) * 100), base = Math.floor(c / 3), ult = c - base * 2;
+    const dia = Number(iso.slice(8, 10)), datas = [0, 1, 2].map(i => { const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + i, 1, 12); const fim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(dia, fim)); return kIso(d); });
+    return { valores: [base / 100, base / 100, ult / 100], datas };
+  }
+  function kPgCond() {
+    const f = $('#kform'), fp = f.forma_pg.value, d = f.venc_pg.value;
+    f.meio.value = PG_MEIO[fp] || '';
+    $('#k-parcwrap').hidden = fp !== 'parc_cartao';
+    $('#k-venclbl').textContent = fp === 'contrato_3x' ? '1ª parcela em' : fp === 'parc_cartao' ? 'Compra no cartão até' : 'Pagar até';
+    if (!fp || !d) { f.condicoes.value = ''; return; }
+    const db = kDataBr(d);
+    if (fp === 'parc_cartao') f.condicoes.value = `parcelado em ${f.parc_pg.value} vezes, com a compra feita até ${db}`;
+        else if (fp === 'contrato_3x') {
+      const { valores: v, datas } = kParcelas3(f.anual.value, d), igual = v[0] === v[2];
+      f.condicoes.value = `${igual ? `de ${rs2(v[0])} cada` : `de ${rs2(v[0])}, ${rs2(v[1])} e ${rs2(v[2])}`}, com vencimento em ${kDataBr(datas[0])}, ${kDataBr(datas[1])} e ${kDataBr(datas[2])}`;
+    } else f.condicoes.value = `à vista, até ${db}`;
+  }
+  ['forma_pg', 'parc_pg', 'venc_pg'].forEach(k => $('#kform')[k].addEventListener('change', kPgCond));
+  $('#kform').venc_pg.addEventListener('input', kPgCond);
+  $('#kform').anual.addEventListener('input', kPgCond);
   $('#k-mudar').addEventListener('click', () => { const f = $('#kform'); if (f.anual.readOnly) { kTrava(false); f.anual.focus(); } else kTrava(true); kConfFecha(); });
   ['anual', 'renovacao'].forEach(k => $('#kform')[k].addEventListener('input', kValAviso));
   /* Confirmação antes de gerar o link. Qualquer mudança no formulário fecha o resumo. */
@@ -3681,13 +3708,14 @@
     if (adm && f.cpf.value && !kCpfOk(f.cpf.value)) { falta.push('cpf'); msg = 'Confira o CPF do membro.'; }
     if (adm && pj && f.rep_cpf.value && !kCpfOk(f.rep_cpf.value)) { falta.push('rep_cpf'); msg = msg || 'Confira o CPF de quem assina pela empresa.'; }
     if (adm && pj && f.cnpj.value && !kCnpjOk(f.cnpj.value)) { falta.push('cnpj'); msg = msg || 'Confira o CNPJ.'; }
-    if (!f.meio.value) { falta.push('meio'); msg = msg || 'Escolha o meio de pagamento combinado na call.'; }
-    if (!f.condicoes.value.trim()) { falta.push('condicoes'); msg = msg || 'Escreva as condições combinadas na call (ex.: à vista até 20/11).'; }
+    if (!f.forma_pg.value) { falta.push('forma_pg'); msg = msg || 'Escolha a forma de pagamento combinada na call.'; }
+    if (!f.venc_pg.value) { falta.push('venc_pg'); msg = msg || (f.forma_pg.value === 'contrato_3x' ? 'Escolha a data da 1ª parcela.' : 'Escolha a data do pagamento.'); }
+    if (!f.condicoes.value.trim()) { falta.push('condicoes'); msg = msg || 'Escreva como o pagamento vai no contrato.'; }
     if (f.tipo.value === 'renovacao' && !f.inicio.value) { falta.push('inicio'); msg = msg || 'Informe o início da vigência (quando termina o ciclo atual dele).'; }
     if (falta.length) { falta.forEach(k => f[k].classList.add('bad')); f[falta[0]].focus(); $('#k-erro').textContent = precisa.some(k => falta.includes(k) && !String(f[k].value).trim()) ? 'Preencha os campos marcados.' : msg; return; }
     const p = { tipo: f.tipo.value, inicio: f.tipo.value === 'renovacao' ? f.inicio.value : '', modo: adm ? 'admin' : 'membro', anual: f.anual.value, renovacao: f.renovacao.value, meio: f.meio.value, condicoes: f.condicoes.value.trim(), membro_id: kFicha ? kFicha.id : '' };
     if (adm) {
-      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'meio', 'condicoes', 'parceiro_id'].forEach(k => delete d[k]);
+      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'meio', 'condicoes', 'parceiro_id', 'forma_pg', 'parc_pg', 'venc_pg'].forEach(k => delete d[k]);
       if (d.pagador === 'patrocinio' && f.parceiro_id.value) p.parceiro_id = f.parceiro_id.value;
       d.uf = (d.uf || '').toUpperCase(); d.end = `${d.rua}, ${d.numero}${d.compl ? ', ' + d.compl : ''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
       if (d.pagador === 'cpf') ['cnpj', 'rs', 'endpj', 'rep', 'rep_nome', 'rep_cpf', 'emailnf', 'endpj_igual'].forEach(k => delete d[k]);
