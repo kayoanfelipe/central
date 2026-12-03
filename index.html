@@ -286,6 +286,7 @@
   .mcard { appearance: none; text-align: left; cursor: pointer; background: var(--col); border: 1px solid transparent; border-radius: 16px; padding: 14px 15px 12px; color: var(--ink); display: flex; flex-direction: column; min-width: 0; transition: border-color .15s; }
   .mcard:hover { border-color: var(--hover); }
   .mmais { margin-top: 12px; }
+  #m-end-st:empty { display: none; }
   .mhead .btn.sm { white-space: nowrap; }
   /* Pesquisas */
   .pq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -986,6 +987,9 @@
       <div class="fields" id="m-campos"></div>
       <div class="venc" id="m-venc"></div>
       <details class="mmais"><summary>Mais dados</summary><div class="fields" id="m-mais" style="margin-top:10px"></div></details>
+      <div class="sec">Endereço</div>
+      <div class="fields" id="m-end"></div>
+      <div class="venc" id="m-end-st"></div>
       <div class="sec">Pagamentos</div>
       <textarea id="m-pag" maxlength="4000" placeholder="- 28/10/2026 · R$ 6.000 · renovação"></textarea></details>
     <div class="saved" id="m-saved"></div>
@@ -2264,7 +2268,32 @@
   ];
   // Pouco usados: ficam fechados em "Mais dados".
   const CAMPOS_MAIS = [['receita_gerada', 'Receita gerada pelo membro (R$)', 'number']];
-  const campoHtml = m => ([k, l, t]) => `<label class="fld"><span>${l}</span><input data-k="${k}" type="${t}" ${t === 'number' ? 'inputmode="decimal" step="any" min="0"' : ''} value="${esc(m[k] ?? '')}"></label>`;
+  // Endereço (92-membro-endereco.sql): o CEP busca rua, bairro, cidade e UF no ViaCEP; número e complemento à mão.
+  const CAMPOS_END = [
+    ['end_cep', 'CEP', 'inputmode="numeric" maxlength="9" placeholder="00000-000"'], ['end_numero', 'Número', 'maxlength="20"'],
+    ['end_rua', 'Rua', 'maxlength="160"', 1], ['end_complemento', 'Complemento', 'maxlength="160" placeholder="Apartamento, bloco, referência"', 1],
+    ['end_bairro', 'Bairro', 'maxlength="80"', 1], ['end_cidade', 'Cidade', 'maxlength="80"'], ['end_uf', 'UF', 'maxlength="2" style="text-transform:uppercase"'],
+  ];
+  const endHtml = m => CAMPOS_END.map(([k, l, a, full]) => `<label class="fld"${full ? ' style="grid-column:1/-1"' : ''}><span>${l}</span><input data-k="${k}" type="text" ${a} value="${esc(m[k] ?? '')}"></label>`).join('');
+  const cepMask = s => String(s || '').replace(/\D/g, '').slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
+  $('#m-end').addEventListener('input', async e => {
+    if (e.target.dataset.k !== 'end_cep') return;
+    e.target.value = cepMask(e.target.value);
+    const c = e.target.value.replace(/\D/g, ''), st = $('#m-end-st'), id = memId;
+    if (c.length !== 8) { st.textContent = ''; return; }
+    st.textContent = 'Buscando o CEP…';
+    try {
+      const j = await (await fetch(`https://viacep.com.br/ws/${c}/json/`)).json();
+      if (id !== memId) return;
+      if (j.erro) { st.textContent = 'CEP não encontrado. Preencha o endereço à mão.'; return; }
+      const val = { end_cep: e.target.value, end_rua: j.logradouro || null, end_bairro: j.bairro || null, end_cidade: j.localidade || null, end_uf: j.uf || null };
+      Object.entries(val).forEach(([k, v]) => { const i = $(`#m-end [data-k="${k}"]`); if (i) i.value = v || ''; });
+      for (const [k, v] of Object.entries(val)) await salvaMembro(id, k, v);
+      st.textContent = j.logradouro ? '' : 'Este CEP não traz a rua. Preencha à mão.';
+      $(`#m-end [data-k="${j.logradouro ? 'end_numero' : 'end_rua'}"]`).focus();
+    } catch { if (id === memId) st.textContent = 'Não foi possível buscar o CEP agora. Preencha à mão.'; }
+  });
+  const campoHtml = m => ([k, l, t]) =>`<label class="fld"><span>${l}</span><input data-k="${k}" type="${t}" ${t === 'number' ? 'inputmode="decimal" step="any" min="0"' : ''} value="${esc(m[k] ?? '')}"></label>`;
   function fillMembro(m, force) {
     if (!m) { close(); return; }
     const foco = document.activeElement, dentro = $('#msheet').contains(foco) && ['INPUT', 'TEXTAREA'].includes(foco.tagName);
@@ -2281,6 +2310,7 @@
     $('#m-status').innerHTML = Object.entries(STATUS).map(([k, l]) => `<button class="move${m.status === k ? ' cur' : ''}" data-k="status" data-v="${k}">${l}</button>`).join('');
     $('#m-campos').innerHTML = CAMPOS.map(campoHtml(m)).join('');
     $('#m-mais').innerHTML = CAMPOS_MAIS.map(campoHtml(m)).join('');
+    $('#m-end').innerHTML = endHtml(m); $('#m-end-st').textContent = '';
     $('#m-anel-tam').innerHTML = `<label class="fld" style="max-width:220px"><span>Tamanho do anel</span><input data-k="anel_tamanho" type="text" value="${esc(m.anel_tamanho ?? '')}" placeholder="Ex.: 22"></label>`;
     // Renovação só aparece quando importa: vence em até 60 dias, já venceu ou já tem uma marcação.
     $('#m-renov-box').hidden = m.status === 'convidado' || !(m.renovacao || (atual(m) && diasAte(m.vencimento) !== null && diasAte(m.vencimento) <= 60));
@@ -2343,6 +2373,8 @@
     if (['receita_gerada', 'ltv'].includes(campo)) valor = valor === '' ? null : Number(valor);
     else if (typeof valor === 'string') valor = valor.trim() || null;
     if (campo === 'email' && valor) valor = valor.toLowerCase();
+    if (campo === 'end_uf' && valor) valor = valor.toUpperCase();
+    if (campo === 'end_cep' && valor) { valor = cepMask(valor); if (valor.length !== 9) { toast('CEP precisa ter 8 números'); fillMembro(m, true); return; } }
     if (m[campo] === valor) return;
     if (campo === 'anel') m.anel_desde = hojeISO();
     const antes = m[campo]; m[campo] = valor; m.ultima_atualizacao = hojeISO();
