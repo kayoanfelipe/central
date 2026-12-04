@@ -63,6 +63,8 @@
   .top .right { display: flex; gap: 18px; align-items: center; }
   .top .right .link { margin: 0; }
   main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  /* Aplicações: página mais larga para as 6 colunas caberem sem rolar (Não selecionado ficava escondida, 04/12/2026). */
+  main:has(#v-aplicacoes:not([hidden])) { max-width: 1480px; }
   .demo { background: var(--col); color: var(--ink-2); font-size: 12.5px; text-align: center; padding: 8px 16px; }
   h1.page { font-size: 30px; font-weight: 600; letter-spacing: -0.5px; margin: 2px 0 24px; }
   .date { color: var(--muted); font-size: 13.5px; }
@@ -167,7 +169,7 @@
   .chip:hover { border-color: var(--hover); }
   .chip.cur { background: var(--dark); border-color: var(--dark); color: var(--on-dark); }
   @media (max-width: 700px) { .bar { flex-wrap: nowrap; overflow-x: auto; margin: -8px -16px 16px; padding: 0 16px; scrollbar-width: none; } .bar::-webkit-scrollbar { display: none; } .bar .chip, .bar .lbl { flex: none; } }
-  .board { display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; height: calc(100dvh - 230px); min-height: 420px; margin: 0 -24px; padding: 0 24px 8px; scroll-padding: 24px; }
+  .board { display: grid; grid-template-columns: repeat(6, minmax(190px, 1fr)); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; height: calc(100dvh - 230px); min-height: 420px; margin: 0 -24px; padding: 0 24px 8px; scroll-padding: 24px; }
   @media (max-width: 700px) { .board { grid-template-columns: repeat(6, 84%); margin: 0 -16px; padding: 0 16px 8px; scroll-padding: 16px; gap: 10px; height: calc(100dvh - 250px); } }
   .col { background: var(--col); border-radius: 20px; display: flex; flex-direction: column; min-height: 0; scroll-snap-align: start; transition: box-shadow .15s; }
   .col.drop { box-shadow: inset 0 0 0 2px var(--ink); }
