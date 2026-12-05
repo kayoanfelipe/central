@@ -3546,7 +3546,7 @@
         r.canal === 'indicacao' && r.indicado_por ? `Indicação de ${r.indicado_por}` : r.origem_lead ? `Origem: ${ORIGEM[r.origem_lead] || r.origem_lead}` : '',
         r.nota ? `Anotações da aplicação: ${r.nota}` : ''].filter(Boolean).join('\n');
       const b = { nome: k ? k.nome : r.nome, status: 'ativo', email: (d.email || r.email || '').toLowerCase() || null, telefone: d.tel || (k && k.telefone) || phone(r.whatsapp) || null,
-        cidade: d.cidade ? `${d.cidade}/${d.uf}` : null, entrada: hojeISO(), informacoes: info.slice(0, 8000) };
+        cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null, entrada: hojeISO(), informacoes: info.slice(0, 8000) };
       // Convidado de membro: ficha com status Convidado e 3 meses, sem renovação, anel ou acompanhamento de membro.
       const cvm = ehConvidado(r) ? convitesM.find(c => c.id === r.convite_membro_id) : null;
       if (ehConvidado(r)) {
@@ -3573,7 +3573,7 @@
   async function criarFichaDoContrato(k) {
     const d = k.dados || {};
     const m = await db.addMembro({
-      nome: k.nome, status: 'ativo', email: (d.email || '').toLowerCase() || null, telefone: d.tel || k.telefone || null, cidade: d.cidade ? `${d.cidade}/${d.uf}` : null,
+      nome: k.nome, status: 'ativo', email: (d.email || '').toLowerCase() || null, telefone: d.tel || k.telefone || null, cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null,
       plano: kPlano(k), valor_renovacao: Number(k.renovacao), vencimento: kVenc(k), entrada: k.tipo === 'renovacao' ? null : kDiaPago(k),
       ltv: k.status === 'pago' ? Number(k.anual) : null, pagamentos: kLinhaPag(k),
     });
