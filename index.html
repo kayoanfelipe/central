@@ -14,14 +14,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Fustat:wght@200..800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f5f5f5; --ink: #111111; --ink-2: rgba(17,17,17,.68); --muted: rgba(17,17,17,.48); --line: #e4ded5;
-    --col: #ecebe8; --dark: #111111; --gold: #ba9969; --error: #b3261e;
-    --card: #ffffff; --on-dark: #f5f5f5; --tag: #ebe7e1; --hover: #d6d6d6; --underline: #cfcfcf; --empty: #b0b0b0;
+    --bg: #f5f5f5; --ink: #111111; --ink-2: rgba(17,17,17,.68); --muted: rgba(17,17,17,.48); --line: #d8d8db;
+    --col: #e9e9eb; --dark: #111111; --gold: #b8944e; --error: #b3261e;
+    --card: #ffffff; --on-dark: #f5f5f5; --tag: #e9e9eb; --hover: #d6d6d6; --underline: #cfcfcf; --empty: #b0b0b0;
     --scrim: rgba(0,0,0,.28); --shadow: rgba(0,0,0,.08); --bar: #3a3a3a; --hover-col: #ececec; --tip-ink: #d0d0d0;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #111111; --ink: #f5f5f5; --ink-2: rgba(245,245,245,.68); --muted: rgba(245,245,245,.48); --line: #2b2a28;
+      --bg: #111111; --ink: #f5f5f5; --ink-2: rgba(245,245,245,.68); --muted: rgba(245,245,245,.48); --line: #535457;
       --col: #181818; --dark: #f5f5f5; --gold: #f5f5f5; --error: #f2867d;
       --card: #202020; --on-dark: #111111; --tag: #2a2a2a; --hover: #3a3a3a; --underline: #4a4a4a; --empty: #555555;
       --scrim: rgba(0,0,0,.6); --shadow: rgba(0,0,0,.5); --bar: #9a9a9a; --hover-col: #242424; --tip-ink: #3a3a3a;
@@ -654,7 +654,7 @@
   .kmini.ok i { background: #2f9e5f; }
   @media (max-width: 560px) { .mrow .rt .kmini { display: none; } }
   .mav { flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #a6a6ab, #86868b); color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 500; letter-spacing: .3px; user-select: none; }
-  .mav.fund { background: linear-gradient(180deg, #cbb08a, #ba9969); }
+  .mav.fund { background: linear-gradient(180deg, #c6a971, #b8944e); }
   .mav.ex { opacity: .45; }
   .mav.lg { width: 78px; height: 78px; font-size: 29px; }
   @media (prefers-color-scheme: dark) { .mav { background: linear-gradient(180deg, #737378, #555559); } .mav.fund { background: linear-gradient(180deg, #ffffff, #e4e4e4); color: #111111; } }
@@ -2713,13 +2713,13 @@
           <div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:500;color:#111"><span>${esc(q.t)}</span><span style="color:#8a8a8a;font-weight:400;font-size:11px;white-space:nowrap">${q.so ? `${base} ${q.soTxt}` : `${base} ${base === 1 ? 'resposta' : 'respostas'}`}${q.multi ? ' · mais de uma resposta' : ''}</span></div>
           ${ls.map(x => `<div style="display:grid;grid-template-columns:42% 1fr 40px 26px;gap:10px;align-items:center;font-size:12px;margin-top:9px">
             <span style="color:#474747">${esc(x.l)}</span>
-            <span style="height:8px;background:#fff;border-radius:4px;overflow:hidden;display:block"><i style="display:block;height:8px;width:${pct(x.n, base)}%;background:${x.n && x.n === max ? '#ba9969' : '#9a9a9a'};border-radius:4px"></i></span>
+            <span style="height:8px;background:#fff;border-radius:4px;overflow:hidden;display:block"><i style="display:block;height:8px;width:${pct(x.n, base)}%;background:${x.n && x.n === max ? '#b8944e' : '#9a9a9a'};border-radius:4px"></i></span>
             <b style="text-align:right;color:#111">${pct(x.n, base)}%</b><span style="text-align:right;color:#8a8a8a;font-size:11px">${x.n}</span></div>`).join('')}
         </div>`;
       }).join('');
       const doc = document.createElement('div');
       doc.style.cssText = 'width:720px;background:#fff;color:#111;font-family:Fustat,Arial,sans-serif;padding:8px 4px';
-      doc.innerHTML = `<div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#ba9969;font-weight:600">The Group · Pesquisa</div>
+      doc.innerHTML = `<div style="font-size:10px;letter-spacing:4px;text-transform:uppercase;color:#b8944e;font-weight:600">The Group · Pesquisa</div>
         <h1 style="font-size:26px;font-weight:600;letter-spacing:-.5px;margin:8px 0 4px">${esc(p.titulo)}</h1>
         <div style="font-size:12px;color:#8a8a8a">${esc(p.sub)} · anônima · exportado em ${quando}</div>
         <div style="display:flex;gap:12px;margin:18px 0 16px">
