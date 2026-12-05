@@ -1054,7 +1054,8 @@
       <div class="kwarn" id="k-valaviso" hidden></div>
       <div class="sec">Pagamento combinado na call</div>
       <div class="fields">
-        <label class="fld"><span>Forma de pagamento</span><select name="forma_pg" class="sel"><option value="">Escolha</option><option value="vista_pix">À vista no Pix</option><option value="vista_cartao">À vista no cartão</option><option value="vista_cripto">À vista em cripto</option><option value="parc_cartao">Parcelado no cartão</option><option value="contrato_3x">3 vezes no contrato</option></select></label>
+        <label class="fld"><span>Forma de pagamento</span><select name="forma_pg" class="sel"><option value="">Escolha</option><option value="vista_pix">À vista no Pix</option><option value="vista_cartao">À vista no cartão</option><option value="vista_cripto">À vista em cripto</option><option value="parc_cartao">Parcelado no cartão</option><option value="contrato_parc">Parcelado no contrato</option></select></label>
+        <label class="fld" id="k-ncwrap" hidden><span>Número de parcelas</span><select name="nparc_pg" class="sel"><option value="2">2x</option><option value="3" selected>3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option></select></label>
         <label class="fld" id="k-parcwrap" hidden><span>Parcelas no cartão</span><select name="parc_pg" class="sel"><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="7">7x</option><option value="8">8x</option><option value="9">9x</option><option value="10" selected>10x</option><option value="11">11x</option><option value="12">12x</option></select></label>
         <label class="fld"><span id="k-venclbl">Pagar até</span><input name="venc_pg" type="date"></label>
         <input type="hidden" name="meio">
@@ -1318,7 +1319,7 @@
     patchEtapa: (id, b) => api(`jornada_etapas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     delEtapa: id => api(`jornada_etapas?id=eq.${id}`, { method: 'DELETE' }),
     contatos: () => api('membro_contatos?select=*&order=data.desc'),
-    contratos: () => api('contratos?select=id,criado_em,atualizado_em,token,numero,modo,tipo,status,membro_id,nome,telefone,anual,desconto,renovacao,dados,preenchido_em,aceito_em,pdf_path,pago_em,parcelas_pagas,recebimentos,primeira_no_fechamento,meio,condicoes,publico,parceiro_id,cota,segmento,membro_beneficiado,convidado_por,convidado_por_nome,moeda,empresa_exterior,vagas_membro&order=criado_em.desc'),
+    contratos: () => api('contratos?select=id,criado_em,atualizado_em,token,numero,modo,tipo,status,membro_id,nome,telefone,anual,desconto,renovacao,dados,preenchido_em,aceito_em,pdf_path,pago_em,parcelas_pagas,recebimentos,primeira_no_fechamento,meio,condicoes,publico,parceiro_id,cota,segmento,membro_beneficiado,convidado_por,convidado_por_nome,moeda,empresa_exterior,vagas_membro,parcelas&order=criado_em.desc'),
     criarContrato: p => api('rpc/criar_contrato', { method: 'POST', body: JSON.stringify({ p }) }),
     parceiros: () => api('parceiros?select=*&order=marca'),
     raioX: () => api('pesquisa_raio_x?select=criado_em,trafego,plataformas,pagamento,conta_dolar,vende_fora&order=criado_em.asc'),
@@ -2130,8 +2131,8 @@
   // A renovação é R$ 15 mil.
   const PLANO_NOVO = { plano: 'R$ 30.000 · pagamento combinado na call', valor_renovacao: 15000 };
   const VALOR_ENTRADA = 30000;
-  const MEIO_TXT = { pix: 'Pix ou transferência', link: 'Link de pagamento (cartão)', cripto: 'Criptomoeda', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3 vezes no contrato' };
-  const MEIO_CURTO = { pix: 'Pix', link: 'link de pagamento', cripto: 'cripto', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3x no contrato' };
+  const MEIO_TXT = { pix: 'Pix ou transferência', link: 'Link de pagamento (cartão)', cripto: 'Criptomoeda', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3 vezes no contrato', parcelado: 'Parcelado no contrato' };
+  const MEIO_CURTO = { pix: 'Pix', link: 'link de pagamento', cripto: 'cripto', payoneer: 'Payoneer', lootrush: 'LootRush', parcelado3: '3x no contrato', parcelado: 'parcelado no contrato' };
   const waLink = t => { let d = String(t || '').replace(/\D/g, ''); if (!d) return ''; if (d.length <= 11) d = '55' + d; return 'https://wa.me/' + d; };
   // Conexões de um membro: as que estão na ficha dele e as que outros fizeram citando ele.
   function conexoesDe(id) {
@@ -2764,7 +2765,7 @@
       const ym = y * 12 + mo, mesDe = iso => { const [a, b] = iso.split('-').map(Number); return a * 12 + b - 1; };
       if (ym <= mesDe(s.datas[s.datas.length - 1])) {
         const i = s.datas.findIndex(x => mesDe(x) === ym); if (i < 0) return null;
-        return { m, valor: s.valor, dia: Number(s.datas[i].slice(8)), tipo: i < s.pagas ? 'recebido' : 'contrato', parcela: i + 1 };
+        return { m, valor: s.valores ? s.valores[i] : s.valor, dia: Number(s.datas[i].slice(8)), tipo: i < s.pagas ? 'recebido' : 'contrato', parcela: i + 1 };
       }
     }
     const v = m.vencimento ? new Date(m.vencimento + 'T12:00:00') : null;
@@ -2796,7 +2797,12 @@
   function kSchedule(k) {
     if (!k || !['aceito', 'pago'].includes(k.status)) return null;
     const d = k.dados || {}, anual = Number(k.anual), ini = kIso(new Date(k.aceito_em || k.criado_em));
-    // Contrato novo (meio combinado na call) não tem parcelas aqui: marca pago quando quitar.
+    // Parcelado no contrato (103-contrato-parcelado.sql): cada parcela com valor e vencimento; conta só o que o Kayoan marcar como recebido.
+    if (k.meio === 'parcelado' && Array.isArray(k.parcelas) && k.parcelas.length) {
+      const v = k.parcelas.map(x => Number(x.valor)), n = v.length, pagas = Math.min(n, Math.max(0, Number(k.parcelas_pagas) || 0));
+      return { total: n, pagas, valor: v[Math.min(pagas, n - 1)], valores: v, datas: k.parcelas.map(x => String(x.venc).slice(0, 10)), vista: false, plano: true };
+    }
+    // Outro contrato novo (meio combinado na call) não tem parcelas aqui: marca pago quando quitar.
     if (k.meio || !['mensal', 'vista'].includes(d.forma)) return null;
     if (d.forma === 'vista') return { total: 1, pagas: 1, valor: anual * (1 - Number(k.desconto) / 100), datas: [ini], vista: true };
     const dia = Number(d.dia) || Number(ini.slice(8)), base = d.prox || kMaisMeses(ini, 1, dia);
@@ -2816,16 +2822,16 @@
   function kCobrancas() {
     return contratos.map(k => { const s = kSchedule(k); return s && !s.vista ? { k, s, px: kProxima(s) } : null; }).filter(Boolean);
   }
-  // Fila de cobranças: só contratos antigos, assinados em 12 parcelas antes de 15/11/2026.
-  const lembreteParcela = x => msg('parcela', { 'primeiro nome': primeiroNome(x.k.nome), parcela: `${x.px.n}ª`, valor: rs2(x.s.valor), vencimento: dataCurta(x.px.data) });
+  // Fila de cobranças: contratos parcelados no contrato (103) e contratos antigos, assinados em 12 parcelas antes de 15/11/2026.
+  const lembreteParcela = x => msg('parcela', { 'primeiro nome': primeiroNome(x.k.nome), parcela: `${x.px.n}ª`, valor: rsM(x.s.valor, x.k.moeda), vencimento: dataCurta(x.px.data) });
   function renderCobrancas(termos) {
     const bate = x => !termos.length || termos.every(t => norm(x.k.nome).includes(t));
     const l = kCobrancas().filter(x => x.px && bate(x)).sort((a, b) => a.px.dias - b.px.dias);
     const g = [['atrasado', 'Atrasadas', l.filter(x => x.px.dias < 0)], ['semana', 'Vencem nos próximos 7 dias', l.filter(x => x.px.dias >= 0 && x.px.dias <= 7)], ['mes', 'Depois', l.filter(x => x.px.dias > 7)]].filter(x => x[2].length);
-    $('#mcount').textContent = `Parcelas de contratos antigos, assinados antes do fim do mês a mês: lembrar o membro e marcar quando entrar · ${l.length} ${l.length === 1 ? 'contrato' : 'contratos'}`;
+    $('#mcount').textContent = `Parcelas a receber, dos contratos parcelados: lembrar o membro e marcar quando entrar · ${l.length} ${l.length === 1 ? 'contrato' : 'contratos'}`;
     $('#mgrid').innerHTML = g.length ? g.map(([c, t, xs]) => `<section class="agrp ${c}"><h3>${t} <span>${xs.length}</span></h3>${xs.map(x => {
       const f = x.k.membro_id ? byId(x.k.membro_id) : membros.find(m => norm(m.nome).trim() === norm(x.k.nome).trim()), wa = waLink((f && f.telefone) || x.k.telefone);
-      return `<div class="arow"><button class="anm" data-kmem="${x.k.id}"><b>${esc(x.k.nome)}</b><span>${x.px.n}ª de ${x.s.total} · ${rs2(x.s.valor)} · <span class="${x.px.dias < 0 ? 'late' : ''}">${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></span></button>
+      return `<div class="arow"><button class="anm" data-kmem="${x.k.id}"><b>${esc(x.k.nome)}</b><span>${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · <span class="${x.px.dias < 0 ? 'late' : ''}">${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></span></button>
         <span class="aact">${wa ? `<a class="abtn" href="${esc(wa + '?text=' + encodeURIComponent(lembreteParcela(x)))}" target="_blank" rel="noopener">Lembrar</a>` : ''}<button class="abtn${x.px.dias <= 7 ? ' pri' : ''}" data-kparc="${x.k.id}">Recebi a ${x.px.n}ª</button></span></div>`;
     }).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhuma parcela para cobrar</div>';
   }
@@ -2833,10 +2839,10 @@
     const l = kCobrancas(), abertas = l.filter(x => x.px).sort((a, b) => a.px.dias - b.px.dias);
     const g = [['Atrasadas', abertas.filter(x => x.px.dias < 0)], ['Vencem nos próximos 7 dias', abertas.filter(x => x.px.dias >= 0 && x.px.dias <= 7)], ['Depois', abertas.filter(x => x.px.dias > 7)]];
     const row = x => `<div class="prow"><button class="pn" data-kmem="${x.k.id}">${esc(x.k.nome)} <span style="color:var(--muted);font-weight:400">${esc(x.k.numero)}</span></button>
-      <div class="pm">${kParcTxt(x.k, x.s, x.px)} · ${rs2(x.s.valor)}</div>
+      <div class="pm">${kParcTxt(x.k, x.s, x.px)} · ${rsM(x.s.valor, x.k.moeda)}</div>
       <button class="abtn${x.px.dias <= 7 ? ' pri' : ''}" data-kparc="${x.k.id}">Recebi a ${x.px.n}ª</button></div>`;
     $('#r-parc').hidden = !l.length; if (!l.length) { $('#r-parc').innerHTML = ''; return; }
-    $('#r-parc').innerHTML = `<div class="rhead"><div class="rt">Parcelas de contratos antigos</div><span class="muted" style="font-size:12.5px">${l.length} ${l.length === 1 ? 'contrato' : 'contratos'} de antes do fim do mês a mês</span></div>`
+    $('#r-parc').innerHTML = `<div class="rhead"><div class="rt">Parcelas a receber</div><span class="muted" style="font-size:12.5px">${l.length} ${l.length === 1 ? 'contrato parcelado' : 'contratos parcelados'}</span></div>`
       + (abertas.length ? g.filter(([, xs]) => xs.length).map(([t, xs]) => `<div class="pgrp">${t} · ${xs.length}</div>${xs.map(row).join('')}`).join('')
         : `<div class="venc" style="margin:6px 0 0">Tudo recebido.</div>`);
   }
@@ -2851,7 +2857,7 @@
   }
   async function recebiParcela(id) {
     const k = contratos.find(x => x.id === id), s = kSchedule(k), px = kProxima(s); if (!px) return;
-    if (!confirm(`Confirmar que ${k.nome} pagou a ${px.n}ª parcela (${rs2(s.valor)})?`)) return;
+    if (!confirm(`Confirmar que ${k.nome} pagou a ${px.n}ª parcela (${rsM(s.valor, k.moeda)})?`)) return;
     const rec = [...(Array.isArray(k.recebimentos) ? k.recebimentos : []), { n: px.n, em: hojeISO() }];
     try { await db.patchContrato(k.id, { parcelas_pagas: px.n, recebimentos: rec }); k.parcelas_pagas = px.n; k.recebimentos = rec; renderAll(); if (memId) renderContratoFicha(byId(memId)); toast(`${px.n}ª parcela de ${k.nome.split(' ')[0]} recebida`); }
     catch (e) { fail(e, 'Não foi possível marcar'); }
@@ -3277,7 +3283,7 @@
       <span class="aact">
         ${['enviado', 'preenchido'].includes(k.status) ? `<button class="abtn" data-kcopy="${k.id}">Copiar mensagem</button>` : ''}
         ${(() => { const s = kSchedule(k), px = s && !s.vista ? kProxima(s) : null; return px ? `<button class="abtn${px.dias <= 7 ? ' pri' : ''}" data-kparc="${k.id}">Recebi a ${px.n}ª</button>` : ''; })()}
-        ${(() => { const s = kSchedule(k); return !comFicha && s && !s.vista && (s.semFech || s.pagas <= 1) ? `<button class="abtn" data-kprim="${k.id}" title="${s.semFech ? 'Volta a contar a 1ª parcela como paga no aceite' : 'Para quem deu uma entrada à parte: as 12 parcelas começam no próximo pagamento'}">${s.semFech ? '1ª parcela foi no fechamento' : '1ª parcela não foi no fechamento'}</button>` : ''; })()}
+        ${(() => { const s = kSchedule(k); return !comFicha && s && !s.vista && !s.plano && (s.semFech || s.pagas <= 1) ? `<button class="abtn" data-kprim="${k.id}" title="${s.semFech ? 'Volta a contar a 1ª parcela como paga no aceite' : 'Para quem deu uma entrada à parte: as 12 parcelas começam no próximo pagamento'}">${s.semFech ? '1ª parcela foi no fechamento' : '1ª parcela não foi no fechamento'}</button>` : ''; })()}
         ${k.status === 'aceito' && k.publico !== 'convidado' ? `<button class="abtn pri" data-kpago="${k.id}">Marcar pago</button>` : ''}
         ${['aceito', 'pago'].includes(k.status) ? `<a class="abtn" href="${(k.publico === 'patrocinio' ? CONTRATO_URL_P : CONTRATO_URL) + k.token}" target="_blank" rel="noopener" title="Abre o contrato aceito, com o botão Baixar PDF">Ver e baixar PDF</a>` : ''}
         ${['aceito', 'pago'].includes(k.status) && !k.membro_id && !['patrocinio', 'convidado'].includes(k.publico) ? `<button class="abtn" data-kficha="${k.id}">Criar ficha</button>` : ''}
@@ -3642,26 +3648,28 @@
   }
   // Forma de pagamento (30/11/2026): à vista no Pix, no cartão ou em cripto; parcelado no cartão; ou 3 vezes no contrato (3 parcelas mensais).
   // A plataforma não importa: o meio guardado é pix, link, cripto ou parcelado3, e o texto da cláusula 5.3 se monta aqui.
-  const PG_MEIO = { vista_pix: 'pix', vista_cartao: 'link', vista_cripto: 'cripto', parc_cartao: 'link', contrato_3x: 'parcelado3' };
-  function kParcelas3(total, iso) {
-    const c = Math.round(Number(total) * 100), base = Math.floor(c / 3), ult = c - base * 2;
-    const dia = Number(iso.slice(8, 10)), datas = [0, 1, 2].map(i => { const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + i, 1, 12); const fim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(dia, fim)); return kIso(d); });
-    return { valores: [base / 100, base / 100, ult / 100], datas };
+  const PG_MEIO = { vista_pix: 'pix', vista_cartao: 'link', vista_cripto: 'cripto', parc_cartao: 'link', contrato_parc: 'parcelado' };
+  function kParcelasN(total, iso, n) {
+    const c = Math.round(Number(total) * 100), base = Math.floor(c / n), ult = c - base * (n - 1);
+    const dia = Number(iso.slice(8, 10)), datas = Array.from({ length: n }, (_, i) => i).map(i => { const d = new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + i, 1, 12); const fim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(dia, fim)); return kIso(d); });
+    return { valores: Array.from({ length: n }, (_, i) => (i === n - 1 ? ult : base) / 100), datas };
   }
+  const K_EXT = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis'];
+  const kLista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1] : a[0] || '';
   function kPgCond() {
     const f = $('#kform'), fp = f.forma_pg.value, d = f.venc_pg.value;
     f.meio.value = PG_MEIO[fp] || '';
-    $('#k-parcwrap').hidden = fp !== 'parc_cartao';
-    $('#k-venclbl').textContent = fp === 'contrato_3x' ? '1ª parcela em' : fp === 'parc_cartao' ? 'Compra no cartão até' : 'Pagar até';
+    $('#k-parcwrap').hidden = fp !== 'parc_cartao'; $('#k-ncwrap').hidden = fp !== 'contrato_parc';
+    $('#k-venclbl').textContent = fp === 'contrato_parc' ? '1ª parcela em' : fp === 'parc_cartao' ? 'Compra no cartão até' : 'Pagar até';
     if (!fp || !d) { f.condicoes.value = ''; return; }
     const db = kDataBr(d);
     if (fp === 'parc_cartao') f.condicoes.value = `parcelado em ${f.parc_pg.value} vezes, com a compra feita até ${db}`;
-        else if (fp === 'contrato_3x') {
-      const { valores: v, datas } = kParcelas3(f.anual.value, d), igual = v[0] === v[2];
-      f.condicoes.value = `${igual ? `de ${m2(v[0])} cada` : `de ${m2(v[0])}, ${m2(v[1])} e ${m2(v[2])}`}, com vencimento em ${kDataBr(datas[0])}, ${kDataBr(datas[1])} e ${kDataBr(datas[2])}`;
+        else if (fp === 'contrato_parc') {
+      const n = Number(f.nparc_pg.value), { valores: v, datas } = kParcelasN(f.anual.value, d, n), igual = v.every(x => x === v[0]);
+      f.condicoes.value = `em ${n} (${K_EXT[n]}) parcelas ${igual ? `de ${m2(v[0])} cada` : `de ${kLista(v.map(m2))}`}, com vencimento em ${kLista(datas.map(kDataBr))}`;
     } else f.condicoes.value = `à vista, até ${db}`;
   }
-  ['forma_pg', 'parc_pg', 'venc_pg'].forEach(k => $('#kform')[k].addEventListener('change', kPgCond));
+  ['forma_pg', 'parc_pg', 'nparc_pg', 'venc_pg'].forEach(k => $('#kform')[k].addEventListener('change', kPgCond));
   $('#kform').venc_pg.addEventListener('input', kPgCond);
   $('#kform').anual.addEventListener('input', kPgCond);
   $('#k-mudar').addEventListener('click', () => { const f = $('#kform'); if (f.anual.readOnly) { kTrava(false); f.anual.focus(); } else kTrava(true); kConfFecha(); });
@@ -3759,15 +3767,16 @@
     if (adm && pj && f.rep_cpf.value && !kCpfOk(f.rep_cpf.value)) { falta.push('rep_cpf'); msg = msg || 'Confira o CPF de quem assina pela empresa.'; }
     if (adm && pj && f.cnpj.value && !kCnpjOk(f.cnpj.value)) { falta.push('cnpj'); msg = msg || 'Confira o CNPJ.'; }
     if (!f.forma_pg.value) { falta.push('forma_pg'); msg = msg || 'Escolha a forma de pagamento combinada na call.'; }
-    if (!f.venc_pg.value) { falta.push('venc_pg'); msg = msg || (f.forma_pg.value === 'contrato_3x' ? 'Escolha a data da 1ª parcela.' : 'Escolha a data do pagamento.'); }
+    if (!f.venc_pg.value) { falta.push('venc_pg'); msg = msg || (f.forma_pg.value === 'contrato_parc' ? 'Escolha a data da 1ª parcela.' : 'Escolha a data do pagamento.'); }
     if (!f.condicoes.value.trim()) { falta.push('condicoes'); msg = msg || 'Escreva como o pagamento vai no contrato.'; }
     if (f.moeda.value === 'USD' && !(Number(f.anual.value) > 0)) { falta.push('anual'); msg = msg || 'Digite o valor do contrato em dólar.'; }
     if (f.moeda.value === 'USD' && !(Number(f.renovacao.value) >= 0 && String(f.renovacao.value).trim())) { falta.push('renovacao'); msg = msg || 'Digite o valor da renovação em dólar.'; }
     if (f.tipo.value === 'renovacao' && !f.inicio.value) { falta.push('inicio'); msg = msg || 'Informe o início da vigência (quando termina o ciclo atual dele).'; }
     if (falta.length) { falta.forEach(k => f[k].classList.add('bad')); f[falta[0]].focus(); $('#k-erro').textContent = precisa.some(k => falta.includes(k) && !String(f[k].value).trim()) ? 'Preencha os campos marcados.' : msg; return; }
     const p = { tipo: f.tipo.value, inicio: f.tipo.value === 'renovacao' ? f.inicio.value : '', modo: adm ? 'admin' : 'membro', anual: f.anual.value, renovacao: f.renovacao.value, moeda: f.moeda.value, meio: f.meio.value, condicoes: f.condicoes.value.trim(), membro_id: kFicha ? kFicha.id : '' };
+    if (f.forma_pg.value === 'contrato_parc') { const pl = kParcelasN(f.anual.value, f.venc_pg.value, Number(f.nparc_pg.value)); p.parcelas = pl.valores.map((valor, i) => ({ valor, venc: pl.datas[i] })); }
     if (adm) {
-      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'moeda', 'meio', 'condicoes', 'parceiro_id', 'forma_pg', 'parc_pg', 'venc_pg'].forEach(k => delete d[k]);
+      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'moeda', 'meio', 'condicoes', 'parceiro_id', 'forma_pg', 'parc_pg', 'nparc_pg', 'venc_pg'].forEach(k => delete d[k]);
       if (d.pagador === 'patrocinio' && f.parceiro_id.value) p.parceiro_id = f.parceiro_id.value;
       d.uf = (d.uf || '').toUpperCase(); d.end = `${d.rua}, ${d.numero}${d.compl ? ', ' + d.compl : ''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
       if (d.pagador === 'cpf') ['cnpj', 'rs', 'endpj', 'rep', 'rep_nome', 'rep_cpf', 'emailnf', 'endpj_igual'].forEach(k => delete d[k]);
@@ -3918,7 +3927,7 @@
       contratos: async () => { await carregaCofre(); if (!K.length) { const ex = { nome: 'Rafael Exemplo', cpf: '529.982.247-25', email: 'rafael@exemplo.com', tel: '(48) 99999-1234', cidade: 'Florianópolis', uf: 'SC', pagador: 'cpf' }; K.push({ id: 'k1', criado_em: ago(6), atualizado_em: ago(1), token: 'aaaaaaaaaaaaaaa1', numero: 'TG-2026-001', modo: 'membro', status: 'aceito', membro_id: null, nome: 'Rafael Exemplo', telefone: ex.tel, anual: 30000, desconto: 0, renovacao: 15000, meio: 'link', condicoes: '10x no cartão pelo link', dados: ex, preenchido_em: ago(42), aceito_em: ago(40), parcelas_pagas: 1, recebimentos: [], pdf_path: null, pago_em: null }, { id: 'k2', criado_em: ago(2), atualizado_em: ago(2), token: 'aaaaaaaaaaaaaaa2', numero: 'TG-2026-002', modo: 'membro', status: 'enviado', membro_id: null, nome: 'Bianca Teste', telefone: '(11) 98888-7777', anual: 30000, desconto: 0, renovacao: 15000, meio: 'pix', condicoes: 'à vista até 20/11', dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }); } return K.map(x => ({ ...x })); },
       criarContrato: p => { if (p.publico === 'convidado') { const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previac' + String(k).padStart(9, '0'), numero: 'TC-2026-' + String(K.filter(y => y.publico === 'convidado').length + 1).padStart(3, '0'), modo: 'membro', status: 'enviado', membro_id: null, tipo: 'entrada', publico: 'convidado', inicio: p.inicio, convidado_por: p.convidado_por, convidado_por_nome: p.convidado_por_nome, nome: p.nome, telefone: p.telefone, anual: 0, desconto: 0, renovacao: 0, meio: null, condicoes: null, dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); }
         if (p.publico === 'patrocinio') { const pa = PA.find(x => x.id === p.parceiro_id); const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previap' + String(k).padStart(9, '0'), numero: 'TP-2026-' + String(K.filter(y => y.publico === 'patrocinio').length + 1).padStart(3, '0'), modo: 'membro', status: 'enviado', membro_id: null, tipo: 'entrada', publico: 'patrocinio', parceiro_id: pa.id, cota: p.cota, segmento: p.segmento, membro_beneficiado: p.membro_beneficiado || null, nome: pa.marca, telefone: pa.contato_whats, anual: +p.anual, desconto: 0, renovacao: 0, meio: p.meio, condicoes: p.condicoes, moeda: p.moeda || 'BRL', empresa_exterior: !!p.empresa_exterior, vagas_membro: p.cota === 'principal' ? p.vagas_membro || null : null, dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); Object.assign(pa, { cota_interesse: p.cota, segmento: p.segmento, status: pa.status === 'ativo' ? 'ativo' : 'contrato_enviado' }); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); }
-        const n = K.length + 1, adm = p.modo === 'admin'; const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), numero: 'TG-2026-' + String(n).padStart(3, '0'), modo: p.modo, status: adm ? 'preenchido' : 'enviado', membro_id: p.membro_id || null, tipo: p.tipo || 'entrada', nome: adm ? p.dados.nome : p.nome, telefone: adm ? p.dados.tel : p.telefone, anual: +p.anual, desconto: 0, renovacao: +p.renovacao, moeda: p.moeda || 'BRL', publico: 'membro', meio: p.meio, condicoes: p.condicoes, dados: adm ? p.dados : null, preenchido_em: adm ? new Date().toISOString() : null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); },
+        const n = K.length + 1, adm = p.modo === 'admin'; const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), numero: 'TG-2026-' + String(n).padStart(3, '0'), modo: p.modo, status: adm ? 'preenchido' : 'enviado', membro_id: p.membro_id || null, tipo: p.tipo || 'entrada', nome: adm ? p.dados.nome : p.nome, telefone: adm ? p.dados.tel : p.telefone, anual: +p.anual, desconto: 0, renovacao: +p.renovacao, moeda: p.moeda || 'BRL', publico: 'membro', meio: p.meio, condicoes: p.condicoes, parcelas: p.parcelas || null, parcelas_pagas: 0, dados: adm ? p.dados : null, preenchido_em: adm ? new Date().toISOString() : null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); },
       parceiros: () => wait(PA.map(x => ({ ...x }))),
       // Prévia: 23 respostas inventadas do Raio-x, só para ver a tela.
       pesquisas: () => wait([{ id: 'pq-demo', slug: 'nicho-e-atuacao', titulo: 'Nicho e atuação', sub: 'Exemplo de pesquisa semanal', aberta: true, criada_em: new Date().toISOString(), fechada_em: null,
