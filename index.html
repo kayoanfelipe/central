@@ -1048,7 +1048,8 @@
         <div class="venc" id="k-mtxt">Ele recebe um link, preenche os próprios dados e já vê o contrato com o pagamento que vocês combinaram na call. Ele só vê, não muda. A central avisa você no e-mail contato@ quando ele terminar.</div>
       </div>
       <div id="k-valwrap"><div class="sec row"><span>Valores deste contrato</span><button class="link" type="button" id="k-mudar">Mudar valores</button></div>
-      <div class="fields"><label class="fld"><span>Valor do contrato (R$)</span><input name="anual" type="number" value="30000" min="1" readonly></label><label class="fld"><span>Renovação (R$)</span><input name="renovacao" type="number" value="15000" min="0" readonly></label></div>
+      <div class="fields"><label class="fld"><span>Moeda</span><select name="moeda" class="sel"><option value="BRL">Real (R$)</option><option value="USD">Dólar americano (US$)</option></select></label></div>
+      <div class="fields"><label class="fld"><span id="k-anuallbl">Valor do contrato (R$)</span><input name="anual" type="number" value="30000" min="1" readonly></label><label class="fld"><span id="k-renovlbl">Renovação (R$)</span><input name="renovacao" type="number" value="15000" min="0" readonly></label></div>
       <div class="venc" id="k-valtxt">Valores padrão. Para uma condição diferente, toque em Mudar valores.</div>
       <div class="kwarn" id="k-valaviso" hidden></div>
       <div class="sec">Pagamento combinado na call</div>
@@ -1543,7 +1544,7 @@
         ${vencidos.length ? `<div class="foot"><a href="#membros" data-mf="renov" style="color:var(--error);text-decoration:none">${vencidos.length} ${vencidos.length === 1 ? 'vencido' : 'vencidos'} sem renovar</a></div>` : ''}</div>
       ${kCobrancas().some(x => x.px) ? `<div class="stat"><div class="k">Parcelas para cobrar <a href="#membros" data-mf="cobrar">Ver todas</a></div>
         <div class="v${cobrar.some(x => x.px.dias < 0) ? ' hl' : ''}">${cobrar.length}<small>${cobrar.some(x => x.px.dias < 0) ? cobrar.filter(x => x.px.dias < 0).length + (cobrar.filter(x => x.px.dias < 0).length === 1 ? ' atrasada' : ' atrasadas') : 'em dia'}</small></div>
-        ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rs(x.s.valor)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
+        ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
       <div class="stat"><div class="k">Tarefas <a href="#tarefas">Ver todas</a></div>
         <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>${abertas.some(t => t.status === 'fazendo') ? abertas.filter(t => t.status === 'fazendo').length + ' em andamento' : 'pra fazer'}</small></div>
         ${list(tOrdena(abertas), t => `<li><button class="two" data-tarefa="${t.id}"><span class="nm" style="max-width:100%">${esc(t.texto)}</span><span class="meta">${[t.membro_id && byId(t.membro_id) ? esc(byId(t.membro_id).nome) : '', tPrazoTxt(t)].filter(Boolean).join(' · ')}</span></button></li>`, 'Nada pendente.', 4, 'href="#tarefas"')}</div>
@@ -3265,13 +3266,13 @@
   };
   const kPassos = k => `<span class="kpassos">${(k.publico === 'convidado' ? KORDEM.slice(0, 3) : KORDEM).map((s, i) => `<i class="${KORDEM.indexOf(k.status) >= i ? 'on' : ''}" title="${KSTATUS[s]}"></i>`).join('')}</span>`;
   // Pagamento combinado na call. Contratos antigos (antes de 15/11/2026) mostram a forma que tinham.
-  const kForma = k => { if (k.meio) return `${MEIO_CURTO[k.meio] || k.meio}: ${k.condicoes || ''}`; const d = k.dados || {}; if (!d.forma) return ''; return d.forma === 'vista' ? `à vista ${rs(k.anual * (1 - k.desconto / 100))}` : `contrato antigo em 12x ${rs(k.anual / 12)}`; };
-  const kPlano = k => `${rs(k.anual)}${kForma(k) ? ' · ' + kForma(k) : ''} (contrato ${k.numero})`;
+  const kForma = k => { if (k.meio) return `${MEIO_CURTO[k.meio] || k.meio}: ${k.condicoes || ''}`; const d = k.dados || {}; if (!d.forma) return ''; return d.forma === 'vista' ? `à vista ${rsM(k.anual * (1 - k.desconto / 100), k.moeda)}` : `contrato antigo em 12x ${rs(k.anual / 12)}`; };
+  const kPlano = k => `${rsM(k.anual, k.moeda)}${kForma(k) ? ' · ' + kForma(k) : ''} (contrato ${k.numero})`;
   function kLinha(k, comFicha) {
     const ficha = k.membro_id ? byId(k.membro_id) : null;
     const quando = k.status === 'pago' && k.pago_em ? `pago em ${dataBR(k.pago_em.slice(0, 10))}` : k.aceito_em ? `aceito em ${dataBR(k.aceito_em.slice(0, 10))}` : k.preenchido_em ? `preenchido em ${dataBR(k.preenchido_em.slice(0, 10))}` : `criado em ${dataBR(k.criado_em.slice(0, 10))}`;
     return `<div class="arow krow" data-k="${k.id}">
-      <div class="anm" style="cursor:default"><b>${esc(k.nome)} <span class="knum">${esc(k.numero)}${k.tipo === 'renovacao' ? ' · renovação' : ''}${k.publico === 'convidado' ? ` · convidado de ${esc(k.convidado_por_nome || '')}, até ${dataBR(kFimConv(k.inicio))}` : ''}${k.publico === 'patrocinio' ? ` · ${esc(COTA[k.cota]?.l || '')}, ${rsM(k.anual, k.moeda)}${k.empresa_exterior ? ', empresa de fora' : ''}${k.cota === 'principal' && k.vagas_membro ? `, ${k.vagas_membro === 1 ? '1 vaga' : k.vagas_membro + ' vagas'} de membro` : ''}` : ''}</span></b>
+      <div class="anm" style="cursor:default"><b>${esc(k.nome)} <span class="knum">${esc(k.numero)}${k.tipo === 'renovacao' ? ' · renovação' : ''}${k.publico === 'membro' && k.moeda === 'USD' ? ` · em dólar, ${rsM(k.anual, 'USD')}` : ''}${k.publico === 'convidado' ? ` · convidado de ${esc(k.convidado_por_nome || '')}, até ${dataBR(kFimConv(k.inicio))}` : ''}${k.publico === 'patrocinio' ? ` · ${esc(COTA[k.cota]?.l || '')}, ${rsM(k.anual, k.moeda)}${k.empresa_exterior ? ', empresa de fora' : ''}${k.cota === 'principal' && k.vagas_membro ? `, ${k.vagas_membro === 1 ? '1 vaga' : k.vagas_membro + ' vagas'} de membro` : ''}` : ''}</span></b>
         <span>${kPassos(k)} <span class="atp k-${k.status}">${KSTATUS[k.status]}</span> ${quando}${kForma(k) ? ' · ' + esc(kForma(k)) : ''}${(() => { const s = kSchedule(k); return s && !s.vista ? ' · ' + kParcTxt(k, s, kProxima(s)) : ''; })()}${comFicha && ficha ? ` · <a href="#" data-open="${ficha.id}">ficha</a>` : ''}</span></div>
       <span class="aact">
         ${['enviado', 'preenchido'].includes(k.status) ? `<button class="abtn" data-kcopy="${k.id}">Copiar mensagem</button>` : ''}
@@ -3501,7 +3502,7 @@
       if (t.dataset.kcopy) copia(msgContrato(k), 'Mensagem copiada');
       if (t.dataset.kpago) {
         const atualiza = k.publico !== 'patrocinio' && k.membro_id && k.meio, venc = kVenc({ ...k, pago_em: new Date().toISOString() });
-        if (!confirm(`Marcar o contrato de ${k.nome} como pago?${atualiza ? `\n\nA ficha é atualizada sozinha: próxima renovação em ${dataBR(venc)}, renovação de ${rs(k.renovacao)} e o pagamento no histórico.` : ''}`)) return true;
+        if (!confirm(`Marcar o contrato de ${k.nome} como pago?${atualiza ? `\n\nA ficha é atualizada sozinha: próxima renovação em ${dataBR(venc)}, renovação de ${rsM(k.renovacao, k.moeda)} e o pagamento no histórico.` : ''}`)) return true;
         const r = await db.patchContrato(k.id, { status: 'pago' }); Object.assign(k, r && r[0] ? r[0] : { status: 'pago', pago_em: new Date().toISOString() });
         if (atualiza) { membros = await db.membros(); toast(`Pago. Próxima renovação de ${k.nome.split(' ')[0]} em ${dataBR(venc)}`); if (memId === k.membro_id) fillMembro(byId(memId)); } else toast('Marcado como pago');
       }
@@ -3583,7 +3584,7 @@
     const f = $('#kform'); f.reset(); document.querySelectorAll('#kform .bad').forEach(x => x.classList.remove('bad')); $('#k-erro').textContent = ''; $('#k-res').innerHTML = '';
     f.modo.value = 'membro'; f.mnome.value = m ? m.nome : ''; f.mtel.value = m ? (m.telefone || '') : ''; f.nome.value = m ? m.nome : ''; f.email.value = m ? (m.email || '') : ''; f.tel.value = m ? (m.telefone || '') : '';
     $('#k-para').textContent = kFicha ? `Fica ligado à ficha de ${m.nome}.` : apl ? `Para ${apl.nome}, da aplicação. Depois do aceite, dá para criar a ficha com um toque.` : 'Depois do aceite, dá para criar a ficha do membro com um toque.';
-    kPgCond(); kApl = apl || null; K_APL.forEach(k => { delete f[k].dataset.ok; }); kMarcaApl(); f.tipo.value = kFicha && !apl ? 'renovacao' : 'entrada'; K_PADRAO = K_TIPOS[f.tipo.value]; kTrava(true); kTipo(); kConfFecha();
+    kPgCond(); kApl = apl || null; K_APL.forEach(k => { delete f[k].dataset.ok; }); kMarcaApl(); f.tipo.value = kFicha && !apl ? 'renovacao' : 'entrada'; K_PADRAO = K_TIPOS[f.tipo.value]; kTrava(true); kMoeda(); kTipo(); kConfFecha();
     kSyncEnd(); kModo(); sheetOn($('#ksheet')); $('#ksheet .body').scrollTop = 0;
   }
   /* E-mail e WhatsApp que vieram da aplicação: marcados até serem conferidos. */
@@ -3618,12 +3619,24 @@
     if (f.anual.readOnly) kTrava(true); else kValAviso();
   }
   const rs2 = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // Moeda do contrato de membro (102-contrato-membro-dolar.sql). Em dólar não há valor padrão: o Kayoan digita o combinado.
+  const kUSD = () => $('#kform').moeda.value === 'USD';
+  const m2 = v => kUSD() ? 'US$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : rs2(v);
+  function kMoeda(trocou) {
+    const f = $('#kform'), u = kUSD(), sim = u ? 'US$' : 'R$';
+    $('#k-anuallbl').textContent = `Valor do contrato (${sim})`; $('#k-renovlbl').textContent = `Renovação (${sim})`;
+    if (trocou) { if (u) { kTrava(false); f.anual.value = ''; f.renovacao.value = ''; f.anual.focus(); } else kTrava(true); }
+    kValAviso(); kPgCond();
+  }
   function kTrava(on) {
-    const f = $('#kform'); if (on) Object.entries(K_PADRAO).forEach(([k, v]) => { f[k].value = v; });
+    const f = $('#kform'); if (on && f.moeda.value === 'USD') { f.moeda.value = 'BRL'; $('#k-anuallbl').textContent = 'Valor do contrato (R$)'; $('#k-renovlbl').textContent = 'Renovação (R$)'; }
+    if (on) Object.entries(K_PADRAO).forEach(([k, v]) => { f[k].value = v; });
     Object.keys(K_PADRAO).forEach(k => { f[k].readOnly = on; }); $('#k-mudar').textContent = on ? 'Mudar valores' : 'Voltar ao padrão'; kValAviso(); if (typeof kPgCond === 'function' && f.forma_pg) kPgCond();
   }
   function kValAviso() {
-    const f = $('#kform'), dif = Object.keys(K_PADRAO).filter(k => Number(f[k].value) !== K_PADRAO[k]);
+    const f = $('#kform');
+    if (kUSD()) { $('#k-valtxt').hidden = true; $('#k-valaviso').hidden = false; $('#k-valaviso').innerHTML = '<b>Contrato em dólar americano (US$).</b> Digite o valor e a renovação combinados na call. O contrato sai em dólar, com o valor por extenso em dólares.'; return; }
+    const dif = Object.keys(K_PADRAO).filter(k => Number(f[k].value) !== K_PADRAO[k]);
     $('#k-valaviso').hidden = !dif.length; $('#k-valtxt').hidden = !!dif.length;
     if (dif.length) $('#k-valaviso').innerHTML = `<b>Valores diferentes do padrão.</b> ${dif.map(k => k === 'anual' ? `Valor do contrato ${rs2(f.anual.value)} (padrão ${rs2(K_PADRAO.anual)})` : `Renovação de ${rs2(f.renovacao.value)} (padrão ${rs2(K_PADRAO.renovacao)})`).join('. ')}.`;
   }
@@ -3645,7 +3658,7 @@
     if (fp === 'parc_cartao') f.condicoes.value = `parcelado em ${f.parc_pg.value} vezes, com a compra feita até ${db}`;
         else if (fp === 'contrato_3x') {
       const { valores: v, datas } = kParcelas3(f.anual.value, d), igual = v[0] === v[2];
-      f.condicoes.value = `${igual ? `de ${rs2(v[0])} cada` : `de ${rs2(v[0])}, ${rs2(v[1])} e ${rs2(v[2])}`}, com vencimento em ${kDataBr(datas[0])}, ${kDataBr(datas[1])} e ${kDataBr(datas[2])}`;
+      f.condicoes.value = `${igual ? `de ${m2(v[0])} cada` : `de ${m2(v[0])}, ${m2(v[1])} e ${m2(v[2])}`}, com vencimento em ${kDataBr(datas[0])}, ${kDataBr(datas[1])} e ${kDataBr(datas[2])}`;
     } else f.condicoes.value = `à vista, até ${db}`;
   }
   ['forma_pg', 'parc_pg', 'venc_pg'].forEach(k => $('#kform')[k].addEventListener('change', kPgCond));
@@ -3653,6 +3666,7 @@
   $('#kform').anual.addEventListener('input', kPgCond);
   $('#k-mudar').addEventListener('click', () => { const f = $('#kform'); if (f.anual.readOnly) { kTrava(false); f.anual.focus(); } else kTrava(true); kConfFecha(); });
   ['anual', 'renovacao'].forEach(k => $('#kform')[k].addEventListener('input', kValAviso));
+  $('#kform').moeda.addEventListener('change', () => kMoeda(true));
   /* Confirmação antes de gerar o link. Qualquer mudança no formulário fecha o resumo. */
   let kPend = null;
   function kConfFecha() { kPend = null; $('#k-conf').hidden = true; $('#k-conf').innerHTML = ''; $('#k-gerar').hidden = false; }
@@ -3680,9 +3694,11 @@
       r += row('Quem paga', d.pagador === 'cpf' ? 'O membro, no CPF' : `${d.pagador === 'patrocinio' ? 'Patrocinador' : 'Empresa'}: ${esc(d.rs)} · CNPJ ${esc(d.cnpj)}`);
       if (d.pagador !== 'cpf') r += row('Assina pela empresa', `${esc(d.rep_nome)} · CPF ${esc(d.rep_cpf)}`);
     }
-    r += row('Valor do contrato', rs2(anual), anual !== K_PADRAO.anual);
+    const usd = p.moeda === 'USD';
+    if (usd) r += row('Moeda', 'Dólar americano (US$)', true);
+    r += row('Valor do contrato', m2(anual), usd || anual !== K_PADRAO.anual);
     r += row('Pagamento', `${esc(MEIO_TXT[p.meio] || '')}: ${esc(p.condicoes)}`, true);
-    r += row('Renovação', rs2(renov), renov !== K_PADRAO.renovacao);
+    r += row('Renovação', m2(renov), usd || renov !== K_PADRAO.renovacao);
     const ant = kAnteriores(p);
     if (ant.length) r += row('Cancela os anteriores', `${ant.map(k => esc(k.numero)).join(', ')} (o link deles para de abrir)`, true);
     return `<h4>Confira antes de gerar</h4>${r}<div class="acts"><button class="btn ghost-b" type="button" id="k-voltar">Voltar e corrigir</button><button class="btn" type="button" id="k-ok">Está certo, gerar link</button></div>`;
@@ -3745,11 +3761,13 @@
     if (!f.forma_pg.value) { falta.push('forma_pg'); msg = msg || 'Escolha a forma de pagamento combinada na call.'; }
     if (!f.venc_pg.value) { falta.push('venc_pg'); msg = msg || (f.forma_pg.value === 'contrato_3x' ? 'Escolha a data da 1ª parcela.' : 'Escolha a data do pagamento.'); }
     if (!f.condicoes.value.trim()) { falta.push('condicoes'); msg = msg || 'Escreva como o pagamento vai no contrato.'; }
+    if (f.moeda.value === 'USD' && !(Number(f.anual.value) > 0)) { falta.push('anual'); msg = msg || 'Digite o valor do contrato em dólar.'; }
+    if (f.moeda.value === 'USD' && !(Number(f.renovacao.value) >= 0 && String(f.renovacao.value).trim())) { falta.push('renovacao'); msg = msg || 'Digite o valor da renovação em dólar.'; }
     if (f.tipo.value === 'renovacao' && !f.inicio.value) { falta.push('inicio'); msg = msg || 'Informe o início da vigência (quando termina o ciclo atual dele).'; }
     if (falta.length) { falta.forEach(k => f[k].classList.add('bad')); f[falta[0]].focus(); $('#k-erro').textContent = precisa.some(k => falta.includes(k) && !String(f[k].value).trim()) ? 'Preencha os campos marcados.' : msg; return; }
-    const p = { tipo: f.tipo.value, inicio: f.tipo.value === 'renovacao' ? f.inicio.value : '', modo: adm ? 'admin' : 'membro', anual: f.anual.value, renovacao: f.renovacao.value, meio: f.meio.value, condicoes: f.condicoes.value.trim(), membro_id: kFicha ? kFicha.id : '' };
+    const p = { tipo: f.tipo.value, inicio: f.tipo.value === 'renovacao' ? f.inicio.value : '', modo: adm ? 'admin' : 'membro', anual: f.anual.value, renovacao: f.renovacao.value, moeda: f.moeda.value, meio: f.meio.value, condicoes: f.condicoes.value.trim(), membro_id: kFicha ? kFicha.id : '' };
     if (adm) {
-      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'meio', 'condicoes', 'parceiro_id', 'forma_pg', 'parc_pg', 'venc_pg'].forEach(k => delete d[k]);
+      const d = Object.fromEntries(new FormData(f)); ['modo', 'tipo', 'inicio', 'mnome', 'mtel', 'anual', 'renovacao', 'moeda', 'meio', 'condicoes', 'parceiro_id', 'forma_pg', 'parc_pg', 'venc_pg'].forEach(k => delete d[k]);
       if (d.pagador === 'patrocinio' && f.parceiro_id.value) p.parceiro_id = f.parceiro_id.value;
       d.uf = (d.uf || '').toUpperCase(); d.end = `${d.rua}, ${d.numero}${d.compl ? ', ' + d.compl : ''}, ${d.bairro}, ${d.cidade}/${d.uf}, CEP ${d.cep}`;
       if (d.pagador === 'cpf') ['cnpj', 'rs', 'endpj', 'rep', 'rep_nome', 'rep_cpf', 'emailnf', 'endpj_igual'].forEach(k => delete d[k]);
@@ -3900,7 +3918,7 @@
       contratos: async () => { await carregaCofre(); if (!K.length) { const ex = { nome: 'Rafael Exemplo', cpf: '529.982.247-25', email: 'rafael@exemplo.com', tel: '(48) 99999-1234', cidade: 'Florianópolis', uf: 'SC', pagador: 'cpf' }; K.push({ id: 'k1', criado_em: ago(6), atualizado_em: ago(1), token: 'aaaaaaaaaaaaaaa1', numero: 'TG-2026-001', modo: 'membro', status: 'aceito', membro_id: null, nome: 'Rafael Exemplo', telefone: ex.tel, anual: 30000, desconto: 0, renovacao: 15000, meio: 'link', condicoes: '10x no cartão pelo link', dados: ex, preenchido_em: ago(42), aceito_em: ago(40), parcelas_pagas: 1, recebimentos: [], pdf_path: null, pago_em: null }, { id: 'k2', criado_em: ago(2), atualizado_em: ago(2), token: 'aaaaaaaaaaaaaaa2', numero: 'TG-2026-002', modo: 'membro', status: 'enviado', membro_id: null, nome: 'Bianca Teste', telefone: '(11) 98888-7777', anual: 30000, desconto: 0, renovacao: 15000, meio: 'pix', condicoes: 'à vista até 20/11', dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }); } return K.map(x => ({ ...x })); },
       criarContrato: p => { if (p.publico === 'convidado') { const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previac' + String(k).padStart(9, '0'), numero: 'TC-2026-' + String(K.filter(y => y.publico === 'convidado').length + 1).padStart(3, '0'), modo: 'membro', status: 'enviado', membro_id: null, tipo: 'entrada', publico: 'convidado', inicio: p.inicio, convidado_por: p.convidado_por, convidado_por_nome: p.convidado_por_nome, nome: p.nome, telefone: p.telefone, anual: 0, desconto: 0, renovacao: 0, meio: null, condicoes: null, dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); }
         if (p.publico === 'patrocinio') { const pa = PA.find(x => x.id === p.parceiro_id); const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previap' + String(k).padStart(9, '0'), numero: 'TP-2026-' + String(K.filter(y => y.publico === 'patrocinio').length + 1).padStart(3, '0'), modo: 'membro', status: 'enviado', membro_id: null, tipo: 'entrada', publico: 'patrocinio', parceiro_id: pa.id, cota: p.cota, segmento: p.segmento, membro_beneficiado: p.membro_beneficiado || null, nome: pa.marca, telefone: pa.contato_whats, anual: +p.anual, desconto: 0, renovacao: 0, meio: p.meio, condicoes: p.condicoes, moeda: p.moeda || 'BRL', empresa_exterior: !!p.empresa_exterior, vagas_membro: p.cota === 'principal' ? p.vagas_membro || null : null, dados: null, preenchido_em: null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); Object.assign(pa, { cota_interesse: p.cota, segmento: p.segmento, status: pa.status === 'ativo' ? 'ativo' : 'contrato_enviado' }); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); }
-        const n = K.length + 1, adm = p.modo === 'admin'; const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), numero: 'TG-2026-' + String(n).padStart(3, '0'), modo: p.modo, status: adm ? 'preenchido' : 'enviado', membro_id: p.membro_id || null, tipo: p.tipo || 'entrada', nome: adm ? p.dados.nome : p.nome, telefone: adm ? p.dados.tel : p.telefone, anual: +p.anual, desconto: 0, renovacao: +p.renovacao, meio: p.meio, condicoes: p.condicoes, dados: adm ? p.dados : null, preenchido_em: adm ? new Date().toISOString() : null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); },
+        const n = K.length + 1, adm = p.modo === 'admin'; const x = { id: 'k' + k++, criado_em: new Date().toISOString(), atualizado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), numero: 'TG-2026-' + String(n).padStart(3, '0'), modo: p.modo, status: adm ? 'preenchido' : 'enviado', membro_id: p.membro_id || null, tipo: p.tipo || 'entrada', nome: adm ? p.dados.nome : p.nome, telefone: adm ? p.dados.tel : p.telefone, anual: +p.anual, desconto: 0, renovacao: +p.renovacao, moeda: p.moeda || 'BRL', publico: 'membro', meio: p.meio, condicoes: p.condicoes, dados: adm ? p.dados : null, preenchido_em: adm ? new Date().toISOString() : null, aceito_em: null, pdf_path: null, pago_em: null }; K.unshift(x); return wait({ id: x.id, token: x.token, numero: x.numero, status: x.status }); },
       parceiros: () => wait(PA.map(x => ({ ...x }))),
       // Prévia: 23 respostas inventadas do Raio-x, só para ver a tela.
       pesquisas: () => wait([{ id: 'pq-demo', slug: 'nicho-e-atuacao', titulo: 'Nicho e atuação', sub: 'Exemplo de pesquisa semanal', aberta: true, criada_em: new Date().toISOString(), fechada_em: null,
