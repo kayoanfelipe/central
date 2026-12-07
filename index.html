@@ -96,6 +96,7 @@
   .pcard .t { font-size: 13px; font-weight: 500; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
   .pcard .t span { color: var(--muted); font-weight: 400; font-size: 12px; }
   .pwide { grid-column: span 2; }
+  .pfull { grid-column: 1 / -1; }
   .pbars { display: flex; align-items: flex-end; gap: 6px; height: 150px; margin-top: 16px; }
   .pbars .b { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; cursor: default; }
   .pbars .b i { display: block; width: 100%; max-width: 24px; background: var(--ink-2); opacity: .55; border-radius: 4px 4px 0 0; min-height: 2px; transition: opacity .15s; }
@@ -820,7 +821,6 @@
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
       <a href="#jornada" data-v="jornada"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="15" r="1.8"/><circle cx="15.5" cy="5" r="1.8"/><path d="M6.3 15H12a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h5.7"/></svg><span class="nl">Jornada</span></a>
-      <a href="#ideias" data-v="ideias"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 14.5h5M8.3 17h3.4"/><path d="M10 3a5 5 0 0 0-3 9c.4.4.5.9.5 1.5h5c0-.6.1-1.1.5-1.5A5 5 0 0 0 10 3z"/></svg><span class="nl">Ideias</span></a>
     </nav>
     <div class="right">
       <button class="link" id="refresh">Atualizar</button>
@@ -1085,7 +1085,7 @@
         <div class="fields"><label class="fld"><span>E-mail</span><input name="email" type="email"></label><label class="fld"><span>Celular</span><input name="tel" inputmode="tel"></label></div>
         <div class="sec">Quem paga</div>
         <div class="kseg"><label><input type="radio" name="pagador" value="cpf" checked> No CPF</label><label><input type="radio" name="pagador" value="cnpj"> Empresa (CNPJ)</label><label><input type="radio" name="pagador" value="patrocinio"> Patrocinador</label></div>
-        <label class="fld" id="k-parcwrap" hidden style="margin-top:10px;max-width:360px"><span>Qual patrocinador paga a vaga</span><select name="parceiro_id" class="sel"></select></label>
+        <label class="fld" id="k-patrwrap" hidden style="margin-top:10px;max-width:360px"><span>Qual patrocinador paga a vaga</span><select name="parceiro_id" class="sel"></select></label>
         <div class="fields" id="k-pj" hidden style="margin-top:10px">
           <label class="fld"><span>CNPJ</span><input name="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"></label><label class="fld"><span>E-mail da nota fiscal</span><input name="emailnf" type="email"></label>
           <label class="fld" style="grid-column:1/-1"><span>Razão social</span><input name="rs"></label>
@@ -1232,7 +1232,7 @@
     ['recusado', 'Não selecionado'],
   ];
   const ORIGEM = { indicacao: 'Indicação', mesa: 'Mesa', podcast: 'Podcast', evento: 'Evento', conteudo: 'Conteúdo' };
-  const IDEIA = [['fazer', 'Pra fazer'], ['fazendo', 'Fazendo'], ['feito', 'Feito']];
+  const IDEIA = [['fazer', 'Para fazer'], ['fazendo', 'Fazendo'], ['feito', 'Feito']];
   const NEXT = { fazer: ['fazendo', 'Começar'], fazendo: ['feito', 'Concluir'] };
   const FUNCAO = { dono: 'Dono de operação', head: 'Head de operação', copywriter: 'Copywriter', trafego: 'Gestor de tráfego', outra: 'Outra função' };
   // nicho: campo do quiz antigo (aplicações até 18/11/2026). 'saas' era "SaaS e aplicativos".
@@ -1319,7 +1319,7 @@
     patchEtapa: (id, b) => api(`jornada_etapas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     delEtapa: id => api(`jornada_etapas?id=eq.${id}`, { method: 'DELETE' }),
     contatos: () => api('membro_contatos?select=*&order=data.desc'),
-    contratos: () => api('contratos?select=id,criado_em,atualizado_em,token,numero,modo,tipo,status,membro_id,nome,telefone,anual,desconto,renovacao,dados,preenchido_em,aceito_em,pdf_path,pago_em,parcelas_pagas,recebimentos,primeira_no_fechamento,meio,condicoes,publico,parceiro_id,cota,segmento,membro_beneficiado,convidado_por,convidado_por_nome,moeda,empresa_exterior,vagas_membro,parcelas&order=criado_em.desc'),
+    contratos: () => api('contratos?select=id,criado_em,atualizado_em,token,numero,modo,tipo,status,membro_id,nome,telefone,anual,desconto,renovacao,inicio,dados,preenchido_em,aceito_em,pdf_path,pago_em,parcelas_pagas,recebimentos,primeira_no_fechamento,meio,condicoes,publico,parceiro_id,cota,segmento,membro_beneficiado,convidado_por,convidado_por_nome,moeda,empresa_exterior,vagas_membro,parcelas&order=criado_em.desc'),
     criarContrato: p => api('rpc/criar_contrato', { method: 'POST', body: JSON.stringify({ p }) }),
     parceiros: () => api('parceiros?select=*&order=marca'),
     raioX: () => api('pesquisa_raio_x?select=criado_em,trafego,plataformas,pagamento,conta_dolar,vende_fora&order=criado_em.asc'),
@@ -1393,7 +1393,7 @@
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'jornada', 'ideias'];
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'jornada'];
   const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
@@ -1470,24 +1470,15 @@
     const meses = Array.from({ length: 12 }, (_, i) => mesAt - 11 + i);
     const ent = meses.map(k => membros.filter(m => m.entrada && mesDe(m.entrada) === k).length);
     const maxE = Math.max(1, ...ent), totE = ent.reduce((s, x) => s + x, 0);
-    const fun = COLS.filter(([k]) => k !== 'recusado').map(([k, l]) => [k, l, apls.filter(r => r.status === k).length]);
-    const maxF = Math.max(1, ...fun.map(x => x[2]));
-    const at = membros.filter(m => m.status === 'ativo');
-    const cAnel = membros.filter(temAnel), entregues = cAnel.filter(m => m.anel === 'entregue').length, pAnel = cAnel.length ? Math.round(entregues / cAnel.length * 100) : 0;
-    const atras = contaFase('atrasado'), pAcomp = at.length ? Math.round((at.length - atras) / at.length * 100) : 0;
-    const ring = (pct, label, sub) => `<div class="pring"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="trk" cx="18" cy="18" r="15.915"/><circle class="val" cx="18" cy="18" r="15.915" stroke-dasharray="${Math.max(pct, 0.5)} ${100 - Math.max(pct, 0.5)}"/></svg><div><b>${pct}%</b><span>${label}</span><small>${sub}</small></div></div>`;
     const kpi = (l, n, s, gold) => `<div class="pk"><div class="l">${l}</div><div class="n${gold ? ' gold' : ''}">${n}</div><div class="s">${s}</div></div>`;
     $('#pano').innerHTML =
       kpi('Membros ativos', ativos.length, `${vet} ${vet === 1 ? 'veterano' : 'veteranos'} · ${conv} ${conv === 1 ? 'convidado' : 'convidados'} à parte`) +
       kpi(`Entraram em ${MESES_LONGO[h.getMonth()]}`, novos, 'novos membros no mês', novos > 0) +
       kpi(`Aplicações em ${MESES_LONGO[h.getMonth()]}`, aplMes, `${apls.filter(r => r.status === 'nova').length} esperando resposta`) +
       (() => { const c = contaFase('atrasado'), r = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) < 0).length, pc = kCobrancas().filter(x => x.px && x.px.dias < 0).length; return kpi('Pendências atrasadas', c + r + pc, `${c} ${c === 1 ? 'contato' : 'contatos'} · ${r} ${r === 1 ? 'renovação' : 'renovações'}${pc ? ` · ${pc} ${pc === 1 ? 'parcela' : 'parcelas'}` : ''}`); })() +
-      `<div class="pcard pwide"><div class="t">Entradas no grupo <span>últimos 12 meses · ${totE} ${totE === 1 ? 'entrada' : 'entradas'}</span></div>
+      `<div class="pcard pfull"><div class="t">Entradas no grupo <span>últimos 12 meses · ${totE} ${totE === 1 ? 'entrada' : 'entradas'}</span></div>
         <div class="pbars" role="img" aria-label="Entradas no grupo por mês nos últimos 12 meses">${meses.map((k, i) => `<div class="b${k === mesAt ? ' cur' : ''}" data-tip="${MESES_LONGO[k % 12]} de ${Math.floor(k / 12)}: ${ent[i]} ${ent[i] === 1 ? 'entrada' : 'entradas'}"><em>${k === mesAt || ent[i] === maxE ? ent[i] || '' : ''}</em><i style="height:${ent[i] / maxE * 100}%"></i><span>${MC[k % 12]}</span></div>`).join('')}</div></div>
-      <div class="pcard"><div class="t">Aplicações por etapa <a href="#aplicacoes" style="color:var(--muted);font-weight:400;font-size:12px;text-decoration:none">Ver quadro</a></div>
-        <div class="pfun">${fun.map(([k, l, n]) => `<div class="r${k === 'nova' && n ? ' hl' : ''}" data-tip="${l}: ${n}"><span class="lb">${l}</span><span class="tr"><i style="width:${n / maxF * 100}%"></i></span><b>${n}</b></div>`).join('')}</div></div>
-      <div class="pcard"><div class="t">Saúde do grupo</div>
-        <div class="prings">${ring(pAcomp, 'Acompanhamento em dia', `${at.length - atras} de ${at.length} ativos`)}${ring(pAnel, 'Anéis entregues', `${entregues} de ${cAnel.length} ativos e veteranos`)}</div></div>`;
+`;
   }
   $('#pano').addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), tip = $('#ptip'); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; tip.classList.add('on'); });
   $('#pano').addEventListener('mouseleave', () => $('#ptip').classList.remove('on'));
@@ -1497,11 +1488,9 @@
     $('#today').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
     const novas = apls.filter(r => r.status === 'nova');
     const calls = apls.filter(r => r.status === 'call').sort((a, b) => (a.call_situacao === 'marcada' && a.call_em ? new Date(a.call_em) : Infinity) - (b.call_situacao === 'marcada' && b.call_em ? new Date(b.call_em) : Infinity));
-    const fazendo = ideias.filter(i => i.status === 'fazendo');
     const abertas = tarefas.filter(t => t.status !== 'feito');
     const cobrar = kCobrancas().filter(x => x.px && x.px.dias <= 7).sort((a, b) => a.px.dias - b.px.dias);
     const vencer = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) >= 0).sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
-    const m0 = mes(0), m12 = Array.from({ length: 12 }, (_, k) => mes(k)).reduce((s, x) => s + x.total + x.metaValor, 0);
     const vencidos = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) < 0);
     const aplItem = r => `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">${esc(funcao(r))} · ${esc(FAT_CURTO[r.faturamento] || '')} · ${when(r.created_at)}</span></button></li>`;
     const list = (arr, fn, vazio, max = 4, mais = 'href="#aplicacoes"') => arr.length
@@ -1519,19 +1508,23 @@
     }
 
     // Aceitaram o convite de acesso e o cartão ainda não saiu de Novas, Em conversa ou Call: falta chamar no WhatsApp.
+    // Contrato de membro assinado (ou pago) sem ficha: falta cadastrar.
+    const semFicha = contratos.filter(k => ['aceito', 'pago'].includes(k.status) && !k.membro_id && !['patrocinio', 'convidado'].includes(k.publico));
     const aceitaram = apls.filter(r => conviteDe(r) && conviteDe(r).aceito_em && ['nova', 'conversa', 'call'].includes(r.status)).sort((a, b) => conviteDe(a).aceito_em < conviteDe(b).aceito_em ? 1 : -1);
     $('#stats').innerHTML = `
+      ${semFicha.length ? `<div class="stat"><div class="k">Assinaram, sem ficha <a href="#membros" data-mf="contratos">Contratos</a></div>
+        <div class="v hl">${semFicha.length}</div>
+        ${list(semFicha, k => `<li><button class="two" data-hficha="${k.id}"><span class="nm" style="max-width:100%">${esc(k.nome)}</span><span class="meta">${esc(k.numero)} · assinou ${k.aceito_em ? new Date(k.aceito_em).toLocaleDateString('pt-BR') : ''} · criar ficha</span></button></li>`, '', 4, 'href="#membros" data-mf="contratos"')}</div>` : ''}
       <div class="stat"><div class="k">Aplicações novas <a href="#aplicacoes">Ver todas</a></div>
         <div class="v${novas.length ? ' hl' : ''}">${novas.length}</div>
         ${list(novas, aplItem, 'Nenhuma esperando.')}</div>
-      <div class="stat"><div class="k">Aceitaram o convite <a href="#aplicacoes">Ver todas</a></div>
+      ${aceitaram.length ? `<div class="stat"><div class="k">Aceitaram o convite <a href="#aplicacoes">Ver todas</a></div>
         <div class="v${aceitaram.length ? ' hl' : ''}">${aceitaram.length}</div>
-        ${list(aceitaram, r => `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">aceitou ${dataHora(conviteDe(r).aceito_em)} · chamar no WhatsApp</span></button></li>`, 'Ninguém esperando.')}</div>
-      <div class="stat"><div class="k">Calls marcadas <a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Agenda</a></div>
+        ${list(aceitaram, r => `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">aceitou ${dataHora(conviteDe(r).aceito_em)} · chamar no WhatsApp</span></button></li>`, '')}</div>` : ''}
+      ${calls.length ? `<div class="stat"><div class="k">Calls marcadas <a href="https://app.cal.com/bookings/upcoming" target="_blank" rel="noopener">Agenda</a></div>
         <div class="v">${calls.length}</div>
-        ${list(calls, r => { const c = callTxt(r); return c && c.cls !== 'off' ? `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">${c.txt.replace(/^Call /, '')}</span></button></li>` : aplItem(r); }, 'Nenhuma call marcada.')}
-</div>
-      <div class="stat"><div class="k">Vagas de patrocínio <a href="${PARCEIROS}" target="_blank" rel="noopener">Site</a></div>${vagasHtml}</div>
+        ${list(calls, r => { const c = callTxt(r); return c && c.cls !== 'off' ? `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">${c.txt.replace(/^Call /, '')}</span></button></li>` : aplItem(r); }, '')}
+</div>` : ''}
       <div class="stat"><div class="k">Acompanhamento <a href="#membros" data-mf="chamar">Ver lista</a></div>
         <div class="v${contaFase('atrasado') ? ' hl' : ''}">${contaFase('atrasado')}<small>${contaFase('atrasado') === 1 ? 'atrasado' : 'atrasados'}</small></div>
         <ul>
@@ -1547,14 +1540,12 @@
         <div class="v${cobrar.some(x => x.px.dias < 0) ? ' hl' : ''}">${cobrar.length}<small>${cobrar.some(x => x.px.dias < 0) ? cobrar.filter(x => x.px.dias < 0).length + (cobrar.filter(x => x.px.dias < 0).length === 1 ? ' atrasada' : ' atrasadas') : 'em dia'}</small></div>
         ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
       <div class="stat"><div class="k">Tarefas <a href="#tarefas">Ver todas</a></div>
-        <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>${abertas.some(t => t.status === 'fazendo') ? abertas.filter(t => t.status === 'fazendo').length + ' em andamento' : 'pra fazer'}</small></div>
+        <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>${abertas.some(t => t.status === 'fazendo') ? abertas.filter(t => t.status === 'fazendo').length + ' em andamento' : 'para fazer'}</small></div>
         ${list(tOrdena(abertas), t => `<li><button class="two" data-tarefa="${t.id}"><span class="nm" style="max-width:100%">${esc(t.texto)}</span><span class="meta">${[t.membro_id && byId(t.membro_id) ? esc(byId(t.membro_id).nome) : '', tPrazoTxt(t)].filter(Boolean).join(' · ')}</span></button></li>`, 'Nada pendente.', 4, 'href="#tarefas"')}</div>
-      <div class="stat"><div class="k">Ideias em andamento <a href="#ideias">Ver todas</a></div>
-        <div class="v">${fazendo.length}</div>
-        ${list(fazendo, i => `<li><button data-ideia="${i.id}"><span class="nm">${esc(i.texto)}</span></button></li>`, `${ideias.filter(i => i.status === 'fazer').length} pra fazer.`)}</div>`;
+`;
 
     // Primeiro o que pede ação, depois os números.
-    const ORDEM_HOJE = ['Aplicações novas', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Acompanhamento', 'Tarefas', 'A receber', 'Vagas de patrocínio', 'Ideias em andamento'];
+    const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Acompanhamento', 'Tarefas'];
     const pos = el => { const t = (el.querySelector('.k')?.textContent || ''); const i = ORDEM_HOJE.findIndex(x => t.startsWith(x)); return i < 0 ? 99 : i; };
     [...$('#stats').children].sort((a, b) => pos(a) - pos(b)).forEach(el => $('#stats').appendChild(el));
     renderLinks();
@@ -1612,6 +1603,7 @@
     catch (e2) { fail(e2, 'Não foi possível apagar'); }
   });
   $('#stats').addEventListener('click', e => {
+    const hf = e.target.closest('[data-hficha]'); if (hf) { const k = contratos.find(x => x.id === hf.dataset.hficha); if (k && confirm(`Criar a ficha de ${k.nome} com os dados do contrato ${k.numero}?`)) fichaDoContrato(k); return; }
     const a = e.target.closest('[data-apl]'); if (a) return openApl(a.dataset.apl);
     const i = e.target.closest('[data-ideia]'); if (i) return openIdeia(i.dataset.ideia);
     const tf = e.target.closest('[data-tarefa]'); if (tf) return openTarefa(tf.dataset.tarefa);
@@ -1691,6 +1683,7 @@
   });
   board.addEventListener('keydown', e => { const cp = e.target.closest('.cl-copy'); if (cp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); copia(cp.dataset.copy); } });
 
+  const msgErro = e => /fetch|network|load failed/i.test(e && e.message || '') ? 'Sem conexão. Confira a internet e tente de novo.' : e.message;
   const fail = (e, t) => { toast(e.message === 'auth' ? 'Entre de novo' : t); if (e.message === 'auth') showLogin(); };
 
   // Convite (mesmo comportamento do painel do quiz): o mais recente da pessoa e o texto do selo.
@@ -1956,7 +1949,7 @@
   async function setIdeia(id, status) {
     const i = ideias.find(x => x.id === id); if (!i || i.status === status) return;
     const before = [i.status, i.updated_at]; i.status = status; i.updated_at = new Date().toISOString(); renderAll();
-    try { await db.patchIdeia(id, { status }); toast(status === 'feito' ? 'Feito' : status === 'fazendo' ? 'Em andamento' : 'De volta para pra fazer'); }
+    try { await db.patchIdeia(id, { status }); toast(status === 'feito' ? 'Feito' : status === 'fazendo' ? 'Em andamento' : 'De volta para Para fazer'); }
     catch (e) { [i.status, i.updated_at] = before; renderAll(); fail(e, 'Não foi possível mudar'); }
   }
 
@@ -2033,7 +2026,7 @@
   async function setTarefa(id, status) {
     const t = tarefas.find(x => x.id === id); if (!t || t.status === status) return;
     const antes = [t.status, t.updated_at]; t.status = status; t.updated_at = new Date().toISOString(); renderAll();
-    try { await db.patchTarefa(id, { status }); toast(status === 'feito' ? 'Feito' : status === 'fazendo' ? 'Em andamento' : 'De volta para pra fazer'); }
+    try { await db.patchTarefa(id, { status }); toast(status === 'feito' ? 'Feito' : status === 'fazendo' ? 'Em andamento' : 'De volta para Para fazer'); }
     catch (e) { [t.status, t.updated_at] = antes; renderAll(); fail(e, 'Não foi possível mudar'); }
   }
   $('#tarefas').addEventListener('click', e => {
@@ -2110,6 +2103,8 @@
   let mfiltro = 'atuais', mbusca = '', memId = null;
   const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const byId = id => membros.find(m => m.id === id);
+  // Dia em Brasília de uma data e hora do banco (que vem em UTC).
+  const diaBR = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(ts));
   const hojeISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const diasAte = iso => iso ? Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5) : null;
   const atual = m => m.status !== 'removido';
@@ -2418,8 +2413,7 @@
   }
   $('#m-novo').addEventListener('click', async () => {
     const nome = (prompt('Nome do novo membro') || '').trim(); if (nome.length < 2) return;
-    const venc = new Date(); venc.setFullYear(venc.getFullYear() + 1);
-    try { const m = await db.addMembro({ nome, status: 'ativo', ...PLANO_NOVO, vencimento: venc.toISOString().slice(0, 10), pagamentos: `- ${new Date().toLocaleDateString('pt-BR')} · contrato assinado` }); membros.push(m); renderAll(); openMembro(m.id); }
+    try { const m = await db.addMembro({ nome, status: 'ativo', ...PLANO_NOVO, entrada: hojeISO(), vencimento: somaMeses(hojeISO(), 12) }); membros.push(m); renderAll(); openMembro(m.id); }
     catch (e) { fail(e, 'Não foi possível criar'); }
   });
   $('#m-del').addEventListener('click', async () => {
@@ -2598,7 +2592,7 @@
       $('#p-res').innerHTML = `<div class="lk-msg"><div class="lk-k">Mensagem para ${esc(p.contato_nome || p.marca)} (contrato ${esc(r.numero)})</div><div class="lk-txt">${esc(msgContrato(k))}</div>
         <button class="lk-btn lk-btn2" type="button" data-kcopy="${k.id}">Copiar mensagem</button> <a class="abtn" style="margin-left:6px" href="${CONTRATO_URL_P + r.token}" target="_blank" rel="noopener">Abrir como a empresa vê</a></div>`;
       $('#p-res').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } catch (err) { $('#pg-erro').textContent = err.message === 'auth' ? 'Entre de novo.' : err.message; b.disabled = false; }
+    } catch (err) { $('#pg-erro').textContent = err.message === 'auth' ? 'Entre de novo.' : msgErro(err); b.disabled = false; }
   });
   $('#p-res').addEventListener('click', e => { kAcao(e); });
   async function recarregaContratos() { const all = await db.contratos(); contratos = all.filter(k => k.publico !== 'patrocinio'); contratosP = all.filter(k => k.publico === 'patrocinio'); }
@@ -3005,16 +2999,9 @@
     <div class="rot">
       <ol>
         <li><b>A arte do convite</b> (imagem feita no Figma pela equipe). Mande primeiro, à mão: o link do WhatsApp aberto pelo botão não anexa imagem.</li>
-        <li><b>A mensagem</b>, com o link pessoal de convite. Na aba Aplicações, a ficha da pessoa já traz a mensagem preenchida, com o botão Copiar mensagem.</li>
+        <li><b>A mensagem</b>, com o link pessoal de convite. Em Formulários, a ficha da pessoa já traz a mensagem preenchida (a mesma que você edita em Mensagens), com o botão Copiar mensagem.</li>
       </ol>
-      <div class="rk">Mensagem padrão</div>
-      <div class="rtx">${esc(MSG_PADRAO)}</div>
-      <button class="lk-btn lk-btn2" data-rot="padrao">Copiar mensagem</button>
-      <div class="rk">Quem veio por indicação</div>
-      <div class="rtx">${esc(MSG_INDICACAO)}</div>
-      <button class="lk-btn lk-btn2" data-rot="indicacao">Copiar mensagem</button>
     </div>`;
-  $('#j-roteiro').addEventListener('click', ev => { const b = ev.target.closest('[data-rot]'); if (b) copia(b.dataset.rot === 'indicacao' ? MSG_INDICACAO : MSG_PADRAO, 'Mensagem copiada'); });
   const etapasDa = f => etapasJ().filter(e => e.fase === f).sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo));
   const numeroDe = () => { const map = {}; let n = 0; FASES_J().forEach(([f]) => etapasDa(f).forEach(e => { map[e.id] = ++n; })); return map; };
 
@@ -3276,7 +3263,7 @@
   const kPlano = k => `${rsM(k.anual, k.moeda)}${kForma(k) ? ' · ' + kForma(k) : ''} (contrato ${k.numero})`;
   function kLinha(k, comFicha) {
     const ficha = k.membro_id ? byId(k.membro_id) : null;
-    const quando = k.status === 'pago' && k.pago_em ? `pago em ${dataBR(k.pago_em.slice(0, 10))}` : k.aceito_em ? `aceito em ${dataBR(k.aceito_em.slice(0, 10))}` : k.preenchido_em ? `preenchido em ${dataBR(k.preenchido_em.slice(0, 10))}` : `criado em ${dataBR(k.criado_em.slice(0, 10))}`;
+    const quando = k.status === 'pago' && k.pago_em ? `pago em ${dataBR(diaBR(k.pago_em))}` : k.aceito_em ? `aceito em ${dataBR(diaBR(k.aceito_em))}` : k.preenchido_em ? `preenchido em ${dataBR(diaBR(k.preenchido_em))}` : `criado em ${dataBR(diaBR(k.criado_em))}`;
     return `<div class="arow krow" data-k="${k.id}">
       <div class="anm" style="cursor:default"><b>${esc(k.nome)} <span class="knum">${esc(k.numero)}${k.tipo === 'renovacao' ? ' · renovação' : ''}${k.publico === 'membro' && k.moeda === 'USD' ? ` · em dólar, ${rsM(k.anual, 'USD')}` : ''}${k.publico === 'convidado' ? ` · convidado de ${esc(k.convidado_por_nome || '')}, até ${dataBR(kFimConv(k.inicio))}` : ''}${k.publico === 'patrocinio' ? ` · ${esc(COTA[k.cota]?.l || '')}, ${rsM(k.anual, k.moeda)}${k.empresa_exterior ? ', empresa de fora' : ''}${k.cota === 'principal' && k.vagas_membro ? `, ${k.vagas_membro === 1 ? '1 vaga' : k.vagas_membro + ' vagas'} de membro` : ''}` : ''}</span></b>
         <span>${kPassos(k)} <span class="atp k-${k.status}">${KSTATUS[k.status]}</span> ${quando}${kForma(k) ? ' · ' + esc(kForma(k)) : ''}${(() => { const s = kSchedule(k); return s && !s.vista ? ' · ' + kParcTxt(k, s, kProxima(s)) : ''; })()}${comFicha && ficha ? ` · <a href="#" data-open="${ficha.id}">ficha</a>` : ''}</span></div>
@@ -3296,7 +3283,7 @@
     const grupos = [['preenchido', 'Preenchidos, esperando o aceite'], ['enviado', 'Enviados, esperando os dados'], ['aceito', 'Aceitos, esperando o pagamento'], ['pago', 'Pagos'], ['convidado', 'Termos de convidado aceitos']]
       .map(([s, t]) => [s, t, l.filter(k => s === 'convidado' ? k.publico === 'convidado' && ['aceito', 'pago'].includes(k.status) : k.status === s && !(k.publico === 'convidado' && ['aceito', 'pago'].includes(k.status))).sort((a, b) => a.atualizado_em < b.atualizado_em ? 1 : -1)]).filter(g => g[2].length);
     $('#mcount').textContent = `Contratos gerados, esperando assinatura ou pagamento · ${l.length} ${l.length === 1 ? 'contrato' : 'contratos'} · o membro abre em contrato.ogrupo.com.br`;
-    $('#mgrid').innerHTML = `<div style="margin-bottom:12px"><button class="btn sm" id="k-novo2">Novo contrato</button></div>` + (grupos.length ? grupos.map(([s, t, g]) => `<section class="agrp"><h3>${t} <span>${g.length}</span></h3>${g.map(k => kLinha(k, true)).join('')}</section>`).join('') : '<div class="empty">Nenhum contrato ainda</div>');
+    $('#mgrid').innerHTML = (grupos.length ? grupos.map(([s, t, g]) => `<section class="agrp"><h3>${t} <span>${g.length}</span></h3>${g.map(k => kLinha(k, true)).join('')}</section>`).join('') : '<div class="empty">Nenhum contrato ainda</div>');
   }
   /* ---------- Convite de membro (54, 58, 60) ---------- */
   // O Kayoan gera o link aqui e manda para o membro, que repassa para a pessoa que quer convidar.
@@ -3347,7 +3334,7 @@
         const r = await db.bonusConvite(c.id); membros = await db.membros(); convitesM = await db.convitesMembro();
         toast(`+3 meses para ${pn}. Renovação em ${dataBR((r && r.vencimento) || somaMeses(base, 3))}`);
       }
-    } catch (err) { fail(err, err.message && err.message !== 'Erro' ? err.message : 'Não foi possível concluir'); }
+    } catch (err) { fail(err, err.message && err.message !== 'Erro' ? msgErro(err) : 'Não foi possível concluir'); }
     renderMembros(); if (memId) fillMembro(byId(memId));
   }
   // Membros › Convidados: quem entra pelo convite de um membro, por 3 meses.
@@ -3408,14 +3395,14 @@
       sub.push('gerado em ' + dataBR(new Date(c.criado_em).toLocaleDateString('sv')));
       if (c.aberturas) sub.push(`aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}`);
       if (c.inicio) sub.push(`de ${dataBR(c.inicio)}${c.fim ? ' a ' + dataBR(c.fim) : ''}`);
-      if (c.bonus_em) sub.push(`+3 meses dados em ${dataBR(c.bonus_em.slice(0, 10))}`);
+      if (c.bonus_em) sub.push(`+3 meses dados em ${dataBR(diaBR(c.bonus_em))}`);
       return `<div class="arow cmrow"><div class="anm" style="cursor:default"><b>${esc(cmTitulo(c))}</b><span>${sub.join(' · ')}</span></div>
         <div class="aact">${['gerado', 'aberto'].includes(c.status) ? linkBtns(c) : (wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : '') + cmBotoes(c)}<button class="abtn" data-cmnome="${c.id}">${c.para || c.onde ? 'Editar nome' : 'Dar nome'}</button></div></div>`;
     };
     let topo = '';
     if (!pode) topo = '<div class="venc" style="margin:0 0 8px">Só ativos, veteranos e fundador convidam.</div>';
     else if (m.pode_convidar === false) topo = '<div class="venc" style="margin:0 0 8px">Este membro perdeu o direito de convidar.</div>';
-    else if (prox) topo = `<div class="venc" style="margin:0 0 8px">Próximo convite a partir de ${dataBR(prox.toISOString().slice(0, 10))}.</div>`;
+    else if (prox) topo = `<div class="venc" style="margin:0 0 8px">Próximo convite a partir de ${dataBR(diaBR(prox))}.</div>`;
     else topo = cmNovo ? cmForm('novo') : `<button class="move" data-cmnovo="${m.id}" style="margin-bottom:10px">${fund && aberto ? 'Gerar outro link' : 'Gerar convite'}</button>`;
     let corpo = '';
     if (!l.length) corpo = pode ? '<div class="venc" style="margin:0 0 8px">Nenhum convite gerado ainda.</div>' : '';
@@ -3489,7 +3476,7 @@
         convitesM = await db.convitesMembro(); toast(`${ok} ${ok === 1 ? 'link cancelado' : 'links cancelados'}`);
       }
       if (t.dataset.cmdir) { const v = t.dataset.cmdir === '1'; if (v === (m.pode_convidar !== false)) return; await db.patchMembro(m.id, { pode_convidar: v }); m.pode_convidar = v; toast(v ? 'Pode convidar de novo' : 'Perdeu o direito de convidar'); }
-    } catch (err) { fail(err, err.message && err.message !== 'Erro' ? err.message : 'Não foi possível concluir'); }
+    } catch (err) { fail(err, err.message && err.message !== 'Erro' ? msgErro(err) : 'Não foi possível concluir'); }
     renderConviteFicha(m);
   });
   function renderContratoFicha(m) {
@@ -3513,7 +3500,7 @@
         if (atualiza) { membros = await db.membros(); toast(`Pago. Próxima renovação de ${k.nome.split(' ')[0]} em ${dataBR(venc)}`); if (memId === k.membro_id) fillMembro(byId(memId)); } else toast('Marcado como pago');
       }
       if (t.dataset.kcancel) { if (!confirm(`Cancelar o contrato de ${k.nome}? O link para de abrir.`)) return true; await db.patchContrato(k.id, { status: 'cancelado' }); k.status = 'cancelado'; toast('Contrato cancelado'); }
-      if (t.dataset.kficha) await criarFichaDoContrato(k);
+      if (t.dataset.kficha) await fichaDoContrato(k);
       // Patrocínio: aceite, pago e cancelamento mudam a empresa e criam tarefas no banco (trigger da 48).
       if (k.publico === 'patrocinio' && (t.dataset.kpago || t.dataset.kcancel)) { parceiros = await db.parceiros(); tarefas = await db.tarefas().catch(() => tarefas); }
     } catch (err) { fail(err, 'Não foi possível concluir'); }
@@ -3556,8 +3543,8 @@
           pagamentos: `- ${dataBR(ini)} · ${k && k.publico === 'convidado' ? `termos de convidado ${k.numero} ${['aceito', 'pago'].includes(k.status) ? 'aceitos' : 'enviados'}` : 'convidado'} · sem pagamento · até ${dataBR(fim)}` });
         if (cvm && ['aplicado', 'aprovado'].includes(cvm.status)) { await db.patchConvite(cvm.id, { status: 'ativo', inicio: ini, fim }); Object.assign(cvm, { status: 'ativo', inicio: ini, fim }); }
       } else if (k) {
-        Object.assign(b, { plano: kPlano(k), valor_renovacao: Number(k.renovacao), vencimento: kVenc(k), entrada: kDiaPago(k),
-          ltv: k.status === 'pago' ? Number(k.anual) : null, pagamentos: kLinhaPag(k) });
+        Object.assign(b, { plano: kPlano(k), valor_renovacao: k.moeda === 'USD' ? null : Number(k.renovacao), vencimento: kVenc(k), entrada: kDiaPago(k),
+          ltv: k.status === 'pago' && k.moeda !== 'USD' ? Number(k.anual) : null, pagamentos: kLinhaPag(k) });
       }
       const m = await db.addMembro(b); membros.push(m);
       await db.patchApl(r.id, { status: 'entrou', membro_id: m.id }); Object.assign(r, { status: 'entrou', membro_id: m.id, updated_at: new Date().toISOString() });
@@ -3570,12 +3557,19 @@
   const kDiaPago = k => k.pago_em ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(k.pago_em)) : hojeISO();
   const kVenc = k => { const base = k.tipo === 'renovacao' && k.inicio ? k.inicio : kDiaPago(k), d = new Date(base + 'T12:00:00'); d.setFullYear(d.getFullYear() + 1); return kIso(d); };
   const kLinhaPag = k => `- ${dataBR(kDiaPago(k))} · contrato ${k.numero} ${k.status === 'pago' ? 'pago' : ['aceito'].includes(k.status) ? 'aceito, aguardando pagamento' : 'enviado, aguardando aceite'} · ${kForma(k)}${k.status === 'pago' ? ` · próxima renovação em ${dataBR(kVenc(k))}` : ''}`;
+  // Com aplicação da mesma pessoa: cadastra pela aplicação (informações do quiz, aplicação ligada). Sem aplicação: só pelo contrato.
+  async function fichaDoContrato(k) {
+    const r = apls.find(a => !(a.membro_id && byId(a.membro_id)) && contratoDaApl(a) === k);
+    if (r) return cadastrarMembroDaApl(r);
+    try { await criarFichaDoContrato(k); } catch (e) { fail(e, 'Não foi possível criar a ficha'); }
+    renderAll();
+  }
   async function criarFichaDoContrato(k) {
     const d = k.dados || {};
     const m = await db.addMembro({
       nome: k.nome, status: 'ativo', email: (d.email || '').toLowerCase() || null, telefone: d.tel || k.telefone || null, cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null,
-      plano: kPlano(k), valor_renovacao: Number(k.renovacao), vencimento: kVenc(k), entrada: k.tipo === 'renovacao' ? null : kDiaPago(k),
-      ltv: k.status === 'pago' ? Number(k.anual) : null, pagamentos: kLinhaPag(k),
+      plano: kPlano(k), valor_renovacao: k.moeda === 'USD' ? null : Number(k.renovacao), vencimento: kVenc(k), entrada: k.tipo === 'renovacao' ? null : kDiaPago(k),
+      ltv: k.status === 'pago' && k.moeda !== 'USD' ? Number(k.anual) : null, pagamentos: kLinhaPag(k),
     });
     membros.push(m);
     await db.patchContrato(k.id, { membro_id: m.id }); k.membro_id = m.id;
@@ -3736,7 +3730,7 @@
   function kModo() {
     const f = $('#kform'), adm = f.modo.value === 'admin';
     $('#k-membro').hidden = adm; $('#k-dados').hidden = !adm; $('#k-pj').hidden = !adm || f.pagador.value === 'cpf';
-    const pp = adm && f.pagador.value === 'patrocinio'; $('#k-parcwrap').hidden = !pp;
+    const pp = adm && f.pagador.value === 'patrocinio'; $('#k-patrwrap').hidden = !pp;
     if (pp && !f.parceiro_id.options.length) f.parceiro_id.innerHTML = '<option value="">Escolha</option>' + parceiros.filter(p => p.status === 'ativo').map(p => `<option value="${p.id}">${esc(p.marca)}${p.cota_interesse ? ' · ' + COTA[p.cota_interesse].l : ''}</option>`).join('');
     $('#k-gerar').textContent = adm ? 'Gerar link do contrato' : 'Gerar link do formulário';
   }
@@ -3805,7 +3799,7 @@
       $('#k-res').scrollIntoView({ behavior: 'smooth', block: 'center' });
       kConfFecha(); $('#k-gerar').hidden = true;
       renderAll(); if (kFicha) renderContratoFicha(kFicha); toast(ant.length ? `Contrato criado. ${ant.length === 1 ? 'O anterior foi cancelado' : ant.length + ' anteriores foram cancelados'}.` : 'Contrato criado');
-    } catch (err) { $('#k-erro').textContent = err.message === 'auth' ? 'Entre de novo.' : err.message; b.disabled = false; }
+    } catch (err) { $('#k-erro').textContent = err.message === 'auth' ? 'Entre de novo.' : msgErro(err); b.disabled = false; }
   }
   $('#k-res').addEventListener('click', e => { const t = e.target.closest('[data-kmsg]'); if (t) { const k = contratos.find(x => x.id === t.dataset.kmsg); if (k) copia(msgContrato(k), 'Mensagem copiada'); } });
   $('#k-novo').addEventListener('click', () => abrirNovoContrato());
