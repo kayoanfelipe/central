@@ -3260,7 +3260,7 @@
   const kPassos = k => `<span class="kpassos">${(k.publico === 'convidado' ? KORDEM.slice(0, 3) : KORDEM).map((s, i) => `<i class="${KORDEM.indexOf(k.status) >= i ? 'on' : ''}" title="${KSTATUS[s]}"></i>`).join('')}</span>`;
   // Pagamento combinado na call. Contratos antigos (antes de 15/11/2026) mostram a forma que tinham.
   const kForma = k => { if (k.meio) return `${MEIO_CURTO[k.meio] || k.meio}: ${k.condicoes || ''}`; const d = k.dados || {}; if (!d.forma) return ''; return d.forma === 'vista' ? `à vista ${rsM(k.anual * (1 - k.desconto / 100), k.moeda)}` : `contrato antigo em 12x ${rs(k.anual / 12)}`; };
-  const kPlano = k => `${rsM(k.anual, k.moeda)}${kForma(k) ? ' · ' + kForma(k) : ''} (contrato ${k.numero})`;
+  const kPlano = k => { const p = `${rsM(k.anual, k.moeda)}${kForma(k) ? ' · ' + kForma(k) : ''} (contrato ${k.numero})`; return p.length <= 120 ? p : `${rsM(k.anual, k.moeda)}${k.meio ? ' · ' + (MEIO_CURTO[k.meio] || k.meio) : ''} (contrato ${k.numero})`.slice(0, 120); };
   function kLinha(k, comFicha) {
     const ficha = k.membro_id ? byId(k.membro_id) : null;
     const quando = k.status === 'pago' && k.pago_em ? `pago em ${dataBR(diaBR(k.pago_em))}` : k.aceito_em ? `aceito em ${dataBR(diaBR(k.aceito_em))}` : k.preenchido_em ? `preenchido em ${dataBR(diaBR(k.preenchido_em))}` : `criado em ${dataBR(diaBR(k.criado_em))}`;
