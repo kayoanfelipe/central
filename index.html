@@ -2473,7 +2473,7 @@
       const fim = new Date(m.vencimento + 'T12:00:00'), ini = new Date(fim); ini.setMonth(ini.getMonth() - periodo(m));
       const pct = Math.max(0, Math.min(100, (Date.now() - ini) / (fim - ini) * 100)), cls = d < 0 ? 'late' : d <= 30 ? 'soon' : '';
       const alvo = m.status !== 'convidado' && (m.renovacao || d <= 60) ? 'fs-renov' : 'fs-dados';
-      linhas.push(`<button type="button" class="rr yr" data-go="${alvo}"><span class="rl"><span>${m.status === 'convidado' ? 'Convite de 3 meses' : 'Ano no grupo'}</span><span class="v ${cls}">${d < 0 ? `${m.status === 'convidado' ? 'Terminou' : 'Venceu'} há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? (m.status === 'convidado' ? 'Termina hoje' : 'Vence hoje') : `Faltam ${d} ${d === 1 ? 'dia' : 'dias'}`}</span></span><span class="ybar ${cls}"><i style="width:${pct.toFixed(1)}%"></i></span><span class="ydates"><span>${MESES[ini.getMonth()]} ${ini.getFullYear()}</span><span>${MESES[fim.getMonth()]} ${fim.getFullYear()}</span></span></button>`);
+      linhas.push(`<button type="button" class="rr yr" data-go="${alvo}"><span class="rl"><span>${m.status === 'convidado' ? 'Convite de 3 meses' : 'Ano no grupo'}</span><span class="v ${cls}">${venceTxt(m)}</span></span><span class="ybar ${cls}"><i style="width:${pct.toFixed(1)}%"></i></span><span class="ydates"><span>${MESES[ini.getMonth()]} ${ini.getFullYear()}</span><span>${MESES[fim.getMonth()]} ${fim.getFullYear()}</span></span></button>`);
     }
     if (p) linhas.push(`<button type="button" class="rr" data-go="fs-acomp"><span>Próximo contato</span><span class="v${p.dias < 0 ? ' late' : ''}">${prazoTxt(p)}</span></button>`);
     if (anelTxt) linhas.push(`<button type="button" class="rr" data-go="fs-anel"><span>Anel</span><span class="v">${anelTxt.charAt(0).toUpperCase() + anelTxt.slice(1)}</span></button>`);
@@ -2521,11 +2521,23 @@
       if (campo === 'anel_tamanho' && valor && (!m.anel || m.anel === 'falta medida')) { await salvaMembro(id, 'anel', 'enviar para produção'); if (memId === id) fillMembro(m, true); toast('Medida anotada. Falta enviar para produção.'); } }
     catch (e) { m[campo] = antes; fillMembro(m, true); fail(e, 'Não foi possível salvar'); }
   }
+  // Renovou (Kayoan, 11/12/2026): a data vai sozinha para o próximo ciclo e o membro sai da lista de Renovações,
+  // como quando o contrato de renovação é marcado como pago. Se marcar errado, a data se corrige em Vencimento, na ficha.
+  async function renovou(m) {
+    const nova = kMaisMeses(m.vencimento, periodo(m), Number(m.vencimento.slice(8)));
+    if (!confirm(`Marcar ${primeiroNome(m.nome)} como renovado? A próxima renovação passa de ${kDataBr(m.vencimento)} para ${kDataBr(nova)}.`)) return;
+    const linha = `- ${kDataBr(hojeISO())} · renovou${m.valor_renovacao ? ' · ' + rs(m.valor_renovacao) : ''} · próxima renovação em ${kDataBr(nova)}`;
+    const campos = { vencimento: nova, renovacao: null, pagamentos: (m.pagamentos ? m.pagamentos.trimEnd() + '\n' + linha : linha).slice(0, 4000) };
+    try {
+      await db.patchMembro(m.id, campos); Object.assign(m, campos, { ultima_atualizacao: hojeISO() });
+      renderMembros(); renderHoje(); if (memId === m.id) fillMembro(m, true); toast(`Renovado. Próxima renovação em ${kDataBr(nova)}`);
+    } catch (e) { fail(e, 'Não foi possível salvar'); }
+  }
   $('#msheet').addEventListener('change', e => { const k = e.target.dataset?.k; if (k && memId) salvaMembro(memId, k, e.target.value); });
   $('#m-nome').addEventListener('change', e => { if (memId) salvaMembro(memId, 'nome', e.target.value); });
   $('#msheet').addEventListener('click', e => {
     const b = e.target.closest('.move[data-k]');
-    if (b && memId) { const m = byId(memId); const v = b.dataset.k !== 'status' && m[b.dataset.k] === b.dataset.v ? null : b.dataset.v; salvaMembro(memId, b.dataset.k, v).then(() => fillMembro(byId(memId), true)); return; }
+    if (b && memId) { const m = byId(memId); if (b.dataset.k === 'renovacao' && b.dataset.v === 'pago' && m.vencimento) { renovou(m); return; } const v = b.dataset.k !== 'status' && m[b.dataset.k] === b.dataset.v ? null : b.dataset.v; salvaMembro(memId, b.dataset.k, v).then(() => fillMembro(byId(memId), true)); return; }
     const go = e.target.closest('.cx-go'); if (go) { openMembro(go.dataset.id); return; }
     const del = e.target.closest('.cx-del'); if (del) { tiraConexao(del.dataset.cx); return; }
     const sg = e.target.closest('[data-sug]'); if (sg) { $('#cx-nome').value = byId(sg.dataset.sug).nome; $('#cx-motivo').value = (byId(memId).cidade || '').split('/')[0]; $('#cx-motivo').focus(); }
