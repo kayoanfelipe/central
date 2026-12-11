@@ -225,6 +225,30 @@
   .cmrow .cmform { margin-bottom: 0; }
   .cmform .fld > span { font-size: 12px; color: var(--ink-2); }
   .cmform-b { display: flex; gap: 6px; flex-wrap: wrap; }
+  /* Convites (11/12/2026): resumo na ficha e a lista na janela Convites. */
+  .cmres { appearance: none; border: 0; width: 100%; text-align: left; cursor: pointer; font: inherit; color: var(--ink); background: var(--card); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+  .cmres:hover { box-shadow: inset 0 0 0 1px var(--hover); }
+  .cmres > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin-right: auto; }
+  .cmres b { font-size: 14px; font-weight: 600; }
+  .cmres small { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; }
+  .cmres::after, .cmi > summary::after { content: ''; flex: none; width: 6px; height: 6px; border-right: 1.5px solid var(--empty); border-bottom: 1.5px solid var(--empty); transform: rotate(-45deg); transition: transform .2s; margin-right: 3px; }
+  .cmi { background: var(--col); border-radius: 14px; margin-top: 8px; }
+  .cmi > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 16px; }
+  .cmi > summary::-webkit-details-marker { display: none; }
+  .cmi > summary > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+  .cmi > summary b { font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmi > summary small { font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmi > summary em { font-style: normal; font-size: 12.5px; color: var(--muted); white-space: nowrap; flex: none; }
+  .cmi > summary em.on { color: var(--ink); font-weight: 500; }
+  .cmi[open] > summary::after { transform: rotate(45deg); }
+  .cmi > div { padding: 0 16px 14px; }
+  .cmi .venc { margin: 0 0 12px; min-height: 0; }
+  .cmi .aact { flex-wrap: wrap; justify-content: flex-start; }
+  .cmi .abtn { background: var(--card); border-color: transparent; }
+  .cmi .abtn.pri { background: var(--dark); color: var(--on-dark); }
+  .cmi .cmform { margin: 0; }
+  #c-lista .cmfunil { margin-top: 6px; }
+  #c-lista .cmbloco { margin-top: 6px; }
 
   .agrp { background: var(--col); border-radius: 20px; padding: 14px 14px 8px; margin-bottom: 12px; }
   .agrp h3 { margin: 2px 4px 10px; font-size: 13.5px; font-weight: 600; display: flex; gap: 8px; align-items: baseline; }
@@ -1182,6 +1206,13 @@
   </div>
 </aside>
 
+<aside class="sheet" id="csheet" aria-hidden="true">
+  <div class="head">
+    <div><h3>Convites</h3><div class="since" id="c-quem"></div></div>
+    <button class="x" id="c-fechar" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body" id="c-lista"></div>
+</aside>
 <aside class="sheet" id="gsheet" aria-hidden="true">
   <div class="head">
     <div><h3>Mensagens</h3><div class="since" id="g-quem"></div></div>
@@ -1740,6 +1771,7 @@
     apl_retorno: { t: 'Aplicação: sem retorno', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nVocê deve estar na correria, mas ainda estou sem o seu retorno sobre o convite do The Group.\n\nVou esperar sua resposta até dia {data}, e depois disso encerro o nosso contato.\n\nAssim que puder, me responde por aqui que a gente prossegue.' },
     apl_fim: { t: 'Aplicação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno, estou encerrando o nosso contato.\n\nSe quiser participar do The Group depois, vai precisar passar pela aplicação de novo: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
+    convite_exclusivo: { t: 'Membro: convite exclusivo (seus links, direto para a pessoa)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo certo? Aqui é o Kayoan, do The Group.\n\nTenho um convite exclusivo para você passar três meses no grupo, junto com quem está por trás das operações mais lucrativas do mercado.\n\nSeu convite está aqui: {link}\n\nO link é só seu, então peço que não repasse. É só abrir e fazer a aplicação pelo próprio link, que eu sigo a conversa com você por aqui.' },
     renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
     renov_veterano: { t: 'Renovação: veterano', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('Para entrar hoje, o valor é R$ 30 mil por ano, mas como você é um membro veterano, sua renovação fica em R$ 6 mil por ano.\n\nEsse valor não muda enquanto você renovar sem interrupção.') },
     renov_fim: { t: 'Renovação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno sobre a renovação, estou encerrando a sua participação no The Group.\n\nSe quiser participar do grupo de novo, vai precisar passar pela aplicação: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
@@ -2327,7 +2359,10 @@
     const nm = norm(m.nome).replace(/\s+/g, ' ').trim();
     const cb = kCobrancas().find(y => y.px && (y.k.membro_id === m.id || (!y.k.membro_id && norm(y.k.nome).replace(/\s+/g, ' ').trim() === nm)));
     add('Cobrança', 'parcela', 'Lembrete de parcela', cb ? lembreteParcela(cb) : msg('parcela', { 'primeiro nome': pn, parcela: '[parcela]', valor: '[valor]', vencimento: '[vencimento]' }), cb ? '' : 'Nenhuma parcela em aberto no contrato dele.');
-    if (convidaStatus(m)) {
+    if (m.status === 'fundador') {
+      add('Convite de membro', 'convite_exclusivo', 'Convite exclusivo', msg('convite_exclusivo', { 'primeiro nome': '[nome]', link: '[link]' }), 'O link é criado quando você copiar. Troque o [nome] antes de enviar.',
+        async () => { const r = await db.gerarConviteMembro(m.id); convitesM = await db.convitesMembro(); const c = convitesM.find(x => x.token === (r && r.token)) || convitesDe(m.id)[0]; if (!c) throw new Error('Não foi possível gerar o link'); return msgConviteMembro(m, c); });
+    } else if (convidaStatus(m)) {
       const ab = convitesDe(m.id).find(c => ['gerado', 'aberto'].includes(c.status)), prox = proximoConvite(m), pode = !ab && m.pode_convidar !== false && !prox;
       add('Convite de membro', 'convite_membro', 'Convite para ele repassar', ab ? msgConviteMembro(m, ab) : msg('convite_membro', { 'primeiro nome': pn, link: '[link]' }),
         ab ? '' : m.pode_convidar === false ? 'Este membro perdeu o direito de convidar.' : pode ? 'O link do convite é criado quando você copiar.' : `Próximo convite a partir de ${dataBR(diaBR(prox))}.`,
@@ -3449,7 +3484,10 @@
     const d = new Date(u.criado_em); d.setMonth(d.getMonth() + 3);
     return d > new Date() ? d : null;
   }
-  const msgConviteMembro = (m, c) => msg('convite_membro', { 'primeiro nome': primeiroNome(m.nome), link: CONVITE_M_URL + c.token });
+  const cmPrimeiro = c => String(c.para || convidadoNome(c) || '').trim().split(/[\s,;.(]+/)[0] || '[nome]';
+  const msgConviteMembro = (m, c) => m.status === 'fundador' ? msg('convite_exclusivo', { 'primeiro nome': cmPrimeiro(c), link: CONVITE_M_URL + c.token })
+    : msg('convite_membro', { 'primeiro nome': primeiroNome(m.nome), link: CONVITE_M_URL + c.token });
+  const cmAviso = (txt, a) => /\[nome\]/.test(txt) ? a + '. Troque o [nome]' : a;
   // Convidado: nome e WhatsApp vêm da aplicação que ele fez pelo link (aplicacao_id, migração 55).
   const aplDoConvite = c => c.aplicacao_id ? apls.find(a => a.id === c.aplicacao_id) : null;
   const convidadoNome = c => (aplDoConvite(c) || {}).nome || '';
@@ -3531,34 +3569,52 @@
   const cmForm = (id, c) => `<div class="cmform" data-cmform="${id}"><label class="fld"><span>Para quem</span><input data-cmpara maxlength="120" placeholder="Ex.: João, da agência X" value="${esc((c && c.para) || '')}"></label>
       <label class="fld"><span>Onde vocês se conheceram</span><input data-cmonde maxlength="80" list="cm-lugares" placeholder="Ex.: Evento Y, nov/26" value="${esc((c && c.onde) || '')}"></label>
       <div class="cmform-b"><button class="abtn pri" data-cmsalva="${id}">${c ? 'Salvar' : 'Gerar e copiar a mensagem'}</button><button class="abtn" data-cmfecha>Voltar</button></div></div>`;
-  function renderConviteFicha(m) {
-    const l = convitesDe(m.id), pode = convidaStatus(m), fund = m.status === 'fundador';
-    $('#fs-convite').hidden = !pode && !l.length;
-    const prox = proximoConvite(m), aberto = l.find(c => ['gerado', 'aberto'].includes(c.status));
-    const linkBtns = c => `<button class="abtn pri" data-cmmsg="${c.id}">Copiar mensagem</button>${waLink(m.telefone) ? `<a class="abtn" href="${waLink(m.telefone)}?text=${encodeURIComponent(msgConviteMembro(m, c))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="abtn" data-cmlink="${c.id}">Copiar link</button><button class="abtn" data-cmcancel="${c.id}">Cancelar</button>`;
-    const linha = c => {
-      if (cmEdit === c.id) return `<div class="arow cmrow">${cmForm(c.id, c)}</div>`;
-      const a = aplDoConvite(c), wa = a ? waLink(a.whatsapp) : '', sub = [];
-      if (c.para && convidadoNome(c) && norm(convidadoNome(c)) !== norm(c.para)) sub.push('Aplicou como ' + esc(convidadoNome(c)));
-      if (c.onde) sub.push(esc(c.onde));
-      sub.push(CMST[c.status] || c.status);
-      sub.push('gerado em ' + dataBR(new Date(c.criado_em).toLocaleDateString('sv')));
-      if (c.aberturas) sub.push(`aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}`);
-      if (c.inicio) sub.push(`de ${dataBR(c.inicio)}${c.fim ? ' a ' + dataBR(c.fim) : ''}`);
-      if (c.bonus_em) sub.push(`+3 meses dados em ${dataBR(diaBR(c.bonus_em))}`);
-      return `<div class="arow cmrow"><div class="anm" style="cursor:default"><b>${esc(cmTitulo(c))}</b><span>${sub.join(' · ')}</span></div>
-        <div class="aact">${['gerado', 'aberto'].includes(c.status) ? linkBtns(c) : (wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : '') + cmBotoes(c)}<button class="abtn" data-cmnome="${c.id}">${c.para || c.onde ? 'Editar nome' : 'Dar nome'}</button></div></div>`;
-    };
-    let topo = '';
-    if (!pode) topo = '<div class="venc" style="margin:0 0 8px">Só ativos, veteranos e fundador convidam.</div>';
-    else if (m.pode_convidar === false) topo = '<div class="venc" style="margin:0 0 8px">Este membro perdeu o direito de convidar.</div>';
-    else if (prox) topo = `<div class="venc" style="margin:0 0 8px">Próximo convite a partir de ${dataBR(diaBR(prox))}.</div>`;
-    else topo = cmNovo ? cmForm('novo') : `<button class="move" data-cmnovo="${m.id}" style="margin-bottom:10px">${fund && aberto ? 'Gerar outro link' : 'Gerar convite'}</button>`;
-    let corpo = '';
-    if (!l.length) corpo = pode ? '<div class="venc" style="margin:0 0 8px">Nenhum convite gerado ainda.</div>' : '';
-    else if (!fund) corpo = l.slice(0, 4).map(linha).join('');
+  // Ficha (11/12/2026): só o resumo e o botão de gerar. A lista fica na janela Convites, que abre por cima da ficha;
+  // cada convite é uma linha (nome, onde, data e etapa) que abre com os botões dele.
+  const CM_CURTO = { abriu: ['abriu e não aplicou', 'abriram e não aplicaram'], curadoria: ['na curadoria', 'na curadoria'], nogrupo: ['no grupo', 'no grupo'],
+    naoabriu: ['não abriu', 'não abriram'], parado: ['parado', 'parados'], virou: ['virou membro', 'viraram membro'], fechado: ['encerrado ou cancelado', 'encerrados ou cancelados'] };
+  function cmResumo(l) {
+    const n = {}; l.forEach(c => { const e = cmEtapa(c); n[e] = (n[e] || 0) + 1; });
+    return CM_BLOCOS.map(([k]) => n[k] && k !== 'fechado' ? `${n[k]} ${CM_CURTO[k][n[k] === 1 ? 0 : 1]}` : '').filter(Boolean).join(' · ') || 'Nenhum em andamento';
+  }
+  function cmStatusCurto(c) {
+    const e = cmEtapa(c);
+    if (e === 'virou') return 'virou membro';
+    if (c.status === 'ativo') return c.fim ? 'no grupo até ' + kDataBr(c.fim) : 'no grupo';
+    if (c.status === 'aprovado') return 'aprovado, falta liberar';
+    if (c.status === 'aplicado') return 'aplicou';
+    if (['recusado', 'encerrado', 'cancelado'].includes(c.status)) return c.status;
+    if (c.aberturas > 0) return `abriu ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}`;
+    return e === 'parado' ? 'parado' : 'não abriu';
+  }
+  const cmItensAbertos = new Set();
+  function cmItem(m, c) {
+    const fund = m.status === 'fundador', a = aplDoConvite(c), wa = a ? waLink(a.whatsapp) : '', aberto = ['gerado', 'aberto'].includes(c.status), det = [];
+    if (c.para && convidadoNome(c) && norm(convidadoNome(c)) !== norm(c.para)) det.push('Aplicou como ' + esc(convidadoNome(c)));
+    det.push(CMST[c.status] || c.status);
+    if (c.aberturas) det.push(`aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}${c.ultima_abertura ? ', a última em ' + dataBR(diaBR(c.ultima_abertura)) : ''}`);
+    if (c.inicio) det.push(`no grupo de ${dataBR(c.inicio)}${c.fim ? ' a ' + dataBR(c.fim) : ''}`);
+    if (c.bonus_em) det.push(`+3 meses dados em ${dataBR(diaBR(c.bonus_em))}`);
+    const sub = [c.onde ? esc(c.onde) : '', 'gerado em ' + kDataBr(diaBR(c.criado_em))].filter(Boolean).join(' · ');
+    const fid = fichaDoConvidado(c), ir = fid ? `<button class="abtn" data-cmficha="${fid}">Ver a ficha</button>` : a ? `<button class="abtn" data-cmapl="${a.id}">Ver a aplicação</button>` : '';
+    const bts = aberto
+      ? `<button class="abtn pri" data-cmmsg="${c.id}">Copiar mensagem</button>${!fund && waLink(m.telefone) ? `<a class="abtn" href="${waLink(m.telefone)}?text=${encodeURIComponent(msgConviteMembro(m, c))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="abtn" data-cmlink="${c.id}">Copiar link</button>`
+      : (wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : '') + cmBotoes(c);
+    const fim = `<button class="abtn" data-cmnome="${c.id}">${c.para || c.onde ? 'Editar nome' : 'Dar nome'}</button>${aberto ? `<button class="abtn" data-cmcancel="${c.id}">Cancelar</button>` : ''}`;
+    const corpo = cmEdit === c.id ? cmForm(c.id, c) : `<div class="venc">${det.join(' · ')}</div><div class="aact">${bts}${ir}${fim}</div>`;
+    const quente = ['abriu', 'curadoria'].includes(cmEtapa(c)) || c.status === 'aprovado';
+    return `<details class="cmi" data-cmi="${c.id}"${cmEdit === c.id || cmItensAbertos.has(c.id) ? ' open' : ''}><summary><span><b>${esc(cmTitulo(c))}</b><small>${sub}</small></span><em${quente ? ' class="on"' : ''}>${esc(cmStatusCurto(c))}</em></summary><div>${corpo}</div></details>`;
+  }
+  function renderConvitesJanela() {
+    if (!$('#csheet').classList.contains('on')) return;
+    const m = byId(memId); if (!m) return;
+    const l = convitesDe(m.id), fund = m.status === 'fundador';
+    $('#c-quem').textContent = m.nome;
+    let h = '';
+    if (!l.length) h = '<div class="venc" style="margin:8px 0">Nenhum convite gerado ainda.</div>';
+    else if (!fund && l.length <= 3) h = l.map(c => cmItem(m, c)).join('');
     else {
-      const lugares = cmLugares(); if (cmOnde && cmOnde !== '-' && !lugares.includes(cmOnde)) cmOnde = '';
+      const lugares = [...new Set(l.filter(c => c.onde).map(c => c.onde))]; if (cmOnde && cmOnde !== '-' && !lugares.includes(cmOnde)) cmOnde = '';
       const f = l.filter(c => !cmOnde || (cmOnde === '-' ? !c.onde : c.onde === cmOnde)), vivos = f.filter(c => c.status !== 'cancelado'), et = c => cmEtapa(c);
       const n = { gerados: vivos.length, abriram: vivos.filter(c => c.aberturas > 0 || !['gerado', 'aberto'].includes(c.status)).length,
         aplicaram: vivos.filter(c => c.aplicacao_id || ['aplicado', 'aprovado', 'recusado', 'ativo', 'encerrado'].includes(c.status)).length,
@@ -3568,22 +3624,46 @@
       const blocos = CM_BLOCOS.map(([k, t, dica]) => {
         const xs = f.filter(c => et(c) === k); if (!xs.length) return '';
         const extra = k === 'parado' ? `<div style="margin:0 0 8px"><button class="abtn" data-cmparados>${xs.length === 1 ? 'Cancelar o link parado' : `Cancelar os ${xs.length} parados`}</button></div>` : '';
-        return `<details class="cmbloco" data-cmb="${k}"${cmAbertos.has(k) ? ' open' : ''}><summary>${t} <span>${xs.length}</span></summary>${dica ? `<div class="venc" style="margin:0 0 8px">${dica}</div>` : ''}${extra}${xs.map(linha).join('')}</details>`;
+        return `<details class="cmbloco" data-cmb="${k}"${cmAbertos.has(k) ? ' open' : ''}><summary>${t} <span>${xs.length}</span></summary>${dica ? `<div class="venc" style="margin:0 0 8px">${dica}</div>` : ''}${extra}${xs.map(c => cmItem(m, c)).join('')}</details>`;
       }).join('');
-      corpo = filtro + funil + (blocos || '<div class="venc" style="margin:0 0 8px">Nenhum link neste lugar.</div>');
+      h = filtro + funil + (blocos || '<div class="venc" style="margin:0 0 8px">Nenhum link neste lugar.</div>');
     }
-    const direito = pode ? `<div class="sec">Pode convidar</div><div class="moves"><button class="move${m.pode_convidar !== false ? ' cur' : ''}" data-cmdir="1">Sim</button><button class="move${m.pode_convidar === false ? ' cur' : ''}" data-cmdir="0">Não</button></div>` : '';
-    const editar = pode ? '<div style="margin-top:8px"><button class="lk-btn lk-btn2" type="button" data-medit="convite_membro">Editar a mensagem do convite</button></div>' : '';
-    $('#m-convite').innerHTML = `<datalist id="cm-lugares">${cmLugares().map(o => `<option value="${esc(o)}">`).join('')}</datalist>` + topo + corpo + direito + editar;
-    const fc = $('#m-convite [data-cmform] input'); if (fc && (cmNovo || cmEdit)) fc.focus({ preventScroll: true });
-    const cur = $('#m-convite .cmlug a.cur'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    $('#c-lista').innerHTML = h;
+    const fc = $('#c-lista [data-cmform] input'); if (fc && cmEdit) fc.focus({ preventScroll: true });
+    const cur = $('#c-lista .cmlug a.cur'); if (cur) cur.parentElement.scrollLeft = Math.max(0, cur.offsetLeft - 24);
+  }
+  function abrirConvites() { cmEdit = null; sheetOn($('#csheet')); renderConvitesJanela(); $('#c-lista').scrollTop = 0; }
+  $('#c-fechar').addEventListener('click', () => { const x = $('#csheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); cmEdit = null; if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); });
+  function renderConviteFicha(m) {
+    const l = convitesDe(m.id), pode = convidaStatus(m), fund = m.status === 'fundador';
+    $('#fs-convite').hidden = !pode && !l.length;
+    const prox = proximoConvite(m), aberto = l.find(c => ['gerado', 'aberto'].includes(c.status));
+    let topo = '';
+    if (!pode) topo = '<div class="venc" style="margin:0 0 8px">Só ativos, veteranos e fundador convidam.</div>';
+    else if (m.pode_convidar === false) topo = '<div class="venc" style="margin:0 0 8px">Este membro perdeu o direito de convidar.</div>';
+    else if (prox) topo = `<div class="venc" style="margin:0 0 8px">Próximo convite a partir de ${dataBR(diaBR(prox))}.</div>`;
+    else topo = cmNovo ? cmForm('novo') : `<button class="move" data-cmnovo="${m.id}">${fund && aberto ? 'Gerar outro link' : 'Gerar convite'}</button>`;
+    const resumo = l.length ? `<button class="cmres" type="button" data-cmver><span><b>${l.length} ${l.length === 1 ? 'convite' : 'convites'}</b><small>${cmResumo(l)}</small></span></button>`
+      : pode ? '<div class="venc" style="margin:0 0 8px">Nenhum convite gerado ainda.</div>' : '';
+    const direito = pode && !fund ? `<div class="sec">Pode convidar</div><div class="moves"><button class="move${m.pode_convidar !== false ? ' cur' : ''}" data-cmdir="1">Sim</button><button class="move${m.pode_convidar === false ? ' cur' : ''}" data-cmdir="0">Não</button></div>` : '';
+    $('#m-convite').innerHTML = `<datalist id="cm-lugares">${cmLugares().map(o => `<option value="${esc(o)}">`).join('')}</datalist>` + resumo + topo + direito;
+    const fc = $('#m-convite [data-cmform] input'); if (fc && cmNovo) fc.focus({ preventScroll: true });
     const el = $('#fsr-convite'), nAb = l.filter(c => ['gerado', 'aberto'].includes(c.status)).length;
     el.textContent = fund && nAb ? `${nAb} ${nAb === 1 ? 'link aberto' : 'links abertos'}` : aberto ? 'link ativo' : l.length ? (CMST[l[0].status] || '').toLowerCase() : pode && m.pode_convidar !== false && !prox ? 'pode convidar' : '';
+    renderConvitesJanela();
   }
-  $('#m-convite').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('[data-cmb]'); if (d) d.open ? cmAbertos.add(d.dataset.cmb) : cmAbertos.delete(d.dataset.cmb); }, true);
-  $('#m-convite').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[data-cmform]')) { e.preventDefault(); const b = e.target.closest('[data-cmform]').querySelector('[data-cmsalva]'); if (b) b.click(); } });
-  $('#m-convite').addEventListener('click', async e => {
+  $('#c-lista').addEventListener('toggle', e => {
+    const d = e.target; if (!d.matches) return;
+    if (d.matches('[data-cmb]')) d.open ? cmAbertos.add(d.dataset.cmb) : cmAbertos.delete(d.dataset.cmb);
+    else if (d.matches('[data-cmi]')) d.open ? cmItensAbertos.add(d.dataset.cmi) : cmItensAbertos.delete(d.dataset.cmi);
+  }, true);
+  const cmEnter = e => { if (e.key === 'Enter' && e.target.closest('[data-cmform]')) { e.preventDefault(); const b = e.target.closest('[data-cmform]').querySelector('[data-cmsalva]'); if (b) b.click(); } };
+  $('#m-convite').addEventListener('keydown', cmEnter);
+  $('#c-lista').addEventListener('keydown', cmEnter);
+  async function cmClique(e) {
     const ac = e.target.closest('[data-cmlib],[data-cmfim],[data-cmbonus]'); if (ac) { cmAcao(ac); return; }
+    const v = e.target.closest('[data-cmver],[data-cmficha],[data-cmapl]');
+    if (v) { e.preventDefault(); if (v.dataset.cmficha) openMembro(v.dataset.cmficha); else if (v.dataset.cmapl) openApl(v.dataset.cmapl); else abrirConvites(); return; }
     const t = e.target.closest('[data-cmnovo],[data-cmmsg],[data-cmlink],[data-cmcancel],[data-cmdir],[data-cmnome],[data-cmsalva],[data-cmfecha],[data-cmlug],[data-cmparados]'); if (!t) return;
     if (t.tagName === 'A') e.preventDefault();
     const m = byId(memId); if (!m) return;
@@ -3607,13 +3687,13 @@
           const r = await db.gerarConviteMembro(m.id); convitesM = await db.convitesMembro();
           const novo = convitesM.find(x => x.token === (r && r.token)) || convitesDe(m.id)[0];
           if (novo && (para || onde)) { try { await db.patchConvite(novo.id, { para, onde }); Object.assign(novo, { para, onde }); } catch (err) { toast('Link gerado, mas o nome não foi salvo'); } }
-          if (novo) { copia(msgConviteMembro(m, novo), 'Link gerado. Mensagem copiada'); if (onde && cmOnde && cmOnde !== onde) cmOnde = ''; cmAbertos.add('naoabriu'); }
+          if (novo) { const txt = msgConviteMembro(m, novo); copia(txt, cmAviso(txt, 'Link gerado. Mensagem copiada')); if (onde && cmOnde && cmOnde !== onde) cmOnde = ''; cmAbertos.add('naoabriu'); }
           cmNovo = false;
         } else if (c) {
           await db.patchConvite(c.id, { para, onde }); Object.assign(c, { para, onde }); toast('Nome salvo'); cmEdit = null;
         }
       }
-      if (t.dataset.cmmsg && c) copia(msgConviteMembro(m, c), 'Mensagem copiada');
+      if (t.dataset.cmmsg && c) { const txt = msgConviteMembro(m, c); copia(txt, cmAviso(txt, 'Mensagem copiada')); }
       if (t.dataset.cmlink && c) copia(CONVITE_M_URL + c.token);
       if (t.dataset.cmcancel && c) {
         if (!confirm(m.status === 'fundador' ? `Cancelar o link ${c.para ? 'de ' + c.para : 'sem nome'}? Ele para de abrir.` : `Cancelar o convite de ${m.nome}? O link para de abrir e ${m.nome.split(' ')[0]} pode gerar outro na hora.`)) return;
@@ -3628,7 +3708,9 @@
       if (t.dataset.cmdir) { const v = t.dataset.cmdir === '1'; if (v === (m.pode_convidar !== false)) return; await db.patchMembro(m.id, { pode_convidar: v }); m.pode_convidar = v; toast(v ? 'Pode convidar de novo' : 'Perdeu o direito de convidar'); }
     } catch (err) { fail(err, err.message && err.message !== 'Erro' ? msgErro(err) : 'Não foi possível concluir'); }
     renderConviteFicha(m);
-  });
+  }
+  $('#m-convite').addEventListener('click', cmClique);
+  $('#c-lista').addEventListener('click', cmClique);
   function renderContratoFicha(m) {
     const l = contratosDe(m.id);
     $('#m-contrato').innerHTML = (l.length ? l.map(k => kLinha(k, false)).join('') : '<div class="venc" style="margin:0 0 8px">Nenhum contrato ligado a esta ficha.</div>') +
