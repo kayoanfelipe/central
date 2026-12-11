@@ -1717,7 +1717,7 @@
             ${!ehConvidado(r) && ['nova', 'conversa', 'call'].includes(r.status) ? callHtml(r) : ''}
             ${kStApl(r) ? `<div class="kst${kStApl(r).ok ? ' ok' : ''}"><i></i>${kStApl(r).txt}</div>` : ''}
             ${linkDe(r) && !ehConvidado(r) ? `<span class="clink" title="${esc(linkDe(r))}"><span class="cl-url">Link do convite</span><span class="cl-copy" role="button" tabindex="0" data-copy="${esc(linkDe(r))}">Copiar</span></span>` : ''}
-            <div class="tags">${mercadosDe(r).map(l => `<span class="tag">${esc(l)}</span>`).join('')}${seloConvite(r) && !ehConvidado(r) ? `<span class="tag convite">${esc(seloConvite(r))}</span>` : ''}${r.membro_id && byId(r.membro_id) ? '<span class="tag">Ficha de membro</span>' : ''}${(conviteDe(r)?.aberturas || 0) > 1 ? `<span class="tag convite${conviteDe(r).aberturas > 2 ? ' muito' : ''}">Abriu ${conviteDe(r).aberturas} vezes</span>` : ''}</div>
+            <div class="tags">${r.idioma === 'en' ? '<span class="tag convite">Inglês</span>' : ''}${mercadosDe(r).map(l => `<span class="tag">${esc(l)}</span>`).join('')}${seloConvite(r) && !ehConvidado(r) ? `<span class="tag convite">${esc(seloConvite(r))}</span>` : ''}${r.membro_id && byId(r.membro_id) ? '<span class="tag">Ficha de membro</span>' : ''}${(conviteDe(r)?.aberturas || 0) > 1 ? `<span class="tag convite${conviteDe(r).aberturas > 2 ? ' muito' : ''}">Abriu ${conviteDe(r).aberturas} vezes</span>` : ''}</div>
           </button>`).join('') : '<div class="empty">Nada por aqui</div>'}</div>
       </section>`;
     }).join('');
@@ -1829,7 +1829,7 @@
     $('#d-name').textContent = r.nome;
     { const s = kStApl(r); $('#d-kst').className = 'kst' + (s && s.ok ? ' ok' : ''); $('#d-kst').innerHTML = s ? `<i></i>${s.txt}` : ''; }
     const d = new Date(r.created_at);
-    $('#d-since').innerHTML = esc(`Aplicou em ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`) + callHtml(r);
+    $('#d-since').innerHTML = esc(`Aplicou em ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${r.idioma === 'en' ? ', em inglês' : ''}`) + callHtml(r);
     const wa = r.whatsapp.replace(/\D/g, '');
     const cal = new URL(CAL_URL);
     cal.searchParams.set('name', r.nome);
@@ -2387,7 +2387,7 @@
     const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
     $('#g-quem').textContent = p.nome;
     let sec = '';
-    $('#g-lista').innerHTML = gLista().map(([k, n, txt, dica, s]) => {
+    $('#g-lista').innerHTML = (gAlvo.tipo === 'apl' && p.idioma === 'en' ? '<div class="venc" style="margin:10px 0 0">Aplicou em inglês. Estas mensagens estão em português.</div>' : '') + gLista().map(([k, n, txt, dica, s]) => {
       let h = '';
       if (s && s !== sec) {
         sec = s; h = `<div class="sec">${s}</div>`;
@@ -4058,7 +4058,7 @@
       ['Felipe Dias', 'felipedias', '+5585996789012', 'felipe@exemplo.com', 'copywriter', 'info', '6', 'instagram', null, 'recusado', 'conteudo', 15],
     ].map(([nome, instagram, whatsapp, email, funcao, nicho, faturamento, canal, indicado_por, status, origem_lead, d], n) => ({
       // Prévia: Juliana (a2) e Letícia (a6) aplicaram pelo convite de um membro.
-      mercados: n === 0 ? ['nutra', 'app'] : n === 2 ? ['saas'] : null, faturamento_total: n === 0 ? '8' : null, opera_hoje: n === 0 ? 'Duas marcas de suplemento e um app de treino' : null, contribuicao_texto: n === 0 ? 'Compra de mídia em escala e estrutura de time de tráfego.' : n === 6 ? 'Rede de afiliados no Nutra e experiência em escalar ofertas no Brasil e no México.' : null, papel: n === 0 ? 'Sócia e responsável pelo tráfego' : n === 2 ? 'Fundadora e CEO' : null, convite_membro_id: n === 2 ? 'cm3' : n === 6 ? 'cm2' : null, convidado_por_nome: n === 2 ? 'Ana Membro' : n === 6 ? 'Carla Veterana' : null, contribuicao: n === 2 ? ['trafego', 'oferta'] : n === 6 ? ['copy'] : null,
+      idioma: n === 1 ? 'en' : 'pt', mercados: n === 0 ? ['nutra', 'app'] : n === 2 ? ['saas'] : null, faturamento_total: n === 0 ? '8' : null, opera_hoje: n === 0 ? 'Duas marcas de suplemento e um app de treino' : null, contribuicao_texto: n === 0 ? 'Compra de mídia em escala e estrutura de time de tráfego.' : n === 6 ? 'Rede de afiliados no Nutra e experiência em escalar ofertas no Brasil e no México.' : null, papel: n === 0 ? 'Sócia e responsável pelo tráfego' : n === 2 ? 'Fundadora e CEO' : null, convite_membro_id: n === 2 ? 'cm3' : n === 6 ? 'cm2' : null, convidado_por_nome: n === 2 ? 'Ana Membro' : n === 6 ? 'Carla Veterana' : null, contribuicao: n === 2 ? ['trafego', 'oferta'] : n === 6 ? ['copy'] : null,
       id: 'a' + n, created_at: ago(d, n), nome, instagram, whatsapp, email, funcao, funcao_outra: null, nicho, faturamento, canal, indicado_por, origem: n % 3 ? 'site' : 'app', status, origem_lead, nota: null, atua_dr: n !== 1, segmento: n === 1 ? 'e-commerce e drop' : null,
       convites: n === 3 ? [{ token: 'k3m9xq2v7tpa', criado_em: ago(3), expira_em: '2099-12-31T23:59:59-03:00', aberto_em: ago(2, 5), ultima_abertura: ago(1), aberturas: 3, aceito_em: ago(1) }]
         : n === 4 ? [{ token: 'r8w2nd5yq1zc', criado_em: ago(5), expira_em: '2099-12-31T23:59:59-03:00', aberto_em: null, ultima_abertura: null, aberturas: 0 }]
