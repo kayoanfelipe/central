@@ -276,6 +276,8 @@
   .gm .lk-txt { margin-bottom: 12px; }
   .gm .move { background: var(--card); border-color: transparent; }
   .gm .venc { margin: 0 0 12px; min-height: 0; }
+  #g-lista > .sec:first-child { margin-top: 4px; }
+  #g-lista > .sec + .venc { margin: 0 0 4px; }
   #g-lista > .fld { display: block; max-width: 220px; margin: 12px 0 4px; }
   .rrev { margin-top: 12px; }
   .rrq + .rrq { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -1740,6 +1742,7 @@
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
     renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
     renov_veterano: { t: 'Renovação: veterano', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('Para entrar hoje, o valor é R$ 30 mil por ano, mas como você é um membro veterano, sua renovação fica em R$ 6 mil por ano.\n\nEsse valor não muda enquanto você renovar sem interrupção.') },
+    renov_fim: { t: 'Renovação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno sobre a renovação, estou encerrando a sua participação no The Group.\n\nSe quiser participar do grupo de novo, vai precisar passar pela aplicação: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
     contrato_link: { t: 'Contrato: link para preencher os dados', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Segue o link para você preencher seus dados e ver o {contrato} do The Group. Leva uns 2 minutos:\n{link}' },
     contrato_reenvio: { t: 'Contrato: reenviar o contrato', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Segue o seu {contrato} do The Group. Dá uma lida com calma e, se tiver qualquer dúvida, me chama aqui:\n{link}' },
     contrato_assinatura: { t: 'Contrato: lembrete de assinatura', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Passando para lembrar do seu {contrato} do The Group. É só abrir o link, conferir e aceitar com o código que chega no seu e-mail:\n{link}' },
@@ -2243,7 +2246,12 @@
   const revisaoDe = m => renovRevs.find(r => r.membro_id === m.id);
   const diaMes = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
   const revTxt = m => { const r = revisaoDe(m); return !r || r.vencimento !== m.vencimento ? '' : r.respondido_em ? `revisão respondida em ${dataCurta(diaBR(r.respondido_em))}` : `mensagem enviada em ${dataCurta(diaBR(r.criado_em))}`; };
-  const renovRevTexto = (mod, m, r) => msg('renov_' + mod, { 'primeiro nome': primeiroNome(m.nome), data: r.vencimento ? diaMes(r.vencimento) : '[data]', dias: r.vencimento ? diasAte(r.vencimento) : '[dias]', prazo: r.prazo ? diaMes(r.prazo) : '[prazo]', link: r.token ? RENOV_URL + r.token : '[link]' });
+  const renovRevTexto = (mod, m, r) => {
+    const dias = r.vencimento ? diasAte(r.vencimento) : null, data = r.vencimento ? diaMes(r.vencimento) : '[data]';
+    const t = msg('renov_' + mod, { 'primeiro nome': primeiroNome(m.nome), data, dias: dias === null ? '[dias]' : dias, prazo: r.prazo ? diaMes(r.prazo) : '[prazo]', link: r.token ? RENOV_URL + r.token : '[link]' });
+    // Na data ou depois dela, "faltam N dias" não serve (vale para o texto padrão; um texto editado à mão pode não ter essa frase).
+    return dias !== null && dias <= 1 ? t.split(`é dia ${data}, faltam ${dias} dias`).join(dias < 0 ? `venceu dia ${data}` : dias === 0 ? 'é hoje' : 'é amanhã') : t;
+  };
   const REV_OP = { nutra: 'Nutra', info: 'Info', saas: 'SaaS', app: 'Apps', dtc: 'DTC Brands', nenhum: 'Nenhum desses' };
   const REV_FAT = { 6: '6 dígitos+ (a partir de R$ 100 mil)', 7: '7 dígitos+ (a partir de R$ 1 milhão)', 8: '8 dígitos+ (a partir de R$ 10 milhões)', inicio: 'Abaixo de R$ 100 mil' };
   const REV_GARG = { trafego: 'Tráfego', oferta: 'Oferta e copy', time: 'Time', pagamentos: 'Pagamentos', caixa: 'Caixa', escala: 'Escala', outro: 'Outro' };
@@ -2253,18 +2261,18 @@
         ['Maior gargalo', REV_GARG[x.gargalo] || x.gargalo], ['Sobre o gargalo e o que já tentou', x.gargalo_texto], ['O que o grupo trouxe e o que faltou', x.resultado], ['Com o que pode ajudar', x.ajuda]];
     return `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
   }
-  // Em que ponto está a renovação: o aviso que aparece e se ainda dá para mandar a mensagem.
+  // Em que ponto está a renovação: o aviso da janela e se o link que já existe serve (pronta).
+  // As mensagens ficam sempre na janela (11/12/2026). Perdido o prazo, um link novo dá mais 7 dias (117-renovacao-prazo.sql).
   function renovSit(m) {
     const r = revisaoDe(m), a = r && r.vencimento === m.vencimento ? r : null, d = diasAte(m.vencimento), dia = ts => dataCurta(diaBR(ts));
     if (a && a.respondido_em) return { a, aviso: `Enviada em ${dia(a.criado_em)} · respondida em ${dia(a.respondido_em)}` };
-    if (a && a.prazo < hojeISO()) return { a, aviso: `Enviada em ${dia(a.criado_em)} · sem resposta até o prazo, ${dataCurta(a.prazo)}` };
-    if (a) return { a, pode: true, aviso: `Enviada em ${dia(a.criado_em)} · prazo até ${dataCurta(a.prazo)}` };
-    if (d === null) return { pode: true };
-    if (d < 0) return { aviso: `A renovação venceu em ${diaMes(m.vencimento)}.` };
-    if (d < RENOV_PRAZO) return { aviso: `A renovação é em ${diaMes(m.vencimento)}, e o prazo para responder, 7 dias antes, já passou.` };
-    // Os modelos ficam sempre à mão; o aviso só diz se está na hora de enviar.
-    if (d > RENOV_ABRE) return { pode: true, longe: true, aviso: `Ainda não é hora de enviar. A renovação é em ${diaMes(m.vencimento)}, envie a partir de ${diaMes(menosDias(m.vencimento, RENOV_ABRE))}.` };
-    return { pode: true, aviso: `Está na hora de enviar. A renovação é em ${diaMes(m.vencimento)}, e o membro responde até ${diaMes(menosDias(m.vencimento, RENOV_PRAZO))}.` };
+    if (a && a.prazo < hojeISO()) return { a, aviso: `Enviada em ${dia(a.criado_em)} · sem resposta até o prazo, ${dataCurta(a.prazo)}. Se enviar de novo, o membro tem mais 7 dias.` };
+    if (a) return { a, pronta: true, aviso: `Enviada em ${dia(a.criado_em)} · prazo até ${dataCurta(a.prazo)}` };
+    if (d === null) return {};
+    if (d < 0) return { aviso: `A renovação venceu em ${diaMes(m.vencimento)}. Se enviar agora, o membro tem 7 dias para responder.` };
+    if (d < RENOV_PRAZO) return { aviso: `A renovação é em ${diaMes(m.vencimento)}. Se enviar agora, o membro tem 7 dias para responder.` };
+    if (d > RENOV_ABRE) return { longe: true, aviso: `Ainda não é hora de enviar. A renovação é em ${diaMes(m.vencimento)}, envie a partir de ${diaMes(menosDias(m.vencimento, RENOV_ABRE))}.` };
+    return { aviso: `Está na hora de enviar. A renovação é em ${diaMes(m.vencimento)}, e o membro responde até ${diaMes(menosDias(m.vencimento, RENOV_PRAZO))}.` };
   }
   function renovRevHtml(m) {
     const r = revisaoDe(m), x = renovSit(m), aviso = v => `<div class="venc" style="margin-top:0">${v}</div>`;
@@ -2285,29 +2293,72 @@
   const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
   const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
-  // O que aparece na janela: [chave, nome, texto, dica]
+  // O que aparece na janela: [chave, nome, texto, dica, assunto, gera]. gera: cria o link na hora de copiar e devolve o texto pronto.
+  const SEC_RENOV = 'Renovação';
+  function gMembro(m) {
+    const l = [], pn = primeiroNome(m.nome), add = (sec, k, n, txt, dica, gera) => l.push([k, n, txt, dica || '', sec, gera || null]);
+    if (podeRevisar(m)) {
+      const x = renovSit(m), d = diasAte(m.vencimento);
+      const q = x.pronta ? x.a : { vencimento: m.vencimento, prazo: m.vencimento ? (d < RENOV_PRAZO ? daquiA(RENOV_PRAZO) : menosDias(m.vencimento, RENOV_PRAZO)) : null };
+      const mods = [['padrao', 'Renovação padrão'], ['veterano', 'Renovação veterano']];
+      if (m.status === 'veterano') mods.reverse(); // a da lista Veteranos vem primeiro para quem está nela
+      mods.forEach(([k, n]) => add(SEC_RENOV, 'renov_' + k, n, renovRevTexto(k, m, q), x.pronta ? '' : 'O link da renovação é criado quando você copiar.', x.pronta ? null : async () => {
+        if (!m.vencimento) { await salvaMembro(m.id, 'vencimento', $('#g-data').value); if (!m.vencimento) throw new Error('Não foi possível salvar a data'); }
+        const v = await db.gerarRenovacao(m.id); renovRevs = [v, ...renovRevs.filter(y => y.id !== v.id)];
+        return renovRevTexto(k, m, v);
+      }));
+      add(SEC_RENOV, 'renov_fim', 'Encerramento', msg('renov_fim', { 'primeiro nome': pn }), 'Para quem não respondeu ou não vai renovar.');
+    }
+    const ks = contratosDe(m.id);
+    if (m.status === 'convidado') {
+      const k = ks.find(y => y.publico === 'convidado'), link = k ? CONTRATO_URL + k.token : '[link]', sem = k ? '' : 'Este convidado ainda não tem termos gerados.';
+      add('Termos do convidado', 'termos_link', 'Link dos termos', msg('termos_link', { 'primeiro nome': pn, 'quem convidou': k ? primeiroNome(k.convidado_por_nome) : '[quem convidou]', link }), sem);
+      add('Termos do convidado', 'termos_reenvio', 'Reenviar os termos', msg('termos_reenvio', { 'primeiro nome': pn, link }), sem);
+    } else {
+      const k = ks.find(y => !['convidado', 'patrocinio'].includes(y.publico)) || kContratoAtivo(m);
+      const v = { 'primeiro nome': pn, contrato: k && k.tipo === 'renovacao' ? 'contrato de renovação' : 'contrato', link: k ? CONTRATO_URL + k.token : '[link]' };
+      const dica = k ? `Com o link do ${k.numero}${k.tipo === 'renovacao' ? ', de renovação' : ''}.` : 'Este membro ainda não tem contrato. Crie em Novo contrato e o link entra aqui.';
+      add('Contrato', 'contrato_link', 'Link para preencher os dados', msg('contrato_link', v), dica);
+      add('Contrato', 'contrato_reenvio', 'Reenviar o contrato', msg('contrato_reenvio', v), dica);
+      add('Contrato', 'contrato_assinatura', 'Lembrete de assinatura', msg('contrato_assinatura', v), dica);
+    }
+    const nm = norm(m.nome).replace(/\s+/g, ' ').trim();
+    const cb = kCobrancas().find(y => y.px && (y.k.membro_id === m.id || (!y.k.membro_id && norm(y.k.nome).replace(/\s+/g, ' ').trim() === nm)));
+    add('Cobrança', 'parcela', 'Lembrete de parcela', cb ? lembreteParcela(cb) : msg('parcela', { 'primeiro nome': pn, parcela: '[parcela]', valor: '[valor]', vencimento: '[vencimento]' }), cb ? '' : 'Nenhuma parcela em aberto no contrato dele.');
+    if (convidaStatus(m)) {
+      const ab = convitesDe(m.id).find(c => ['gerado', 'aberto'].includes(c.status)), prox = proximoConvite(m), pode = !ab && m.pode_convidar !== false && !prox;
+      add('Convite de membro', 'convite_membro', 'Convite para ele repassar', ab ? msgConviteMembro(m, ab) : msg('convite_membro', { 'primeiro nome': pn, link: '[link]' }),
+        ab ? '' : m.pode_convidar === false ? 'Este membro perdeu o direito de convidar.' : pode ? 'O link do convite é criado quando você copiar.' : `Próximo convite a partir de ${dataBR(diaBR(prox))}.`,
+        pode ? async () => { await db.gerarConviteMembro(m.id); convitesM = await db.convitesMembro(); const c = convitesDe(m.id)[0]; if (!c) throw new Error('Não foi possível gerar o convite'); return msgConviteMembro(m, c); } : null);
+    }
+    return l;
+  }
   function gLista() {
     if (gAlvo.tipo === 'apl') {
       const r = apls.find(x => x.id === gAlvo.id); if (!r) return [];
-      return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => [k, n, aplTexto(k, r, linkDe(r)),
-        k === 'apl_contato' && !linkDe(r) ? 'O link do convite é criado quando você copiar.'
-          : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '']);
+      return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => {
+        const gera = k === 'apl_contato' && !linkDe(r) ? async () => aplTexto(k, r, CONVITE_URL + (await db.criarConvite(r.id)).token) : null;
+        return [k, n, aplTexto(k, r, linkDe(r)), gera ? 'O link do convite é criado quando você copiar.'
+          : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '', '', gera];
+      });
     }
-    const m = byId(gAlvo.id), x = renovSit(m); if (!x.pode) return [];
-    const q = x.a || { vencimento: m.vencimento, prazo: m.vencimento ? menosDias(m.vencimento, RENOV_PRAZO) : null };
-    const l = [['padrao', 'Renovação padrão'], ['veterano', 'Renovação veterano']];
-    if (m.status === 'veterano') l.reverse(); // a da lista Veteranos vem primeiro para quem está nela
-    return l.map(([k, n]) => ['renov_' + k, n, renovRevTexto(k, m, q), x.a ? '' : 'O link da renovação é criado quando você copiar.']);
+    const m = byId(gAlvo.id); return m ? gMembro(m) : [];
   }
   function gMostra() {
     if (!gAlvo || !$('#gsheet').classList.contains('on')) return;
     const p = gAlvo.tipo === 'apl' ? apls.find(x => x.id === gAlvo.id) : byId(gAlvo.id); if (!p) return;
-    const x = gAlvo.tipo === 'membro' ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
+    const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
     $('#g-quem').textContent = p.nome;
-    $('#g-lista').innerHTML = (x.aviso ? `<div class="venc">${esc(x.aviso)}</div>` : '')
-      + (gAlvo.tipo === 'membro' && x.pode && !p.vencimento ? '<label class="fld"><span>Data da renovação</span><input id="g-data" type="date"></label>' : '')
-      + gLista().map(([k, n, txt, dica]) => `<details class="gm" data-k="${k}"${gAberta === k ? ' open' : ''}><summary><span>${n}</span><button class="lk-btn lk-btn2" type="button" data-gcopia="${k}">Copiar</button></summary>
-        <div><div class="lk-txt">${esc(txt)}</div>${dica ? `<div class="venc">${dica}</div>` : ''}<button class="move" type="button" data-medit="${k}">Editar</button></div></details>`).join('');
+    let sec = '';
+    $('#g-lista').innerHTML = gLista().map(([k, n, txt, dica, s]) => {
+      let h = '';
+      if (s && s !== sec) {
+        sec = s; h = `<div class="sec">${s}</div>`;
+        if (s === SEC_RENOV) h += (x.aviso ? `<div class="venc">${esc(x.aviso)}</div>` : '') + (!p.vencimento ? '<label class="fld"><span>Data da renovação</span><input id="g-data" type="date"></label>' : '');
+      }
+      return h + `<details class="gm" data-k="${k}"${gAberta === k ? ' open' : ''}><summary><span>${n}</span><button class="lk-btn lk-btn2" type="button" data-gcopia="${k}">Copiar</button></summary>
+        <div><div class="lk-txt">${esc(txt)}</div>${dica ? `<div class="venc">${dica}</div>` : ''}<button class="move" type="button" data-medit="${k}">Editar</button></div></details>`;
+    }).join('');
     if (data && $('#g-data')) $('#g-data').value = data;
   }
   function abrirMsgs(tipo, id) { gAlvo = { tipo, id }; gAberta = ''; sheetOn($('#gsheet')); gMostra(); $('#g-lista').scrollTop = 0; }
@@ -2317,26 +2368,16 @@
   $('#g-lista').addEventListener('click', async e => {
     const b = e.target.closest('[data-gcopia]'); if (!b || !gAlvo) return; e.preventDefault();
     const k = b.dataset.gcopia, alvo = gAlvo, r = alvo.tipo === 'apl' ? apls.find(x => x.id === alvo.id) : null, m = r ? null : byId(alvo.id);
-    const txt = () => (gLista().find(x => x[0] === k) || [])[2];
-    // No modelo padrão a mensagem sai com [valor], para a equipe trocar antes de enviar.
-    const aviso = () => (txt() || '').includes('[valor]') ? 'Mensagem copiada. Troque o [valor]' : k === 'apl_fim' && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada';
-    const pronta = r ? k !== 'apl_contato' || linkDe(r) : renovSit(m).a;
-    if (pronta) { copia(txt(), aviso()); return; }
-    const campo = $('#g-data');
-    if (m && !m.vencimento) {
-      if (!campo.value) { toast('Preencha a data da renovação'); campo.focus(); return; }
-      if (diasAte(campo.value) < RENOV_PRAZO) { toast('A data precisa ser daqui a 7 dias ou mais'); campo.focus(); return; }
-    }
+    const it = gLista().find(x => x[0] === k); if (!it) return;
+    // O que está entre colchetes ([valor], [link]) a equipe troca antes de enviar.
+    const aviso = t => { const c = String(t || '').match(/\[[^\]]+\]/); return c ? `Mensagem copiada. Troque o ${c[0]}` : k === 'apl_fim' && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
+    if (!it[5]) { copia(it[2], aviso(it[2])); return; }
+    if (m && k.startsWith('renov_') && !m.vencimento) { const c = $('#g-data'); if (!c || !c.value) { toast('Preencha a data da renovação'); if (c) c.focus(); return; } }
+    if (m && k === 'convite_membro' && m.status !== 'fundador' && !confirm(`Gerar um convite de ${m.nome}? O próximo só poderá ser gerado daqui a 3 meses, a não ser que este seja cancelado ou recusado na curadoria.`)) return;
     b.disabled = true;
     try {
       let copiado = '';
-      const gera = (async () => {
-        if (r) { const j = await db.criarConvite(r.id); return copiado = aplTexto(k, r, CONVITE_URL + j.token); }
-        if (!m.vencimento) { await salvaMembro(m.id, 'vencimento', campo.value); if (!m.vencimento) throw new Error('Não foi possível salvar a data'); }
-        const v = await db.gerarRenovacao(m.id); renovRevs = [v, ...renovRevs.filter(x => x.id !== v.id)];
-        return copiado = renovRevTexto(k.replace('renov_', ''), m, v);
-      })();
-      await copiaAoGerar(gera, () => copiado.includes('[valor]') ? 'Mensagem copiada. Troque o [valor]' : 'Mensagem copiada');
+      await copiaAoGerar(it[5]().then(t => copiado = t), () => aviso(copiado));
       if (r) await loadAll();
       renderAll();
     } catch (x) { fail(x, x.message && x.message !== 'Erro' ? x.message : 'Não foi possível gerar a mensagem'); }
@@ -2398,7 +2439,7 @@
     $('#m-upd').textContent = m.ultima_atualizacao ? `Atualizado em ${dataBR(m.ultima_atualizacao)}` : '';
     { const a = $('#m-av'); a.className = 'mav lg' + (m.status === 'fundador' ? ' fund' : '') + (m.status === 'removido' ? ' ex' : ''); a.textContent = iniciais(m.nome); }
     const wa = waLink(m.telefone);
-    $('#m-quick').innerHTML = (podeRevisar(m) ? `<button type="button" data-msgs="membro">${IC_TXT}Mensagens</button>` : '') + (wa ? `<a href="${wa}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
+    $('#m-quick').innerHTML = `<button type="button" data-msgs="membro">${IC_TXT}Mensagens</button>` + (wa ? `<a href="${wa}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
       + `<button type="button" data-go="fs-acomp"${m.status === 'ativo' ? '' : ' class="off"'}>${IC_OK}Contato</button><button type="button" data-go="fs-contrato">${IC_DOC}Contrato</button><button type="button" data-go="fs-tarefas" data-foco="m-tnova">${IC_MAIS}Tarefa</button>`;
     fichaResumo(m, force);
     $('#m-status').innerHTML = Object.entries(STATUS).map(([k, l]) => `<button class="move${m.status === k ? ' cur' : ''}" data-k="status" data-v="${k}">${l}</button>`).join('');
@@ -4002,7 +4043,10 @@
       convitesMembro: () => wait(CM.map(x => ({ ...x }))),
       renovRevs: async () => { await carregaCofre(); return RR.map(x => ({ ...x })); },
       gerarRenovacao: id => { const m = M.find(x => x.id === id), p = new Date(m.vencimento + 'T12:00:00'); p.setDate(p.getDate() - 7); let r = RR.find(x => x.membro_id === id && x.vencimento === m.vencimento);
-        if (!r) { r = { id: 'rr' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, vencimento: m.vencimento, prazo: p.toISOString().slice(0, 10), respondido_em: null, respostas: null }; RR.unshift(r); } return wait({ ...r }); },
+        const hj = hojeISO(); let pz = p.toISOString().slice(0, 10); if (pz < hj) pz = daquiA(7);
+        if (r && r.respondido_em) return Promise.reject(new Error('Este membro já respondeu em ' + dataBR(diaBR(r.respondido_em)) + '.'));
+        if (r && r.prazo < hj) r.prazo = pz;
+        if (!r) { r = { id: 'rr' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, vencimento: m.vencimento, prazo: pz, respondido_em: null, respostas: null }; RR.unshift(r); } return wait({ ...r }); },
       mensagens: () => wait(Object.values(ME).map(x => ({ ...x }))),
       salvaMensagem: (chave, texto) => { ME[chave] = { chave, texto, atualizado_em: new Date().toISOString(), atualizado_por: 'previa@exemplo.com' }; return wait([{ ...ME[chave] }]); },
       apagaMensagem: chave => { delete ME[chave]; return wait(null); },
