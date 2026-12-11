@@ -266,6 +266,21 @@
   .lk-msg { margin-top: 12px; border: 1px solid var(--line); border-radius: 14px; padding: 12px 13px; }
   .lk-txt { font-size: 13px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
   .lk-btn2 { padding: 8px 14px; }
+  .gm { background: var(--col); border-radius: 14px; margin-top: 10px; }
+  .gm > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 11px 11px 16px; font-size: 14.5px; font-weight: 500; }
+  .gm > summary::-webkit-details-marker { display: none; }
+  .gm > summary > span { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+  .gm > summary > span::after { content: ''; flex: none; width: 6px; height: 6px; border-right: 1.5px solid var(--empty); border-bottom: 1.5px solid var(--empty); transform: rotate(-45deg); transition: transform .2s; }
+  .gm[open] > summary > span::after { transform: rotate(45deg); }
+  .gm > div { padding: 2px 16px 14px; }
+  .gm .lk-txt { margin-bottom: 12px; }
+  .gm .move { background: var(--card); border-color: transparent; }
+  .gm .venc { margin: 0 0 12px; min-height: 0; }
+  #g-lista > .fld { display: block; max-width: 220px; margin: 12px 0 4px; }
+  .rrev { margin-top: 12px; }
+  .rrq + .rrq { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .rrq .lk-k { margin-bottom: 3px; }
+  .rrq div + div { font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .lk-tip { font-size: 12.5px; color: var(--ink-2); margin-top: 10px; padding-left: 10px; border-left: 2px solid var(--gold); }
   .rot { border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin-top: 6px; }
   .rot ol { margin: 0 0 4px; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
@@ -677,11 +692,12 @@
   #m-nome { font-size: 22px; font-weight: 600; border-color: transparent; padding: 0; resize: none; text-align: center; width: 100%; }
   .mhero-in .since { margin-top: 2px; font-size: 13px; }
   .mhero-in #m-kst { margin: 8px auto 0; }
-  .macts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; }
+  .macts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 16px 0 0; }
   .macts a, .macts button { appearance: none; border: 0; background: var(--col); border-radius: 12px; padding: 10px 4px 8px; color: var(--gold); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color .12s; }
   .macts a:hover, .macts button:hover { background: var(--hover-col); }
   .macts svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .macts .off { color: var(--empty); pointer-events: none; }
+  @media (max-width: 480px) { .macts:has(> :nth-child(5)) { gap: 6px; } .macts:has(> :nth-child(5)) > * { font-size: 11px; padding: 10px 2px 8px; } }
   #m-resumo.mres { background: var(--col); border-radius: 14px; padding: 0 16px; margin: 10px 0 0; color: var(--ink); line-height: 1.4; }
   #m-resumo:empty { display: none; }
   .mres .rr { appearance: none; border: 0; background: none; width: 100%; color: inherit; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--line); font: inherit; font-size: 14px; }
@@ -957,6 +973,7 @@
     <div class="mres" id="m-resumo"></div>
     <div id="m-renov-box"><details class="fsec" id="fs-renov" open><summary>Renovação <span class="fsr" id="fsr-renov"></span></summary>
       <div class="moves" id="m-renov"></div>
+      <div id="m-renov-rev"></div>
       <div id="m-renov-msg"></div></details></div>
     <details class="fsec" id="fs-acomp"><summary>Acompanhamento <span class="fsr" id="fsr-acomp"></span></summary>
       <div id="m-acomp"></div></details>
@@ -1163,6 +1180,13 @@
   </div>
 </aside>
 
+<aside class="sheet" id="gsheet" aria-hidden="true">
+  <div class="head">
+    <div><h3>Mensagens</h3><div class="since" id="g-quem"></div></div>
+    <button class="x" id="g-fechar" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body" id="g-lista"></div>
+</aside>
 <aside class="sheet" id="xsheet" aria-hidden="true">
   <div class="head">
     <div><h3>Mensagens prontas</h3><div class="since">Edite o texto. Os campos entre chaves são trocados na hora de copiar.</div></div>
@@ -1250,7 +1274,7 @@
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const DEMO = LOCAL && new URLSearchParams(location.search).has('demo');
 
-  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
+  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
   if (!DEMO) { try { session = JSON.parse(localStorage.getItem(STORE)); } catch {} }
   const save = s => { session = s; try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch {} };
 
@@ -1311,6 +1335,9 @@
     cancelarConviteMembro: id => api('rpc/cancelar_convite_membro', { method: 'POST', body: JSON.stringify({ p_convite: id }) }),
     patchConvite: (id, b) => api(`convites_membro?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     bonusConvite: id => api('rpc/convite_membro_bonus', { method: 'POST', body: JSON.stringify({ p_convite: id }) }),
+    // Revisão do membro antes da renovação (115-renovacao-revisao.sql): um link por membro e por renovação.
+    renovRevs: () => api('renovacao_revisoes?select=*&order=criado_em.desc'),
+    gerarRenovacao: id => api('rpc/gerar_renovacao', { method: 'POST', body: JSON.stringify({ p_membro: id }) }),
     delMembro: id => api(`membros?id=eq.${id}`, { method: 'DELETE' }),
     addConexao: b => api('membro_conexoes', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
     delConexao: id => api(`membro_conexoes?id=eq.${id}`, { method: 'DELETE' }),
@@ -1383,9 +1410,9 @@
   }
 
   async function loadAll() {
-    const [a, i, m, c, j, ct, k, at, tf, pa, cm] = await Promise.all([db.apls(), db.ideias(), db.membros(), db.conexoes(), db.etapas(), db.contatos(), db.contratos().catch(() => []), db.atalhos().catch(() => null), db.tarefas().catch(() => []), db.parceiros().catch(() => []), db.convitesMembro().catch(() => [])]);
+    const [a, i, m, c, j, ct, k, at, tf, pa, cm, rr] = await Promise.all([db.apls(), db.ideias(), db.membros(), db.conexoes(), db.etapas(), db.contatos(), db.contratos().catch(() => []), db.atalhos().catch(() => null), db.tarefas().catch(() => []), db.parceiros().catch(() => []), db.convitesMembro().catch(() => []), db.renovRevs().catch(() => [])]);
     // Contratos de patrocínio ficam na aba Parceiros; o resto da central só vê os de membro.
-    apls = a; ideias = i; membros = m; conexoes = c; etapas = j; contatos = ct; contratos = k.filter(x => x.publico !== 'patrocinio'); contratosP = k.filter(x => x.publico === 'patrocinio'); tarefas = tf; parceiros = pa; convitesM = cm;
+    apls = a; ideias = i; membros = m; conexoes = c; etapas = j; contatos = ct; contratos = k.filter(x => x.publico !== 'patrocinio'); contratosP = k.filter(x => x.publico === 'patrocinio'); tarefas = tf; parceiros = pa; convitesM = cm; renovRevs = rr;
     // Sem a tabela (migração 37 não rodada), mostra os atalhos fixos, sem edição.
     atalhos = at || ATALHOS.map(([titulo, sub, url], n) => ({ id: null, titulo, sub, url, ordem: n + 1 }));
     try { modelosEdit = Object.fromEntries((await db.mensagens()).map(x => [x.chave, x])); } catch { modelosEdit = {}; }
@@ -1701,22 +1728,18 @@
     return 'Convite enviado';
   };
   const linkDe = r => { const c = conviteDe(r); return c && r.status !== 'recusado' ? CONVITE_URL + c.token : ''; };
-  // Mensagens do convite (texto revisado no tom do Kayoan; não mudar sem ele).
-  // 19/11/2026: sem call. O convite explica o grupo e a conversa segue pelo WhatsApp (o botão no fim da página abre o WhatsApp do Kayoan).
-  const MSG_PADRAO = 'Fala, {primeiro nome}. Aqui é o Kayoan, do The Group.\n\nSeu perfil passou pela curadoria e você foi selecionado para conhecer o grupo de perto. Preparei um convite pessoal para você:\n\n{link do convite}\n\nLá está tudo: como o grupo funciona e o que você vai ter lá dentro. Se quiser fazer parte, é só aceitar o convite no final da página, e eu te chamo aqui para a gente seguir.\n\nO link é só seu, então peço que não repasse.';
-  const MSG_INDICACAO = 'Fala, {primeiro nome}. Aqui é o Kayoan, do The Group. {quem indicou} me falou de você e o seu perfil passou pela curadoria.\n\nSeparei um convite pessoal para você conhecer o grupo:\n\n{link do convite}\n\nLá está tudo: como o grupo funciona e o que você vai ter lá dentro. Se quiser fazer parte, é só aceitar o convite no final da página, e eu te chamo aqui para a gente seguir.\n\nO link é só seu, então peço que não repasse.';
-  const indicadoPor = r => r.canal === 'indicacao' && r.indicado_por ? r.indicado_por.trim() : '';
   /* ---------- Mensagens prontas editáveis (71-mensagens-modelo.sql) ----------
      O texto padrão fica aqui. Quando o Kayoan edita, o texto novo vai para mensagens_modelo e vale no lugar do padrão.
      Os campos entre chaves são trocados na hora de copiar. */
-  const RENOV_RESTO = '\n\nA renovação deste ano é de R$ 15 mil para todos os membros. Para quem entra hoje, o primeiro ano é R$ 30 mil.\n\nA forma de pagamento a gente combina numa conversa rápida: à vista, parcelado no cartão, como ficar melhor para você.\n\nDepois te mando um link, você confere seus dados, lê o contrato e aceita ali mesmo, com um código que chega no seu e-mail. Leva uns 3 minutos.\n\nQual o melhor horário para a gente conversar?';
+  // Renovação: o mesmo texto nos dois modelos; só muda o trecho do valor. No padrão, a equipe troca o [valor] à mão depois de copiar.
+  const RENOV_TXT = valor => 'Fala, {primeiro nome}, tudo certo?\n\nSua renovação no The Group é dia {data}, faltam {dias} dias.\n\n' + valor + '\n\nAntes de renovar, a gente analisa o momento de cada membro para decidir quem continua no grupo.\n\nPreciso que você responda essas perguntas até {prazo}: {link}\n\nSe não responder até lá, vou entender que você não quer continuar.';
   const MODELOS = {
-    convite_aplicacao: { t: 'Aplicação: convite de acesso', vars: ['primeiro nome', 'link do convite'], padrao: MSG_PADRAO },
-    convite_indicacao: { t: 'Aplicação: convite de acesso, quando veio por indicação', vars: ['primeiro nome', 'quem indicou', 'link do convite'], padrao: MSG_INDICACAO },
+    apl_contato: { t: 'Aplicação: primeiro contato', vars: ['primeiro nome', 'link do convite'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nAnalisamos sua aplicação e queremos te convidar para o The Group.\n\nSeu convite está aqui: {link do convite}\n\nDepois de ver, é só marcar uma call comigo pelo próprio convite.\n\nQuero conhecer melhor você e a sua operação, e te explico como o grupo funciona.' },
+    apl_retorno: { t: 'Aplicação: sem retorno', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nVocê deve estar na correria, mas ainda estou sem o seu retorno sobre o convite do The Group.\n\nVou esperar sua resposta até dia {data}, e depois disso encerro o nosso contato.\n\nAssim que puder, me responde por aqui que a gente prossegue.' },
+    apl_fim: { t: 'Aplicação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno, estou encerrando o nosso contato.\n\nSe quiser participar do The Group depois, vai precisar passar pela aplicação de novo: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
-    renov_vence: { t: 'Renovação: primeiro contato, antes de vencer', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}. Tudo certo?\n\nSeu ano no The Group vence em {data}, e quero te explicar como funciona a renovação.' + RENOV_RESTO },
-    renov_venceu: { t: 'Renovação: primeiro contato, depois de vencer', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}. Tudo certo?\n\nSeu ano no The Group venceu em {data}, e quero acertar com você a renovação.' + RENOV_RESTO },
-    renov_lembrete: { t: 'Renovação: lembrete, se não responder', vars: ['primeiro nome'], padrao: '{primeiro nome}, passando para lembrar da sua renovação no The Group: R$ 15 mil pelo próximo ano, e a forma de pagamento a gente combina. Quer marcar uma conversa rápida para fechar?' },
+    renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
+    renov_veterano: { t: 'Renovação: veterano', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('Para entrar hoje, o valor é R$ 30 mil por ano, mas como você é um membro veterano, sua renovação fica em R$ 6 mil por ano.\n\nEsse valor não muda enquanto você renovar sem interrupção.') },
     contrato_link: { t: 'Contrato: link para preencher os dados', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Segue o link para você preencher seus dados e ver o {contrato} do The Group. Leva uns 2 minutos:\n{link}' },
     contrato_reenvio: { t: 'Contrato: reenviar o contrato', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Segue o seu {contrato} do The Group. Dá uma lida com calma e, se tiver qualquer dúvida, me chama aqui:\n{link}' },
     contrato_assinatura: { t: 'Contrato: lembrete de assinatura', vars: ['primeiro nome', 'contrato', 'link'], padrao: 'Fala, {primeiro nome}. Passando para lembrar do seu {contrato} do The Group. É só abrir o link, conferir e aceitar com o código que chega no seu e-mail:\n{link}' },
@@ -1727,9 +1750,6 @@
   let modelosEdit = {};
   const msg = (chave, v) => { let t = (modelosEdit[chave] && modelosEdit[chave].texto) || MODELOS[chave].padrao; for (const [k, x] of Object.entries(v || {})) t = t.split('{' + k + '}').join(x == null ? '' : String(x)); return t; };
   const primeiroNome = n => String(n || '').trim().split(/\s+/)[0];
-  const mensagemConvite = (r, link) => indicadoPor(r)
-    ? msg('convite_indicacao', { 'primeiro nome': primeiroNome(r.nome), 'quem indicou': indicadoPor(r), 'link do convite': link })
-    : msg('convite_aplicacao', { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link });
   async function copia(texto, aviso = 'Link copiado') {
     try { await navigator.clipboard.writeText(texto); }
     catch {
@@ -1789,20 +1809,19 @@
       ? `<div class="lk-off">${cv ? 'O link do convite está desativado porque a aplicação está em Não selecionado. Se mover o cartão de volta, ele volta a abrir.' : 'Aplicação em Não selecionado.'}</div>`
       : vale
         ? `<div class="lk-k">Link do convite</div><div class="lk-row"><span class="lk-url">${esc(linkDe(r))}</span><button class="lk-btn" data-copy="${esc(linkDe(r))}">Copiar</button></div>
-           <div class="lk-msg"><div class="lk-k">Mensagem${indicadoPor(r) ? ' (indicação)' : ''}</div><div class="lk-txt">${esc(mensagemConvite(r, linkDe(r)))}</div><button class="lk-btn lk-btn2" data-copymsg="1">Copiar mensagem</button> <button class="lk-btn lk-btn2" type="button" data-medit="${indicadoPor(r) ? 'convite_indicacao' : 'convite_aplicacao'}">Editar</button></div>
            <div class="lk-tip">Mande a arte do convite antes da mensagem.</div>`
         : `<div class="lk-k">Link do convite</div><div class="lk-row"><span class="lk-url muted">Ainda não foi criado</span><button class="lk-btn" id="d-criar">Criar link</button></div>`;
     const fichaApl = r.membro_id ? byId(r.membro_id) : null, destaque = !fichaApl && ['aprovado', 'entrou'].includes(r.status);
     // Botões por etapa: o principal é o próximo passo dela. Instagram e e-mail ficam na lista abaixo.
-    const bConvite = p => `<a${p ? ' class="primary"' : ''} href="#" id="d-convite">${vale ? 'Reenviar convite pelo WhatsApp' : 'Enviar convite pelo WhatsApp'}</a>`;
+    const bMsg = p => `<a${p ? ' class="primary"' : ''} href="#" data-msgs="apl">Mensagens</a>`;
     const bCal = p => `<a${p ? ' class="primary"' : ''} href="https://wa.me/${wa}?text=${encodeURIComponent(chamada)}" target="_blank" rel="noopener">Mandar link da call</a>`;
     const bZap = `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">WhatsApp</a>`;
     const bContrato = p => `<a${p ? ' class="primary"' : ''} href="#" id="d-contrato">Gerar contrato</a>`;
     const bMembro = p => `<a${p ? ' class="primary"' : ''} href="#" id="d-membro">${fichaApl ? 'Abrir ficha do membro' : 'Cadastrar como membro'}</a>`;
-    $('#d-quick').innerHTML = r.status === 'recusado' ? bZap
-      : r.status === 'nova' || r.status === 'conversa' ? bConvite(true) + bCal(false) + bZap
-      : r.status === 'call' ? bZap.replace('<a ', '<a class="primary" ') + bCal(false) + bContrato(false)
-      : r.status === 'aprovado' ? bContrato(true) + bMembro(false) + bZap
+    $('#d-quick').innerHTML = r.status === 'recusado' ? bMsg(false) + bZap
+      : r.status === 'nova' || r.status === 'conversa' ? bMsg(true) + bCal(false) + bZap
+      : r.status === 'call' ? bMsg(true) + bZap + bCal(false) + bContrato(false)
+      : r.status === 'aprovado' ? bContrato(true) + bMembro(false) + bMsg(false) + bZap
       : bMembro(true) + bContrato(false) + bZap;
 
     const items = [
@@ -1860,11 +1879,9 @@
     $('#k-para').textContent = `Termos de convidado para ${r.nome}, da aplicação. Convite de ${quemConvidou(r)}.`;
   }
   $('#d-moves').addEventListener('click', e => { const b = e.target.closest('.move'); if (b && openId) move(openId, b.dataset.to); });
-  // Enviar convite: abre a janela antes (senão o celular bloqueia), cria ou reaproveita o token e manda pelo WhatsApp.
   // Link visível: copiar (no cartão e na ficha) e criar sem abrir o WhatsApp.
   $('#d-link').addEventListener('click', async e => {
     const cp = e.target.closest('[data-copy]'); if (cp) { copia(cp.dataset.copy); return; }
-    if (e.target.closest('[data-copymsg]')) { const r = apls.find(x => x.id === openId); if (r && linkDe(r)) copia(mensagemConvite(r, linkDe(r)), 'Mensagem copiada'); return; }
     if (!e.target.closest('#d-criar')) return;
     const r = apls.find(x => x.id === openId); if (!r) return;
     const b = e.target.closest('#d-criar'); b.disabled = true;
@@ -1877,21 +1894,6 @@
     if (e.target.closest('#d-termos')) { e.preventDefault(); const r = apls.find(x => x.id === openId); if (r) abrirTermosConvidado(r); return; }
     if (e.target.closest('#d-termos-ver')) { e.preventDefault(); close(); mfiltro = 'contratos'; location.hash = '#membros'; return; }
     if (e.target.closest('#d-quemconv')) { e.preventDefault(); const r = apls.find(x => x.id === openId), c = r && convitesM.find(x => x.id === r.convite_membro_id); if (c) openMembro(c.membro_id); return; }
-    if (!e.target.closest('#d-convite')) return;
-    e.preventDefault();
-    const r = apls.find(x => x.id === openId); if (!r) return;
-    const w = window.open('', '_blank');
-    try {
-      const j = await db.criarConvite(r.id);
-      const msg = mensagemConvite(r, CONVITE_URL + j.token);
-      const url = `https://wa.me/${r.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(msg)}`;
-      if (w) w.location.href = url; else location.href = url;
-      toast(j.reaproveitado ? 'Mesmo convite, reenviado' : 'Convite criado');
-      await loadAll(); renderAll();
-    } catch (err) {
-      if (w) w.close();
-      fail(err, 'Não foi possível criar o convite');
-    }
   });
   $('#d-origem').addEventListener('click', e => { const b = e.target.closest('.move'); if (b && openId) setOrigem(openId, b.dataset.o); });
 
@@ -2190,7 +2192,7 @@
   const iniciais = n => { const p = String(n || '').trim().split(/\s+/).filter(w => w && !/^(d[aeo]s?|e)$/i.test(w)); return (((p[0] || '')[0] || '') + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); };
   const avatar = (m, lg) => `<span class="mav${lg ? ' lg' : ''}${m.status === 'fundador' ? ' fund' : ''}${m.status === 'removido' ? ' ex' : ''}" aria-hidden="true">${esc(iniciais(m.nome))}</span>`;
   const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const IC_MSG = IC('<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>'), IC_DOC = IC('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>');
+  const IC_TXT = IC('<path d="M9 8h11v12H9z"/><path d="M15 8V4H4v12h5"/>'), IC_MSG = IC('<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>'), IC_DOC = IC('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>');
   const IC_OK = IC('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>'), IC_MAIS = IC('<path d="M12 5v14M5 12h14"/>');
   const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), contratos: IC_DOC };
   function marcaSel() { document.querySelectorAll('#mgrid .mrow').forEach(r => r.classList.toggle('sel', r.dataset.id === memId)); }
@@ -2222,32 +2224,122 @@
   $('#mfazer').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; mfiltro = mfiltro === b.dataset.f ? 'atuais' : b.dataset.f; renderMembros(); });
   $('#mbusca').addEventListener('input', e => { mbusca = e.target.value; renderMembros(); });
   $('#mgrid').addEventListener('click', e => {
-    const z = e.target.closest('[data-rwa]'); if (z) { e.stopPropagation(); const m = byId(z.dataset.rwa); if (m) window.open(renovWa(m, 'primeiro'), '_blank', 'noopener'); return; }
     const c = e.target.closest('.mrow'); if (c) openMembro(c.dataset.id);
   });
-  /* Mensagens de renovação (R$ 15 mil para todos, por contrato). Aparecem para quem vence em até 60 dias ou já venceu e ainda não tem contrato assinado. */
-  // Mensagens de renovação na ficha: mesma janela da lista de Renovações (até 30 dias ou vencido), menos quem já renovou.
-  const precisaRenovMsg = m => naJanelaRenov(m) && m.renovacao !== 'pago';
-  function renovTexto(m, tipo) {
-    const pn = primeiroNome(m.nome), d = diasAte(m.vencimento), data = m.vencimento ? dataCurta(m.vencimento) : '';
-    if (tipo === 'lembrete') return msg('renov_lembrete', { 'primeiro nome': pn });
-    return msg(d < 0 ? 'renov_venceu' : 'renov_vence', { 'primeiro nome': pn, data });
-  }
-
-  const renovWa = (m, tipo) => `${waLink(m.telefone)}?text=${encodeURIComponent(renovTexto(m, tipo))}`;
+  // Contrato de renovação na ficha: mesma janela da lista de Renovações (até 30 dias ou vencido), menos quem já renovou.
   function renovMsgHtml(m) {
-    if (!precisaRenovMsg(m)) return '';
+    if (!naJanelaRenov(m) || m.renovacao === 'pago') return '';
     const pend = contratos.find(k => ['enviado', 'preenchido'].includes(k.status) && (k.membro_id === m.id || norm(k.nome).trim() === norm(m.nome).trim()));
-    const bloco = (tipo, titulo) => `<div class="lk-msg"><div class="lk-k">${titulo}</div><div class="lk-txt">${esc(renovTexto(m, tipo))}</div>
-      <div class="lk-acts"><button class="lk-btn lk-btn2" type="button" data-rcopy="${tipo}">Copiar</button><button class="lk-btn lk-btn2" type="button" data-medit="${tipo === 'lembrete' ? 'renov_lembrete' : diasAte(m.vencimento) < 0 ? 'renov_venceu' : 'renov_vence'}">Editar</button>${waLink(m.telefone) ? `<a class="lk-btn lk-btn2" href="${esc(renovWa(m, tipo))}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}</div></div>`;
-    return (pend ? `<div class="venc" style="margin-top:10px">O contrato ${esc(pend.numero)} já foi gerado e ainda não foi assinado. Cobre a assinatura com o Copiar mensagem do contrato, acima.</div>` : '')
-      + bloco('primeiro', 'Mensagem de renovação: primeiro contato') + bloco('lembrete', 'Lembrete, se não responder em 3 a 5 dias')
-      + (pend ? '' : `<button class="move" type="button" data-rcontrato="1" style="margin-top:10px">Gerar contrato de renovação</button>`);
+    return pend ? `<div class="venc" style="margin-top:10px">O contrato ${esc(pend.numero)} já foi gerado e ainda não foi assinado. Cobre a assinatura com o Copiar mensagem do contrato, acima.</div>`
+      : '<button class="move" type="button" data-rcontrato="1" style="margin-top:10px">Gerar contrato de renovação</button>';
   }
-  $('#m-renov-msg').addEventListener('click', e => {
-    const m = byId(memId); if (!m) return;
-    const c = e.target.closest('[data-rcopy]'); if (c) { copia(renovTexto(m, c.dataset.rcopy), 'Mensagem copiada'); return; }
-    if (e.target.closest('[data-rcontrato]')) abrirNovoContrato(m);
+  $('#m-renov-msg').addEventListener('click', e => { const m = byId(memId); if (m && e.target.closest('[data-rcontrato]')) abrirNovoContrato(m); });
+
+  /* Revisão do membro antes da renovação (115-renovacao-revisao.sql): o botão gera o link único e copia a mensagem; a equipe cola no WhatsApp.
+     Nada aqui muda a ficha: quem mantém ou tira o membro é sempre o Kayoan. */
+  const RENOV_URL = 'https://aplicar.ogrupo.com.br/renovacao?c=', RENOV_PRAZO = 7, RENOV_ABRE = 60;
+  const podeRevisar = m => ['ativo', 'veterano'].includes(m.status);
+  const revisaoDe = m => renovRevs.find(r => r.membro_id === m.id);
+  const diaMes = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+  const revTxt = m => { const r = revisaoDe(m); return !r || r.vencimento !== m.vencimento ? '' : r.respondido_em ? `revisão respondida em ${dataCurta(diaBR(r.respondido_em))}` : `mensagem enviada em ${dataCurta(diaBR(r.criado_em))}`; };
+  const renovRevTexto = (mod, m, r) => msg('renov_' + mod, { 'primeiro nome': primeiroNome(m.nome), data: r.vencimento ? diaMes(r.vencimento) : '[data]', dias: r.vencimento ? diasAte(r.vencimento) : '[dias]', prazo: r.prazo ? diaMes(r.prazo) : '[prazo]', link: r.token ? RENOV_URL + r.token : '[link]' });
+  const REV_OP = { nutra: 'Nutra', info: 'Info', saas: 'SaaS', app: 'Apps', dtc: 'DTC Brands', nenhum: 'Nenhum desses' };
+  const REV_FAT = { 6: '6 dígitos+ (a partir de R$ 100 mil)', 7: '7 dígitos+ (a partir de R$ 1 milhão)', 8: '8 dígitos+ (a partir de R$ 10 milhões)', inicio: 'Abaixo de R$ 100 mil' };
+  const REV_GARG = { trafego: 'Tráfego', oferta: 'Oferta e copy', time: 'Time', pagamentos: 'Pagamentos', caixa: 'Caixa', escala: 'Escala', outro: 'Outro' };
+  function revRespostas(x) {
+    const l = x.continuar === 'nao' ? [['Quer continuar?', 'Não'], ['Por quê', x.motivo]]
+      : [['Quer continuar?', 'Sim'], ['Mercados', (x.mercados || []).map(v => REV_OP[v] || v).join(', ')], ['O que opera e qual é o papel', x.operacao], ['Faturamento mensal', REV_FAT[x.faturamento] || x.faturamento],
+        ['Maior gargalo', REV_GARG[x.gargalo] || x.gargalo], ['Sobre o gargalo e o que já tentou', x.gargalo_texto], ['O que o grupo trouxe e o que faltou', x.resultado], ['Com o que pode ajudar', x.ajuda]];
+    return `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
+  }
+  // Em que ponto está a renovação: o aviso que aparece e se ainda dá para mandar a mensagem.
+  function renovSit(m) {
+    const r = revisaoDe(m), a = r && r.vencimento === m.vencimento ? r : null, d = diasAte(m.vencimento), dia = ts => dataCurta(diaBR(ts));
+    if (a && a.respondido_em) return { a, aviso: `Enviada em ${dia(a.criado_em)} · respondida em ${dia(a.respondido_em)}` };
+    if (a && a.prazo < hojeISO()) return { a, aviso: `Enviada em ${dia(a.criado_em)} · sem resposta até o prazo, ${dataCurta(a.prazo)}` };
+    if (a) return { a, pode: true, aviso: `Enviada em ${dia(a.criado_em)} · prazo até ${dataCurta(a.prazo)}` };
+    if (d === null) return { pode: true };
+    if (d < RENOV_PRAZO) return { aviso: `A mensagem de renovação sai até 7 dias antes, e ${d < 0 ? 'a renovação já venceu' : 'esse prazo já passou'}.` };
+    if (d > RENOV_ABRE) return { longe: true, aviso: `A renovação é em ${dataBR(m.vencimento)}. As mensagens aparecem aqui ${RENOV_ABRE} dias antes.` };
+    return { pode: true };
+  }
+  function renovRevHtml(m) {
+    const r = revisaoDe(m), x = renovSit(m), aviso = v => `<div class="venc" style="margin-top:0">${v}</div>`;
+    let h = podeRevisar(m) && x.aviso && !x.longe ? aviso(x.aviso) : '';
+    if (x.a && x.a.respondido_em) h += revRespostas(x.a.respostas);
+    if (r && r !== x.a && r.respondido_em) h += `<div class="sec">Renovação anterior</div>` + aviso(`Respondida em ${dataCurta(diaBR(r.respondido_em))}`) + revRespostas(r.respostas);
+    return h ? `<div class="rrev">${h}</div>` : '';
+  }
+  // Copia um texto que ainda está sendo gerado (o Safari só deixa copiar se o pedido sair no próprio clique).
+  async function copiaAoGerar(promessa, aviso) {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': promessa.then(x => new Blob([x], { type: 'text/plain' })) })]); toast(aviso()); }
+    catch { await copia(await promessa, aviso()); }
+  }
+  /* ---------- Mensagens da pessoa ----------
+     Um botão na ficha abre esta janela com os modelos que valem para a pessoa. O botão só copia: quem ajusta e envia é a equipe.
+     Para um modelo novo: entra em MODELOS e na lista abaixo. */
+  let gAlvo = null, gAberta = '';
+  const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
+  const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+  const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
+  // O que aparece na janela: [chave, nome, texto, dica]
+  function gLista() {
+    if (gAlvo.tipo === 'apl') {
+      const r = apls.find(x => x.id === gAlvo.id); if (!r) return [];
+      return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => [k, n, aplTexto(k, r, linkDe(r)),
+        k === 'apl_contato' && !linkDe(r) ? 'O link do convite é criado quando você copiar.'
+          : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '']);
+    }
+    const m = byId(gAlvo.id), x = renovSit(m); if (!x.pode) return [];
+    const q = x.a || { vencimento: m.vencimento, prazo: m.vencimento ? (() => { const d = new Date(m.vencimento + 'T12:00:00'); d.setDate(d.getDate() - RENOV_PRAZO); return d.toISOString().slice(0, 10); })() : null };
+    const l = [['padrao', 'Renovação padrão'], ['veterano', 'Renovação veterano']];
+    if (m.status === 'veterano') l.reverse(); // a da lista Veteranos vem primeiro para quem está nela
+    return l.map(([k, n]) => ['renov_' + k, n, renovRevTexto(k, m, q), x.a ? '' : 'O link da renovação é criado quando você copiar.']);
+  }
+  function gMostra() {
+    if (!gAlvo || !$('#gsheet').classList.contains('on')) return;
+    const p = gAlvo.tipo === 'apl' ? apls.find(x => x.id === gAlvo.id) : byId(gAlvo.id); if (!p) return;
+    const x = gAlvo.tipo === 'membro' ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
+    $('#g-quem').textContent = p.nome;
+    $('#g-lista').innerHTML = (x.aviso ? `<div class="venc">${esc(x.aviso)}</div>` : '')
+      + (gAlvo.tipo === 'membro' && x.pode && !p.vencimento ? '<label class="fld"><span>Data da renovação</span><input id="g-data" type="date"></label>' : '')
+      + gLista().map(([k, n, txt, dica]) => `<details class="gm" data-k="${k}"${gAberta === k ? ' open' : ''}><summary><span>${n}</span><button class="lk-btn lk-btn2" type="button" data-gcopia="${k}">Copiar</button></summary>
+        <div><div class="lk-txt">${esc(txt)}</div>${dica ? `<div class="venc">${dica}</div>` : ''}<button class="move" type="button" data-medit="${k}">Editar</button></div></details>`).join('');
+    if (data && $('#g-data')) $('#g-data').value = data;
+  }
+  function abrirMsgs(tipo, id) { gAlvo = { tipo, id }; gAberta = ''; sheetOn($('#gsheet')); gMostra(); $('#g-lista').scrollTop = 0; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-msgs]'); if (!b) return; e.preventDefault(); abrirMsgs(b.dataset.msgs, b.dataset.msgs === 'apl' ? openId : memId); });
+  $('#g-fechar').addEventListener('click', () => { const x = $('#gsheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); });
+  $('#g-lista').addEventListener('toggle', e => { const d = e.target.closest('.gm'); if (!d) return; if (d.open) { gAberta = d.dataset.k; document.querySelectorAll('#g-lista .gm[open]').forEach(o => { if (o !== d) o.open = false; }); } else if (gAberta === d.dataset.k) gAberta = ''; }, true);
+  $('#g-lista').addEventListener('click', async e => {
+    const b = e.target.closest('[data-gcopia]'); if (!b || !gAlvo) return; e.preventDefault();
+    const k = b.dataset.gcopia, alvo = gAlvo, r = alvo.tipo === 'apl' ? apls.find(x => x.id === alvo.id) : null, m = r ? null : byId(alvo.id);
+    const txt = () => (gLista().find(x => x[0] === k) || [])[2];
+    // No modelo padrão a mensagem sai com [valor], para a equipe trocar antes de enviar.
+    const aviso = () => (txt() || '').includes('[valor]') ? 'Mensagem copiada. Troque o [valor]' : k === 'apl_fim' && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada';
+    const pronta = r ? k !== 'apl_contato' || linkDe(r) : renovSit(m).a;
+    if (pronta) { copia(txt(), aviso()); return; }
+    const campo = $('#g-data');
+    if (m && !m.vencimento) {
+      if (!campo.value) { toast('Preencha a data da renovação'); campo.focus(); return; }
+      if (diasAte(campo.value) < RENOV_PRAZO) { toast('A data precisa ser daqui a 7 dias ou mais'); campo.focus(); return; }
+    }
+    b.disabled = true;
+    try {
+      let copiado = '';
+      const gera = (async () => {
+        if (r) { const j = await db.criarConvite(r.id); return copiado = aplTexto(k, r, CONVITE_URL + j.token); }
+        if (!m.vencimento) { await salvaMembro(m.id, 'vencimento', campo.value); if (!m.vencimento) throw new Error('Não foi possível salvar a data'); }
+        const v = await db.gerarRenovacao(m.id); renovRevs = [v, ...renovRevs.filter(x => x.id !== v.id)];
+        return copiado = renovRevTexto(k.replace('renov_', ''), m, v);
+      })();
+      await copiaAoGerar(gera, () => copiado.includes('[valor]') ? 'Mensagem copiada. Troque o [valor]' : 'Mensagem copiada');
+      if (r) await loadAll();
+      renderAll();
+    } catch (x) { fail(x, x.message && x.message !== 'Erro' ? x.message : 'Não foi possível gerar a mensagem'); }
+    b.disabled = false;
+    if (m && memId === m.id) fillMembro(byId(m.id));
+    gMostra();
   });
 
   function openMembro(id) { close(); memId = id; acompTodos = false; $('#m-saved').textContent = ''; fillMembro(byId(id), true);
@@ -2303,7 +2395,7 @@
     $('#m-upd').textContent = m.ultima_atualizacao ? `Atualizado em ${dataBR(m.ultima_atualizacao)}` : '';
     { const a = $('#m-av'); a.className = 'mav lg' + (m.status === 'fundador' ? ' fund' : '') + (m.status === 'removido' ? ' ex' : ''); a.textContent = iniciais(m.nome); }
     const wa = waLink(m.telefone);
-    $('#m-quick').innerHTML = (wa ? `<a href="${wa}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
+    $('#m-quick').innerHTML = (podeRevisar(m) ? `<button type="button" data-msgs="membro">${IC_TXT}Mensagens</button>` : '') + (wa ? `<a href="${wa}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
       + `<button type="button" data-go="fs-acomp"${m.status === 'ativo' ? '' : ' class="off"'}>${IC_OK}Contato</button><button type="button" data-go="fs-contrato">${IC_DOC}Contrato</button><button type="button" data-go="fs-tarefas" data-foco="m-tnova">${IC_MAIS}Tarefa</button>`;
     fichaResumo(m, force);
     $('#m-status').innerHTML = Object.entries(STATUS).map(([k, l]) => `<button class="move${m.status === k ? ' cur' : ''}" data-k="status" data-v="${k}">${l}</button>`).join('');
@@ -2312,7 +2404,8 @@
     $('#m-end').innerHTML = endHtml(m); $('#m-end-st').textContent = '';
     $('#m-anel-tam').innerHTML = `<label class="fld" style="max-width:220px"><span>Tamanho do anel</span><input data-k="anel_tamanho" type="text" value="${esc(m.anel_tamanho ?? '')}" placeholder="Ex.: 22"></label>`;
     // Renovação só aparece quando importa: vence em até 60 dias, já venceu ou já tem uma marcação.
-    $('#m-renov-box').hidden = m.status === 'convidado' || !(m.renovacao || (atual(m) && diasAte(m.vencimento) !== null && diasAte(m.vencimento) <= 60));
+    $('#m-renov-box').hidden = m.status === 'convidado' || !(m.renovacao || revisaoDe(m) || (atual(m) && diasAte(m.vencimento) !== null && diasAte(m.vencimento) <= 60));
+    $('#m-renov-rev').innerHTML = renovRevHtml(m);
     $('#m-renov-msg').innerHTML = renovMsgHtml(m);
     $('#m-venc').textContent = atual(m) ? venceTxt(m) : '';
     $('#m-renov').innerHTML = Object.entries(RENOV).map(([k, l]) => `<button class="move${m.renovacao === k ? ' cur' : ''}" data-k="renovacao" data-v="${k}">${l}</button>`).join('');
@@ -2341,14 +2434,14 @@
     if (nT) linhas.push(`<button type="button" class="rr" data-go="fs-tarefas"><span>Tarefas</span><span class="v">${nT} ${nT === 1 ? 'aberta' : 'abertas'}</span></button>`);
     $('#m-resumo').innerHTML = linhas.join('');
     const s = (id, txt, late) => { const el = $('#' + id); el.textContent = txt || ''; el.classList.toggle('late', !!late); };
-    s('fsr-renov', v, d !== null && d < 0); s('fsr-acomp', p ? prazoTxt(p) : 'só para ativos', p && p.dias < 0); s('fsr-anel', anelTxt || '—');
+    s('fsr-renov', v || 'sem data', d !== null && d < 0); s('fsr-acomp', p ? prazoTxt(p) : 'só para ativos', p && p.dias < 0); s('fsr-anel', anelTxt || '—');
     const ks = kSt(m); s('fsr-contrato', ks ? ks.txt : 'sem contrato'); s('fsr-tarefas', nT ? `${nT} ${nT === 1 ? 'aberta' : 'abertas'}` : 'nenhuma'); s('fsr-conex', nC ? String(nC) : 'nenhuma');
     s('fsr-info', m.informacoes ? '' : 'vazio'); s('fsr-dados', STATUS[m.status] || '');
     $('#fs-anel').hidden = !temAnel(m);
     if (abrindo) {
       $('#fs-acomp').open = !!(p && p.dias <= 7);
       $('#fs-anel').open = temAnel(m) && m.anel !== 'entregue';
-      $('#fs-renov').open = true;
+      { const r = revisaoDe(m); $('#fs-renov').open = (d !== null && d <= 60) || !!m.renovacao || !!(r && r.vencimento === m.vencimento); }
       ['fs-contrato', 'fs-conex', 'fs-info', 'fs-dados'].forEach(x => { $('#' + x).open = false; });
       $('#fs-tarefas').open = nT > 0;
     }
@@ -2635,7 +2728,7 @@
   }
   const pqPct = (n, d) => d ? Math.round(n / d * 100) : 0;
   /* ---------- Editor das mensagens prontas ---------- */
-  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem indicou': 'Ana Souza', 'quem convidou': 'Ana', data: '12/01', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12' };
+  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem convidou': 'Ana', data: '12 de janeiro', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12', dias: '30', prazo: '5 de janeiro' };
   function abrirMensagens(chave) {
     $('#x-chave').innerHTML = Object.entries(MODELOS).map(([k, m]) => `<option value="${k}">${esc(m.t)}${modelosEdit[k] ? ' · editada' : ''}</option>`).join('');
     $('#x-chave').value = MODELOS[chave] ? chave : Object.keys(MODELOS)[0];
@@ -2649,7 +2742,7 @@
     $('#x-padrao').hidden = !e; $('#x-erro').textContent = ''; xPrevia();
   }
   function xPrevia() { let t = $('#x-texto').value; for (const [k, x] of Object.entries(MSG_EXEMPLO)) t = t.split('{' + k + '}').join(x); $('#x-previa').textContent = t; }
-  function xAtualiza() { renderAll(); if (memId && byId(memId)) fillMembro(byId(memId)); }
+  function xAtualiza() { renderAll(); if (memId && byId(memId)) fillMembro(byId(memId)); gMostra(); }
   $('#x-chave').addEventListener('change', xMostra);
   $('#x-texto').addEventListener('input', xPrevia);
   $('#x-fechar').addEventListener('click', () => { const x = $('#xsheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); });
@@ -3165,8 +3258,8 @@
     const kPend = m => contratos.find(k => ['enviado', 'preenchido', 'aceito'].includes(k.status) && k.tipo === 'renovacao' && (k.membro_id === m.id || norm(k.nome).trim() === norm(m.nome).trim()));
     $('#mgrid').innerHTML = g.length ? g.map(([c, t, xs]) => `<section class="agrp${c === 'atrasada' ? ' atrasado' : ''}"><h3>${t} <span>${xs.length}</span></h3>${xs.map(m => {
       const d = diasAte(m.vencimento), pend = kPend(m), wa = waLink(m.telefone);
-      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span><span class="${d < 0 ? 'late' : ''}">${venceTxt(m)}</span>${m.plano ? ' · ' + esc(m.plano) : ''} · ${m.renovacao === 'remover' ? 'marcado como não vai renovar' : m.renovacao === 'pago' ? 'marcado como renovou: confira o pagamento e atualize a data' : pend ? (pend.status === 'aceito' ? `contrato ${esc(pend.numero)} assinado, falta o pagamento` : `contrato ${esc(pend.numero)} enviado, falta assinar`) : 'sem contrato ainda'}</span></button>
-        <span class="aact">${wa && !pend ? `<a class="abtn${m.renovacao ? '' : ' pri'}" href="${esc(renovWa(m, 'primeiro'))}" target="_blank" rel="noopener">Mandar mensagem</a>` : wa && pend.status !== 'aceito' ? `<a class="abtn pri" href="${esc(wa + '?text=' + encodeURIComponent(lembreteAssinatura(pend)))}" target="_blank" rel="noopener">Cobrar assinatura</a>` : ''}<button class="abtn" data-open="${m.id}">Abrir ficha</button></span></div>`;
+      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span><span class="${d < 0 ? 'late' : ''}">${venceTxt(m)}</span>${m.plano ? ' · ' + esc(m.plano) : ''} · ${m.renovacao === 'remover' ? 'marcado como não vai renovar' : m.renovacao === 'pago' ? 'marcado como renovou: confira o pagamento e atualize a data' : pend ? (pend.status === 'aceito' ? `contrato ${esc(pend.numero)} assinado, falta o pagamento` : `contrato ${esc(pend.numero)} enviado, falta assinar`) : revTxt(m) || 'sem contrato ainda'}</span></button>
+        <span class="aact">${wa && pend && pend.status !== 'aceito' ? `<a class="abtn pri" href="${esc(wa + '?text=' + encodeURIComponent(lembreteAssinatura(pend)))}" target="_blank" rel="noopener">Cobrar assinatura</a>` : ''}<button class="abtn${!pend && !m.renovacao ? ' pri' : ''}" data-open="${m.id}">Abrir ficha</button></span></div>`;
     }).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhuma renovação nos próximos 30 dias e ninguém vencido</div>';
   }
   function renderAcompanhamento(termos) {
@@ -3845,7 +3938,7 @@
       ['Lista de convidados da The House', 'feito', 20],
     ].map(([texto, status, d], n) => ({ id: 'i' + n, created_at: ago(d), updated_at: ago(Math.max(0, d - 2)), texto, status, nota: null }));
     const wait = v => new Promise(r => setTimeout(() => r(v), 120));
-    let k = 100, M = [], C = [], CT = [], K = [], cofre = null, ME = {};
+    let k = 100, M = [], C = [], CT = [], K = [], RR = [], cofre = null, ME = {};
     // Prévia: um convite de membro já aberto, para ver a seção na ficha.
     const CM = [{ id: 'cm1', token: 'previa000001', membro_id: 'm2', membro_nome: 'Bruno Exemplo', status: 'aberto', criado_em: ago(5), aberturas: 2, inicio: null, fim: null },
       { id: 'cm2', token: 'previa000002', membro_id: 'mx0', membro_nome: 'Carla Veterana', status: 'ativo', criado_em: ago(85), aberturas: 3, aplicacao_id: 'a6', inicio: ago(80).slice(0, 10), fim: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10), bonus_em: null },
@@ -3865,7 +3958,7 @@
     ];
     const J = [{"fase": "antes", "ordem": 1, "titulo": "Aplicação", "descricao": "Quiz em aplicar.ogrupo.com.br. Recusa faturamento abaixo de 6 dígitos. O lead entra no painel.", "responsavel": "Automático", "ferramentas": "Quiz, Painel", "status": "ok", "contador": "apl_nova"}, {"fase": "antes", "ordem": 2, "titulo": "Curadoria", "descricao": "O Kayoan avalia o perfil e confirma com membros que a pessoa é confiável. Para entrar, precisa conhecer alguém lá dentro.", "responsavel": "Kayoan", "ferramentas": "Painel, WhatsApp", "status": "aberto", "contador": "apl_conversa"}, {"fase": "antes", "ordem": 3, "titulo": "Convite", "descricao": "Arte do convite e link da página de apresentação pelo WhatsApp. A página mostra tudo o que o grupo entrega e o valor: R$ 30 mil, com o pagamento combinado na call.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Página de apresentação", "status": "fazendo", "contador": null}, {"fase": "antes", "ordem": 4, "titulo": "Call", "descricao": "A pessoa marca 30 minutos no Cal.com pela própria página. A call serve para validar.", "responsavel": "Kayoan", "ferramentas": "Cal.com", "status": "ok", "contador": "apl_call"}, {"fase": "antes", "ordem": 5, "titulo": "Contrato e pagamento", "descricao": "Contrato pelo link (contrato.ogrupo.com.br), com o meio e as condições combinados na call: Pix, link de pagamento, cripto, Payoneer ou LootRush. Arrependimento em 7 dias.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Central, Contrato", "status": "aberto", "contador": "apl_aprovado"}, {"fase": "durante", "ordem": 6, "titulo": "Primeiro dia", "descricao": "Acesso ao app, apresentação no grupo e divulgação no Instagram do Kayoan e do The Group.", "responsavel": "Kayoan", "ferramentas": "App, Instagram", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 7, "titulo": "Primeiro mês", "descricao": "Um encontro com quem faz sentido para o novo membro.", "responsavel": "Kayoan", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 8, "titulo": "Rotina", "descricao": "Encontros mensais regionais (mesa de até 6 pessoas), The House 2 vezes por ano, podcast, acompanhamento leve a cada 30 dias e profundo a cada 90. No primeiro ano os encontros são all inclusive, menos a passagem.", "responsavel": "Kayoan e Amanda", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": "membros_ativos"}, {"fase": "durante", "ordem": 9, "titulo": "Cobrança", "descricao": "Só o que foi combinado na call: à vista ou parcelado. A Amanda acompanha quem atrasa e marca pago na central.", "responsavel": "Amanda", "ferramentas": "Central", "status": "aberto", "contador": null}, {"fase": "depois", "ordem": 10, "titulo": "Seu ano no The Group", "descricao": "Envio 60 dias antes do fim do contrato. Formato em aberto.", "responsavel": "Kayoan", "ferramentas": "WhatsApp", "status": "aberto", "contador": "vence_60"}, {"fase": "depois", "ordem": 11, "titulo": "Renovação", "descricao": "R$ 15 mil por ano, sem o all inclusive, com o pagamento combinado na conversa. Aviso de saída 30 dias antes.", "responsavel": "Kayoan e Amanda", "ferramentas": "WhatsApp, Contrato", "status": "aberto", "contador": "renovar"}, {"fase": "depois", "ordem": 12, "titulo": "Saída", "descricao": "Vira ex-membro na central e é desativado no app.", "responsavel": "Kayoan", "ferramentas": "Central, App", "status": "ok", "contador": "ex_membros"}].concat([['antes', 'Gerar o convite', 'O Kayoan gera o convite no card do membro, a cada 3 meses por membro.', 'Kayoan', 'Central, WhatsApp'], ['antes', 'Aplicação do convidado', 'Aplica pelo quiz com o token; chega marcada "Convidado por Fulano".', 'Automático', 'Quiz, Central'], ['durante', 'Os 3 meses', 'Até 3 encontros regionais, um por mês.', 'Kayoan e Amanda', 'App, WhatsApp'], ['depois', 'Conversa e cobrança para virar membro', 'Uns 15 dias antes do fim, proposta de R$ 30 mil com pagamento combinado na call.', 'Kayoan', 'WhatsApp, Contrato'], ['depois', 'Fim dos 3 meses', 'Vira membro (quem convidou ganha +3 meses) ou sai.', 'Kayoan', 'Central, App']].map(([fase, titulo, descricao, responsavel, ferramentas], n) => ({ jornada: 'convidado', fase, ordem: 101 + n, titulo, descricao, responsavel, ferramentas, status: 'aberto', contador: null }))).map((e, n) => ({ id: 'j' + n, created_at: ago(30), updated_at: ago(30), ajustar: null, atualizado_por: null, ...e }));
     const carregaCofre = () => cofre || (cofre = fetch('/membros.json').then(r => r.ok ? r.json() : { membros: [] }).catch(() => ({ membros: [] })).then(d => {
-      M = d.membros.map(({ conexoes, ...m }) => m);
+      M = d.membros.map(({ conexoes, ...m }) => m); RR = d.revisoes || [];
       // Na prévia: mesmas regras da migração 35 (entrada tirada dos pagamentos e começo espalhado em 30 dias).
       const br = s => { const x = /(\d{2})\/(\d{2})\/(\d{4})/.exec(s || ''); return x ? `${x[3]}-${x[2]}-${x[1]}` : null; };
       M.forEach(m => { m.entrada = br((/(\d{2}\/\d{2}\/\d{4})[^\n]*entrada/.exec(m.pagamentos || '') || [])[1]) || br((/[Ee]ntrou no grupo em (\d{2}\/\d{2}\/\d{4})/.exec(m.informacoes || '') || [])[1]) || br(m.pagamentos); m.anel_desde = m.entrada || hojeISO(); });
@@ -3904,6 +3997,9 @@
       addMembro: b => { const m = { id: 'm' + k++, ...b }; M.push(m); return wait({ ...m }); },
       patchMembro: (id, b) => { Object.assign(M.find(x => x.id === id) || {}, b); return wait(null); },
       convitesMembro: () => wait(CM.map(x => ({ ...x }))),
+      renovRevs: async () => { await carregaCofre(); return RR.map(x => ({ ...x })); },
+      gerarRenovacao: id => { const m = M.find(x => x.id === id), p = new Date(m.vencimento + 'T12:00:00'); p.setDate(p.getDate() - 7); let r = RR.find(x => x.membro_id === id && x.vencimento === m.vencimento);
+        if (!r) { r = { id: 'rr' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, vencimento: m.vencimento, prazo: p.toISOString().slice(0, 10), respondido_em: null, respostas: null }; RR.unshift(r); } return wait({ ...r }); },
       mensagens: () => wait(Object.values(ME).map(x => ({ ...x }))),
       salvaMensagem: (chave, texto) => { ME[chave] = { chave, texto, atualizado_em: new Date().toISOString(), atualizado_por: 'previa@exemplo.com' }; return wait([{ ...ME[chave] }]); },
       apagaMensagem: chave => { delete ME[chave]; return wait(null); },
