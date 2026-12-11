@@ -2114,13 +2114,15 @@
   const diasAte = iso => iso ? Math.round((new Date(iso + 'T12:00:00') - new Date(hojeISO() + 'T12:00:00')) / 864e5) : null;
   const atual = m => m.status !== 'removido';
   const dataBR = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/\./g, '');
+  // Sempre a data, não "em N dias" (pedido do Kayoan, 11/12/2026). O ano só aparece quando não é o atual.
+  const diaRenov = iso => { const d = new Date(iso + 'T12:00:00'); return d.toLocaleDateString('pt-BR', d.getFullYear() === new Date().getFullYear() ? { day: '2-digit', month: '2-digit' } : { day: '2-digit', month: '2-digit', year: 'numeric' }); };
   const venceTxt = m => {
     const d = diasAte(m.vencimento); if (d === null) return '';
-    if (m.status === 'convidado') return d < 0 ? `Convite terminou há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : `Convite até ${dataBR(m.vencimento)}`;
-    if (d < 0) return `Renovação atrasada há ${-d} ${-d === 1 ? 'dia' : 'dias'}`;
-    if (d === 0) return 'Renova hoje';
-    if (d <= 30) return `Renova em ${d} ${d === 1 ? 'dia' : 'dias'}`;
-    return `Renova em ${dataBR(m.vencimento)}`;
+    const dia = diaRenov(m.vencimento);
+    if (m.status === 'convidado') return d < 0 ? `Convite terminou dia ${dia}` : `Convite até ${dia}`;
+    if (d < 0) return `Venceu dia ${dia}`;
+    if (d === 0) return `Renova hoje, ${dia}`;
+    return `Renova dia ${dia}`;
   };
   const brl = v => v == null ? '' : v >= 1e9 ? `R$ ${(v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} bi` : v >= 1e6 ? `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `R$ ${v.toLocaleString('pt-BR')}`;
   const rs = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
@@ -3302,7 +3304,7 @@
     const kPend = m => contratos.find(k => ['enviado', 'preenchido', 'aceito'].includes(k.status) && k.tipo === 'renovacao' && (k.membro_id === m.id || norm(k.nome).trim() === norm(m.nome).trim()));
     $('#mgrid').innerHTML = g.length ? g.map(([c, t, xs]) => `<section class="agrp${c === 'atrasada' ? ' atrasado' : ''}"><h3>${t} <span>${xs.length}</span></h3>${xs.map(m => {
       const d = diasAte(m.vencimento), pend = kPend(m), wa = waLink(m.telefone);
-      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span><span class="${d < 0 ? 'late' : ''}">${venceTxt(m)}</span>${m.plano ? ' · ' + esc(m.plano) : ''} · ${m.renovacao === 'remover' ? 'marcado como não vai renovar' : m.renovacao === 'pago' ? 'marcado como renovou: confira o pagamento e atualize a data' : pend ? (pend.status === 'aceito' ? `contrato ${esc(pend.numero)} assinado, falta o pagamento` : `contrato ${esc(pend.numero)} enviado, falta assinar`) : revTxt(m) || 'sem contrato ainda'}</span></button>
+      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span><span class="${d < 0 ? 'late' : ''}">${venceTxt(m)}</span>${m.valor_renovacao ? ' · renovação de ' + rs(m.valor_renovacao) : ''} · ${m.renovacao === 'remover' ? 'marcado como não vai renovar' : m.renovacao === 'pago' ? 'marcado como renovou: confira o pagamento e atualize a data' : pend ? (pend.status === 'aceito' ? `contrato ${esc(pend.numero)} assinado, falta o pagamento` : `contrato ${esc(pend.numero)} enviado, falta assinar`) : revTxt(m) || 'sem contrato ainda'}</span></button>
         <span class="aact">${wa && pend && pend.status !== 'aceito' ? `<a class="abtn pri" href="${esc(wa + '?text=' + encodeURIComponent(lembreteAssinatura(pend)))}" target="_blank" rel="noopener">Cobrar assinatura</a>` : ''}<button class="abtn${!pend && !m.renovacao ? ' pri' : ''}" data-open="${m.id}">Abrir ficha</button></span></div>`;
     }).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhuma renovação nos próximos 30 dias e ninguém vencido</div>';
   }
