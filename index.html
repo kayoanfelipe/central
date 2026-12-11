@@ -2238,6 +2238,7 @@
   /* Revisão do membro antes da renovação (115-renovacao-revisao.sql): o botão gera o link único e copia a mensagem; a equipe cola no WhatsApp.
      Nada aqui muda a ficha: quem mantém ou tira o membro é sempre o Kayoan. */
   const RENOV_URL = 'https://aplicar.ogrupo.com.br/renovacao?c=', RENOV_PRAZO = 7, RENOV_ABRE = 60;
+  const menosDias = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
   const podeRevisar = m => ['ativo', 'veterano'].includes(m.status);
   const revisaoDe = m => renovRevs.find(r => r.membro_id === m.id);
   const diaMes = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
@@ -2259,9 +2260,11 @@
     if (a && a.prazo < hojeISO()) return { a, aviso: `Enviada em ${dia(a.criado_em)} · sem resposta até o prazo, ${dataCurta(a.prazo)}` };
     if (a) return { a, pode: true, aviso: `Enviada em ${dia(a.criado_em)} · prazo até ${dataCurta(a.prazo)}` };
     if (d === null) return { pode: true };
-    if (d < RENOV_PRAZO) return { aviso: `A mensagem de renovação sai até 7 dias antes, e ${d < 0 ? 'a renovação já venceu' : 'esse prazo já passou'}.` };
-    if (d > RENOV_ABRE) return { longe: true, aviso: `A renovação é em ${dataBR(m.vencimento)}. As mensagens aparecem aqui ${RENOV_ABRE} dias antes.` };
-    return { pode: true };
+    if (d < 0) return { aviso: `A renovação venceu em ${diaMes(m.vencimento)}.` };
+    if (d < RENOV_PRAZO) return { aviso: `A renovação é em ${diaMes(m.vencimento)}, e o prazo para responder, 7 dias antes, já passou.` };
+    // Os modelos ficam sempre à mão; o aviso só diz se está na hora de enviar.
+    if (d > RENOV_ABRE) return { pode: true, longe: true, aviso: `Ainda não é hora de enviar. A renovação é em ${diaMes(m.vencimento)}, envie a partir de ${diaMes(menosDias(m.vencimento, RENOV_ABRE))}.` };
+    return { pode: true, aviso: `Está na hora de enviar. A renovação é em ${diaMes(m.vencimento)}, e o membro responde até ${diaMes(menosDias(m.vencimento, RENOV_PRAZO))}.` };
   }
   function renovRevHtml(m) {
     const r = revisaoDe(m), x = renovSit(m), aviso = v => `<div class="venc" style="margin-top:0">${v}</div>`;
@@ -2291,7 +2294,7 @@
           : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '']);
     }
     const m = byId(gAlvo.id), x = renovSit(m); if (!x.pode) return [];
-    const q = x.a || { vencimento: m.vencimento, prazo: m.vencimento ? (() => { const d = new Date(m.vencimento + 'T12:00:00'); d.setDate(d.getDate() - RENOV_PRAZO); return d.toISOString().slice(0, 10); })() : null };
+    const q = x.a || { vencimento: m.vencimento, prazo: m.vencimento ? menosDias(m.vencimento, RENOV_PRAZO) : null };
     const l = [['padrao', 'Renovação padrão'], ['veterano', 'Renovação veterano']];
     if (m.status === 'veterano') l.reverse(); // a da lista Veteranos vem primeiro para quem está nela
     return l.map(([k, n]) => ['renov_' + k, n, renovRevTexto(k, m, q), x.a ? '' : 'O link da renovação é criado quando você copiar.']);
