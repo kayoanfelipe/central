@@ -1770,6 +1770,9 @@
     apl_contato: { t: 'Aplicação: primeiro contato', vars: ['primeiro nome', 'link do convite'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nAnalisamos sua aplicação e queremos te convidar para o The Group.\n\nSeu convite está aqui: {link do convite}\n\nDepois de ver, é só marcar uma call comigo pelo próprio convite.\n\nQuero conhecer melhor você e a sua operação, e te explico como o grupo funciona.' },
     apl_retorno: { t: 'Aplicação: sem retorno', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nVocê deve estar na correria, mas ainda estou sem o seu retorno sobre o convite do The Group.\n\nVou esperar sua resposta até dia {data}, e depois disso encerro o nosso contato.\n\nAssim que puder, me responde por aqui que a gente prossegue.' },
     apl_fim: { t: 'Aplicação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno, estou encerrando o nosso contato.\n\nSe quiser participar do The Group depois, vai precisar passar pela aplicação de novo: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
+    apl_contato_en: { t: 'Aplicação: primeiro contato (inglês)', vars: ['primeiro nome', 'link do convite'], padrao: "Hey {primeiro nome}, how are you?\n\nWe went through your application and we'd like to move forward with your invitation to The Group.\n\nHere's your access: {link do convite}\n\nOnce you've looked at the details, you can pick a time for us to talk right from the same link.\n\nI want to get to know you and where your business is right now, align expectations and show you how the group works." },
+    apl_retorno_en: { t: 'Aplicação: sem retorno (inglês)', vars: ['primeiro nome', 'data'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nJust checking in about your invitation to The Group, since we keep this access open until {data} to organize the next people coming in.\n\nIf you're interested and want to move forward, let me know here by then and we'll take the next steps.\n\nIf now isn't a good time, I'll close this invitation on my end, no problem, and I'm here if you want to pick it up again later." },
+    apl_fim_en: { t: 'Aplicação: encerramento (inglês)', vars: ['primeiro nome'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nSince we haven't heard back, I'm closing this out for now to keep things organized.\n\nIf you'd like to join later on, you can apply again here: https://aplicar.ogrupo.com.br/?lang=en\n\nWe open new spots in specific curation windows, so it depends on availability at the time.\n\nAll the best, and let's keep in touch!" },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
     convite_exclusivo: { t: 'Membro: convite exclusivo (seus links, direto para a pessoa)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo certo? Aqui é o Kayoan, do The Group.\n\nTenho um convite exclusivo para você passar três meses no grupo, junto com quem está por trás das operações mais lucrativas do mercado.\n\nSeu convite está aqui: {link}\n\nO link é só seu, então peço que não repasse. É só abrir e fazer a aplicação pelo próprio link, que eu sigo a conversa com você por aqui.' },
     renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
@@ -2326,7 +2329,9 @@
   let gAlvo = null, gAberta = '';
   const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
   const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-  const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
+  const aplTexto = (k, r, link) => { const en = k.endsWith('_en');
+    return msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link ? link + (en ? '&lang=en' : '') : '[link do convite]',
+      data: en ? new Date(daquiA(7) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : diaMes(daquiA(7)) }); };
   // O que aparece na janela: [chave, nome, texto, dica, assunto, gera]. gera: cria o link na hora de copiar e devolve o texto pronto.
   const SEC_RENOV = 'Renovação';
   function gMembro(m) {
@@ -2374,8 +2379,9 @@
     if (gAlvo.tipo === 'apl') {
       const r = apls.find(x => x.id === gAlvo.id); if (!r) return [];
       return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => {
-        const gera = k === 'apl_contato' && !linkDe(r) ? async () => aplTexto(k, r, CONVITE_URL + (await db.criarConvite(r.id)).token) : null;
-        return [k, n, aplTexto(k, r, linkDe(r)), gera ? 'O link do convite é criado quando você copiar.'
+        const kt = r.idioma === 'en' ? k + '_en' : k; // quem aplicou em inglês recebe as versões em inglês
+        const gera = k === 'apl_contato' && !linkDe(r) ? async () => aplTexto(kt, r, CONVITE_URL + (await db.criarConvite(r.id)).token) : null;
+        return [kt, n, aplTexto(kt, r, linkDe(r)), gera ? 'O link do convite é criado quando você copiar.'
           : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '', '', gera];
       });
     }
@@ -2387,7 +2393,7 @@
     const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
     $('#g-quem').textContent = p.nome;
     let sec = '';
-    $('#g-lista').innerHTML = (gAlvo.tipo === 'apl' && p.idioma === 'en' ? '<div class="venc" style="margin:10px 0 0">Aplicou em inglês. Estas mensagens estão em português.</div>' : '') + gLista().map(([k, n, txt, dica, s]) => {
+    $('#g-lista').innerHTML = (gAlvo.tipo === 'apl' && p.idioma === 'en' ? '<div class="venc" style="margin:10px 0 0">Aplicou em inglês. As mensagens estão em inglês.</div>' : '') + gLista().map(([k, n, txt, dica, s]) => {
       let h = '';
       if (s && s !== sec) {
         sec = s; h = `<div class="sec">${s}</div>`;
@@ -2407,7 +2413,7 @@
     const k = b.dataset.gcopia, alvo = gAlvo, r = alvo.tipo === 'apl' ? apls.find(x => x.id === alvo.id) : null, m = r ? null : byId(alvo.id);
     const it = gLista().find(x => x[0] === k); if (!it) return;
     // O que está entre colchetes ([valor], [link]) a equipe troca antes de enviar.
-    const aviso = t => { const c = String(t || '').match(/\[[^\]]+\]/); return c ? `Mensagem copiada. Troque o ${c[0]}` : k === 'apl_fim' && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
+    const aviso = t => { const c = String(t || '').match(/\[[^\]]+\]/); return c ? `Mensagem copiada. Troque o ${c[0]}` : k.startsWith('apl_fim') && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
     if (!it[5]) { copia(it[2], aviso(it[2])); return; }
     if (m && k.startsWith('renov_') && !m.vencimento) { const c = $('#g-data'); if (!c || !c.value) { toast('Preencha a data da renovação'); if (c) c.focus(); return; } }
     if (m && k === 'convite_membro' && m.status !== 'fundador' && !confirm(`Gerar um convite de ${m.nome}? O próximo só poderá ser gerado daqui a 3 meses, a não ser que este seja cancelado ou recusado na curadoria.`)) return;
