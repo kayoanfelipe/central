@@ -332,6 +332,17 @@
   .mmais { margin-top: 12px; }
   #m-end-st:empty { display: none; }
   .mhead .btn.sm { white-space: nowrap; }
+  /* Renovação (Formulários) */
+  .rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .rv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .rv-nm { font-size: 15px; font-weight: 600; } .rv-sb { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .rv-top .btn { margin: 0; white-space: nowrap; }
+  .rv-card .lk-msg { background: var(--card); border-color: transparent; }
+  .rv-card.nao .rv-nm::after { content: ' · não quer continuar'; font-weight: 400; color: var(--error); font-size: 13px; }
+  .rv-esp { background: var(--col); border-radius: 16px; padding: 4px 14px; }
+  .rv-esp .mrow { padding-left: 0; } .rv-esp .mrow:last-child .mt { box-shadow: none; }
+  .rv-esp .rt .late { color: var(--error); }
+  @media (max-width: 760px) { .rv-grid { grid-template-columns: 1fr; } }
   /* Pesquisas */
   .pq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .pq-head h2 { margin: 0; font-size: 18px; font-weight: 600; } .pq-head .muted { font-size: 12.5px; color: var(--muted); margin-top: 3px; } .pq-head .muted a { color: inherit; }
@@ -858,7 +869,7 @@
     <div class="brand"><span class="logo"></span><span>Central</span></div>
     <nav class="nav" id="nav">
       <a href="#hoje" data-v="hoje"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5V16a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M8 17v-4.5h4V17"/></svg><span class="nl">Hoje</span></a>
-      <a href="#aplicacoes" data-v="aplicacoes" data-grupo="aplicacoes convidados pesquisas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="4" height="12" rx="1.2"/><rect x="8.5" y="4" width="4" height="8" rx="1.2"/><rect x="14" y="4" width="3" height="10" rx="1.2"/></svg><span class="nl">Formulários</span><span class="dot" hidden></span></a>
+      <a href="#aplicacoes" data-v="aplicacoes" data-grupo="aplicacoes convidados pesquisas renovacao"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="4" height="12" rx="1.2"/><rect x="8.5" y="4" width="4" height="8" rx="1.2"/><rect x="14" y="4" width="3" height="10" rx="1.2"/></svg><span class="nl">Formulários</span><span class="dot" hidden></span></a>
       <a href="#membros" data-v="membros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M2.8 16c.6-2.6 2.4-4 4.7-4s4.1 1.4 4.7 4"/><circle cx="14" cy="8" r="2"/><path d="M13 12.2c2.1-.2 3.6 1.1 4.2 3.8"/></svg><span class="nl">Membros</span></a>
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
@@ -884,7 +895,7 @@
 
     <section id="v-aplicacoes" hidden>
       <h1 class="page">Formulários</h1>
-      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a></div>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
       <div class="seg bseg" id="filter" role="group" aria-label="Como chegou"></div>
       <div class="colnav" id="colnav" aria-label="Colunas"></div>
       <div class="board" id="board"></div>
@@ -937,11 +948,17 @@
 
     <section id="v-pesquisas" hidden>
       <h1 class="page">Formulários</h1>
-      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a></div>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
       <div class="seg" id="pq-lista" role="group" aria-label="Pesquisa" style="margin-bottom:16px" hidden></div>
       <div class="pq-head" id="pq-head"></div>
       <div class="pq-total" id="pq-total"></div>
       <div class="pq-qs" id="pq-qs"></div>
+    </section>
+
+    <section id="v-renovacao" hidden>
+      <h1 class="page">Formulários</h1>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
+      <div id="rv-lista"></div>
     </section>
 
 
@@ -1461,8 +1478,8 @@
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'jornada'];
-  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'jornada'];
+  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
   function route() {
@@ -1479,7 +1496,7 @@
   const medeTopo = () => { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); };
   window.addEventListener('resize', medeTopo); setTimeout(medeTopo, 0);
 
-  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
+  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
   function renderNav() {
     const n = apls.filter(r => r.status === 'nova').length;
     const a = document.querySelector('#nav a[data-v="aplicacoes"]');
@@ -2309,6 +2326,24 @@
         ['Maior gargalo', REV_GARG[x.gargalo] || x.gargalo], ['Sobre o gargalo e o que já tentou', x.gargalo_texto], ['O que o grupo trouxe e o que faltou', x.resultado], ['Com o que pode ajudar', x.ajuda]];
     return `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
   }
+  /* ---------- Formulários › Renovação ----------
+     As respostas do formulário de renovação, para o Kayoan validar quem continua. Só leitura: a decisão fica na ficha.
+     Respondidas: todas, a mais nova primeiro. Aguardando: o link atual de quem é ativo ou veterano, ainda sem resposta. */
+  function renderRenovacao() {
+    if ($('#v-renovacao').hidden) return;
+    const dia = ts => dataCurta(diaBR(ts));
+    const resp = renovRevs.filter(r => r.respondido_em && byId(r.membro_id)).sort((a, b) => a.respondido_em < b.respondido_em ? 1 : -1);
+    const esp = renovRevs.filter(r => { const m = !r.respondido_em && byId(r.membro_id); return m && podeRevisar(m) && revisaoDe(m) === r && r.vencimento === m.vencimento; });
+    const cartao = r => { const m = byId(r.membro_id), x = r.respostas || {}, ex = podeRevisar(m) ? '' : ' · ex-membro';
+      return `<div class="pcard rv-card${x.continuar === 'nao' ? ' nao' : ''}"><div class="rv-top"><div><div class="rv-nm">${esc(m.nome)}</div><div class="rv-sb">Respondida em ${dia(r.respondido_em)}${r.vencimento ? ` · renovação em ${diaMes(r.vencimento)}` : ''}${r.idioma === 'en' ? ' · em inglês' : ''}${ex}</div></div><button class="btn sm ghost-b" type="button" data-mem="${m.id}">Abrir ficha</button></div>${revRespostas(x)}</div>`; };
+    const linha = r => { const m = byId(r.membro_id), fora = r.prazo && r.prazo < hojeISO();
+      return `<button class="mrow" type="button" data-mem="${m.id}">${avatar(m)}<span class="mt"><span class="tx"><div class="nm">${esc(m.nome)}</div><div class="sb">Enviada em ${dia(r.criado_em)}${r.vencimento ? ` · renovação em ${diaMes(r.vencimento)}` : ''}</div></span><span class="rt">${r.prazo ? `<span class="${fora ? 'late' : ''}">${fora ? 'Prazo acabou em ' : 'Prazo até '}${dataCurta(r.prazo)}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></span></button>`; };
+    $('#rv-lista').innerHTML = !resp.length && !esp.length
+      ? '<div class="empty">Nenhum formulário de renovação enviado ainda. O link sai pela ficha do membro, em Mensagens.</div>'
+      : `<div class="sec" style="margin-top:0">Respondidas · ${resp.length}</div>${resp.length ? `<div class="rv-grid">${resp.map(cartao).join('')}</div>` : '<div class="empty">Ninguém respondeu ainda.</div>'}`
+        + (esp.length ? `<div class="sec">Aguardando resposta · ${esp.length}</div><div class="rv-esp">${esp.map(linha).join('')}</div>` : '');
+  }
+  $('#v-renovacao').addEventListener('click', e => { const m = e.target.closest('[data-mem]'); if (m) openMembro(m.dataset.mem); });
   // Em que ponto está a renovação: o aviso da janela e se o link que já existe serve (pronta).
   // As mensagens ficam sempre na janela (11/12/2026). Perdido o prazo, um link novo dá mais 7 dias (117-renovacao-prazo.sql).
   function renovSit(m) {
