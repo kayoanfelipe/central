@@ -1295,7 +1295,9 @@
   // nicho: campo do quiz antigo (aplicações até 18/11/2026). 'saas' era "SaaS e aplicativos".
   const NICHO = { info: 'Infoproduto', nutra: 'Nutra', saas: 'SaaS e aplicativos', outro: 'Outro' };
   // mercados: os 4 mercados do The Group (64-mercados-saas-app.sql): info, nutra, saas, app; dtc (DTC Brands) desde 02/12/2026, migração 91.
-  const MERC = { info: 'Infoproduto', nutra: 'Nutra', saas: 'SaaS', app: 'Aplicativos', dtc: 'DTC Brands' };
+  const MERC = { info: 'Infoproduto', nutra: 'Nutra', saas: 'SaaS', app: 'Aplicativos', dtc: 'DTC Brands', outro: 'Outro' };
+  // Onde anunciam (120-quiz-resposta-direta.sql, 12/12/2026). "Outro" vem com o "Qual?" em mercado_outro.
+  const ANUNC = { meta: 'Meta', google: 'Google', youtube: 'YouTube', tiktok: 'TikTok', native: 'Native' };
   const CANAL = { indicacao: 'Indicação', instagram: 'Instagram', evento: 'Evento', outro: 'Outro caminho' };
   const FAT = { inicio: 'Ainda é iniciante', '6': '6 dígitos+ (R$ 100 mil+)', '7': '7 dígitos+ (R$ 1 milhão+)', '8': '8 dígitos+ (R$ 10 milhões+)' };
   const FAT_CURTO = { inicio: 'iniciante', '6': '6 dígitos', '7': '7 dígitos', '8': '8 dígitos+' };
@@ -1512,8 +1514,9 @@
   };
   const funcao = r => r.funcao === 'outra' && r.funcao_outra ? r.funcao_outra : (FUNCAO[r.funcao] || r.funcao);
   // Quiz novo (63-aplicacao-mercado.sql): mercados (vários) e papel na operação. Aplicação antiga usa nicho e função.
-  const mercadosDe = r => Array.isArray(r.mercados) && r.mercados.length ? r.mercados.map(k => MERC[k] || k) : (r.nicho && r.nicho !== 'outro' ? [NICHO[r.nicho] || r.nicho] : []);
+  const mercadosDe = r => Array.isArray(r.mercados) && r.mercados.length ? r.mercados.map(k => k === 'outro' && r.mercado_outro ? 'Outro: ' + r.mercado_outro : MERC[k] || k) : (r.nicho && r.nicho !== 'outro' ? [NICHO[r.nicho] || r.nicho] : []);
   const mercadosTxt = r => mercadosDe(r).join(', ') || NICHO[r.nicho] || r.nicho || '-';
+  const anunciosTxt = r => (r.anuncios || []).map(k => ANUNC[k] || k).join(', ');
   const papelOuFuncao = r => r.papel ? ['Papel na operação', r.papel] : ['Função', funcao(r)];
   // 66-quiz-new-member.sql (arte "The New Member"): faturamento total, o que opera hoje e o que pode agregar. Só aparecem quando preenchidos.
   const FAT_TOTAL = { '7': 'R$ 1 milhão ou mais', '8': 'R$ 10 milhões ou mais', '9': 'R$ 100 milhões ou mais', '10': 'R$ 1 bilhão ou mais' };
@@ -1780,7 +1783,7 @@
     apl_retorno_en: { t: 'Aplicação: sem retorno (inglês)', vars: ['primeiro nome', 'data'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nJust checking in about your invitation to The Group, since we keep this access open until {data} to organize the next people coming in.\n\nIf you're interested and want to move forward, let me know here by then and we'll take the next steps.\n\nIf now isn't a good time, I'll close this invitation on my end, no problem, and I'm here if you want to pick it up again later." },
     apl_fim_en: { t: 'Aplicação: encerramento (inglês)', vars: ['primeiro nome'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nSince we haven't heard back, I'm closing this out for now to keep things organized.\n\nIf you'd like to join later on, you can apply again here: https://aplicar.ogrupo.com.br/?lang=en\n\nWe open new spots in specific curation windows, so it depends on availability at the time.\n\nAll the best, and let's keep in touch!" },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
-    convite_exclusivo: { t: 'Membro: convite exclusivo (seus links, direto para a pessoa)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo certo? Aqui é o Kayoan, do The Group.\n\nTenho um convite exclusivo para você passar três meses no grupo, junto com quem está por trás das operações mais lucrativas do mercado.\n\nSeu convite está aqui: {link}\n\nO link é só seu, então peço que não repasse. É só abrir e fazer a aplicação pelo próprio link, que eu sigo a conversa com você por aqui.' },
+    convite_exclusivo: { t: 'Membro: convite exclusivo (seus links, direto para a pessoa)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo certo? Aqui é o Kayoan, do The Group.\n\nTenho um convite exclusivo para você passar três meses no grupo, junto com quem está por trás das operações que escalam com resposta direta.\n\nSeu convite está aqui: {link}\n\nO link é só seu, então peço que não repasse. É só abrir e fazer a aplicação pelo próprio link, que eu sigo a conversa com você por aqui.' },
     renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
     renov_veterano: { t: 'Renovação: veterano', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('Para entrar hoje, o valor é R$ 30 mil por ano, mas como você é um membro veterano, sua renovação fica em R$ 6 mil por ano.\n\nEsse valor não muda enquanto você renovar sem interrupção.') },
     renov_fim: { t: 'Renovação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno sobre a renovação, estou encerrando a sua participação no The Group.\n\nSe quiser participar do grupo de novo, vai precisar passar pela aplicação: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
@@ -1871,6 +1874,7 @@
     const items = [
       papelOuFuncao(r),
       ['Mercado', mercadosTxt(r)],
+      ...(anunciosTxt(r) ? [['Onde anuncia', anunciosTxt(r)]] : []),
       ['Faturamento por mês', fatMes(r)],
       ...linhasNewMember(r, true),
       ['Como chegou', r.canal === 'indicacao' && r.indicado_por ? `Indicação de ${r.indicado_por}` : (CANAL[r.canal] || r.canal || '-')],
@@ -1901,6 +1905,7 @@
       r.contribuicao_texto ? ['O que pode agregar', r.contribuicao_texto] : ['O que pode trazer', (r.contribuicao || []).map(x => CONTRIB[x] || x).join(', ') || '-'],
       papelOuFuncao(r),
       ['Mercado', mercadosTxt(r)],
+      ...(anunciosTxt(r) ? [['Onde anuncia', anunciosTxt(r)]] : []),
       ['Faturamento por mês', fatMes(r) || '-'],
       ...linhasNewMember(r, false),
       ['Termos de convidado', sitTermos, true],
@@ -2295,12 +2300,12 @@
     // Na data ou depois dela, "faltam N dias" não serve (vale para o texto padrão; um texto editado à mão pode não ter essa frase).
     return dias !== null && dias <= 1 ? t.split(`é dia ${data}, faltam ${dias} dias`).join(dias < 0 ? `venceu dia ${data}` : dias === 0 ? 'é hoje' : 'é amanhã') : t;
   };
-  const REV_OP = { nutra: 'Nutra', info: 'Info', saas: 'SaaS', app: 'Apps', dtc: 'DTC Brands', nenhum: 'Nenhum desses' };
+  const REV_OP = { nutra: 'Nutra', info: 'Info', saas: 'SaaS', app: 'Apps', dtc: 'DTC Brands', outro: 'Outro', nenhum: 'Nenhum desses' };
   const REV_FAT = { 6: '6 dígitos+ (a partir de R$ 100 mil)', 7: '7 dígitos+ (a partir de R$ 1 milhão)', 8: '8 dígitos+ (a partir de R$ 10 milhões)', inicio: 'Abaixo de R$ 100 mil' };
   const REV_GARG = { trafego: 'Tráfego', oferta: 'Oferta e copy', time: 'Time', pagamentos: 'Pagamentos', caixa: 'Caixa', escala: 'Escala', outro: 'Outro' };
   function revRespostas(x) {
     const l = x.continuar === 'nao' ? [['Quer continuar?', 'Não'], ['Por quê', x.motivo]]
-      : [['Quer continuar?', 'Sim'], ['Mercados', (x.mercados || []).map(v => REV_OP[v] || v).join(', ')], ['O que opera e qual é o papel', x.operacao], ['Faturamento mensal', REV_FAT[x.faturamento] || x.faturamento],
+      : [['Quer continuar?', 'Sim'], ['Mercados', (x.mercados || []).map(v => v === 'outro' && x.mercado_outro ? 'Outro: ' + x.mercado_outro : REV_OP[v] || v).join(', ')], ...(x.anuncios && x.anuncios.length ? [['Onde anuncia', x.anuncios.map(v => ANUNC[v] || v).join(', ')]] : []), ['O que opera e qual é o papel', x.operacao], ['Faturamento mensal', REV_FAT[x.faturamento] || x.faturamento],
         ['Maior gargalo', REV_GARG[x.gargalo] || x.gargalo], ['Sobre o gargalo e o que já tentou', x.gargalo_texto], ['O que o grupo trouxe e o que faltou', x.resultado], ['Com o que pode ajudar', x.ajuda]];
     return `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
   }
@@ -4070,7 +4075,7 @@
       ['Felipe Dias', 'felipedias', '+5585996789012', 'felipe@exemplo.com', 'copywriter', 'info', '6', 'instagram', null, 'recusado', 'conteudo', 15],
     ].map(([nome, instagram, whatsapp, email, funcao, nicho, faturamento, canal, indicado_por, status, origem_lead, d], n) => ({
       // Prévia: Juliana (a2) e Letícia (a6) aplicaram pelo convite de um membro.
-      idioma: n === 1 ? 'en' : 'pt', mercados: n === 0 ? ['nutra', 'app'] : n === 2 ? ['saas'] : null, faturamento_total: n === 0 ? '8' : n === 1 ? '7' : null, opera_hoje: n === 0 ? 'Duas marcas de suplemento e um app de treino' : null, contribuicao_texto: n === 0 ? 'Compra de mídia em escala e estrutura de time de tráfego.' : n === 6 ? 'Rede de afiliados no Nutra e experiência em escalar ofertas no Brasil e no México.' : null, papel: n === 0 ? 'Sócia e responsável pelo tráfego' : n === 2 ? 'Fundadora e CEO' : null, convite_membro_id: n === 2 ? 'cm3' : n === 6 ? 'cm2' : null, convidado_por_nome: n === 2 ? 'Ana Membro' : n === 6 ? 'Carla Veterana' : null, contribuicao: n === 2 ? ['trafego', 'oferta'] : n === 6 ? ['copy'] : null,
+      idioma: n === 1 ? 'en' : 'pt', mercados: n === 0 ? ['nutra', 'app'] : n === 2 ? ['saas', 'outro'] : null, mercado_outro: n === 2 ? 'Imóveis' : null, anuncios: n === 0 ? ['meta', 'youtube'] : n === 2 ? ['google', 'native'] : null, faturamento_total: n === 0 ? '8' : n === 1 ? '7' : null, opera_hoje: n === 0 ? 'Duas marcas de suplemento e um app de treino' : null, contribuicao_texto: n === 0 ? 'Compra de mídia em escala e estrutura de time de tráfego.' : n === 6 ? 'Rede de afiliados no Nutra e experiência em escalar ofertas no Brasil e no México.' : null, papel: n === 0 ? 'Sócia e responsável pelo tráfego' : n === 2 ? 'Fundadora e CEO' : null, convite_membro_id: n === 2 ? 'cm3' : n === 6 ? 'cm2' : null, convidado_por_nome: n === 2 ? 'Ana Membro' : n === 6 ? 'Carla Veterana' : null, contribuicao: n === 2 ? ['trafego', 'oferta'] : n === 6 ? ['copy'] : null,
       id: 'a' + n, created_at: ago(d, n), nome, instagram, whatsapp, email, funcao, funcao_outra: null, nicho, faturamento, canal, indicado_por, origem: n % 3 ? 'site' : 'app', status, origem_lead, nota: null, atua_dr: n !== 1, segmento: n === 1 ? 'e-commerce e drop' : null,
       convites: n === 3 ? [{ token: 'k3m9xq2v7tpa', criado_em: ago(3), expira_em: '2099-12-31T23:59:59-03:00', aberto_em: ago(2, 5), ultima_abertura: ago(1), aberturas: 3, aceito_em: ago(1) }]
         : n === 4 ? [{ token: 'r8w2nd5yq1zc', criado_em: ago(5), expira_em: '2099-12-31T23:59:59-03:00', aberto_em: null, ultima_abertura: null, aberturas: 0 }]
