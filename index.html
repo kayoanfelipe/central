@@ -332,17 +332,6 @@
   .mmais { margin-top: 12px; }
   #m-end-st:empty { display: none; }
   .mhead .btn.sm { white-space: nowrap; }
-  /* Renovação (Formulários) */
-  .rv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
-  .rv-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .rv-nm { font-size: 15px; font-weight: 600; } .rv-sb { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-  .rv-top .btn { margin: 0; white-space: nowrap; }
-  .rv-card .lk-msg { background: var(--card); border-color: transparent; }
-  .rv-card.nao .rv-nm::after { content: ' · não quer continuar'; font-weight: 400; color: var(--error); font-size: 13px; }
-  .rv-esp { background: var(--col); border-radius: 16px; padding: 4px 14px; }
-  .rv-esp .mrow { padding-left: 0; } .rv-esp .mrow:last-child .mt { box-shadow: none; }
-  .rv-esp .rt .late { color: var(--error); }
-  @media (max-width: 760px) { .rv-grid { grid-template-columns: 1fr; } }
   /* Pesquisas */
   .pq-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
   .pq-head h2 { margin: 0; font-size: 18px; font-weight: 600; } .pq-head .muted { font-size: 12.5px; color: var(--muted); margin-top: 3px; } .pq-head .muted a { color: inherit; }
@@ -958,7 +947,8 @@
     <section id="v-renovacao" hidden>
       <h1 class="page">Formulários</h1>
       <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
-      <div id="rv-lista"></div>
+      <div class="colnav" id="rv-colnav" aria-label="Colunas"></div>
+      <div class="board" id="rv-board"></div>
     </section>
 
 
@@ -1002,6 +992,17 @@
     <textarea id="d-nota" placeholder="O que conversaram, próximos passos…" maxlength="2000"></textarea>
     <div class="saved" id="d-saved"></div>
     <button class="link del" id="d-del">Apagar aplicação</button>
+  </div>
+</aside>
+
+<aside class="sheet" id="rsheet" aria-hidden="true">
+  <div class="head">
+    <div><h3 id="rv-name"></h3><div class="since" id="rv-since"></div></div>
+    <button class="x close" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body">
+    <div class="quick" id="rv-quick"></div>
+    <dl id="rv-list"></dl>
   </div>
 </aside>
 
@@ -2319,31 +2320,74 @@
   };
   const REV_OP = { nutra: 'Nutra', info: 'Info', saas: 'SaaS', app: 'Apps', dtc: 'DTC Brands', outro: 'Outro', nenhum: 'Nenhum desses' };
   const REV_FAT = { 6: '6 dígitos+ (a partir de R$ 100 mil)', 7: '7 dígitos+ (a partir de R$ 1 milhão)', 8: '8 dígitos+ (a partir de R$ 10 milhões)', inicio: 'Abaixo de R$ 100 mil' };
-  const REV_GARG = { trafego: 'Tráfego', oferta: 'Oferta e copy', time: 'Time', pagamentos: 'Pagamentos', caixa: 'Caixa', escala: 'Escala', outro: 'Outro' };
-  function revRespostas(x) {
-    const l = x.continuar === 'nao' ? [['Quer continuar?', 'Não'], ['Por quê', x.motivo]]
-      : [['Quer continuar?', 'Sim'], ['Mercados', (x.mercados || []).map(v => v === 'outro' && x.mercado_outro ? 'Outro: ' + x.mercado_outro : REV_OP[v] || v).join(', ')], ...(x.anuncios && x.anuncios.length ? [['Onde anuncia', x.anuncios.map(v => ANUNC[v] || v).join(', ')]] : []), ['O que opera e qual é o papel', x.operacao], ['Faturamento mensal', REV_FAT[x.faturamento] || x.faturamento],
-        ['Maior gargalo', REV_GARG[x.gargalo] || x.gargalo], ['Sobre o gargalo e o que já tentou', x.gargalo_texto], ['O que o grupo trouxe e o que faltou', x.resultado], ['Com o que pode ajudar', x.ajuda]];
-    return `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
+  const REV_GARG = { trafego: 'Tráfego', oferta: 'Oferta e copy', contas: 'Contas e bloqueios', time: 'Time', pagamentos: 'Pagamentos', caixa: 'Caixa', escala: 'Escala', outro: 'Outro' };
+  const REV_RD = { propria: 'Sim, com operação própria', socio: 'Sim, como sócio ou head', servico: 'Sim, prestando serviço para operações', saiu: 'Não, saiu da resposta direta' };
+  const REV_FUNIL = { vsl: 'VSL', quiz: 'Quiz', advertorial: 'Advertorial', tsl: 'TSL', webinario: 'Webinário', lowticket: 'Low ticket', pdp: 'Página de produto', outro: 'Outro' };
+  const REV_MIDIA = { ate50: 'Abaixo de R$ 50 mil', '50a200': 'R$ 50 mil a R$ 200 mil', '200a1m': 'R$ 200 mil a R$ 1 milhão', '1m': 'Acima de R$ 1 milhão' };
+  // As respostas, linha a linha, na ordem do formulário. Com "resposta_direta" é o formulário novo (123-renovacao-perguntas.sql); sem, o de antes.
+  function revLinhas(x) {
+    const lista = (v, mapa, outro) => (v || []).map(y => y === 'outro' && outro ? 'Outro: ' + outro : mapa[y] || y).join(', ');
+    if (x.continuar === 'nao') return [['Quer continuar?', 'Não'], ['Por quê', x.motivo]];
+    if (x.resposta_direta === 'saiu') return [['Quer continuar?', 'Sim'], ['Resposta direta', REV_RD.saiu], ['O que faz hoje', x.hoje], ['O que conseguiu com o grupo', x.resultado], ['Com o que pode ajudar', x.ajuda]];
+    const novo = !!x.resposta_direta, srv = x.resposta_direta === 'servico';
+    const garg = (novo && { trafego: 'Tráfego e criativos', pagamentos: 'Pagamentos e gateway' }[x.gargalo]) || REV_GARG[x.gargalo] || x.gargalo;
+    return [['Quer continuar?', 'Sim'], ...(novo ? [['Resposta direta', REV_RD[x.resposta_direta] || x.resposta_direta]] : []),
+      ['Mercados', lista(x.mercados, REV_OP, x.mercado_outro)], ...(x.anuncios && x.anuncios.length ? [['Onde anuncia', lista(x.anuncios, ANUNC)]] : []),
+      ...(novo ? [['Funis', lista(x.funis, REV_FUNIL, x.funil_outro)]] : []),
+      [novo ? (srv ? 'Operações que atende' : 'O que opera') : 'O que opera e qual é o papel', x.operacao],
+      [srv ? 'Faturamento mensal das operações' : 'Faturamento mensal', REV_FAT[x.faturamento] || x.faturamento],
+      ...(novo ? [[srv ? 'Mídia por mês das operações' : 'Investimento em mídia por mês', REV_MIDIA[x.midia] || x.midia]] : []),
+      ['Maior gargalo', garg], [novo ? 'Gargalo nos números e o que já testou' : 'Sobre o gargalo e o que já tentou', x.gargalo_texto],
+      [novo ? 'O que conseguiu com o grupo' : 'O que o grupo trouxe e o que faltou', x.resultado], ...(novo ? [['O que faria o grupo valer mais', x.valer_mais]] : []),
+      ['Com o que pode ajudar', x.ajuda]];
   }
+  function revRespostas(x) {
+    return `<div class="lk-msg">${revLinhas(x).map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>`;
+  }
+
   /* ---------- Formulários › Renovação ----------
-     As respostas do formulário de renovação, para o Kayoan validar quem continua. Só leitura: a decisão fica na ficha.
-     Respondidas: todas, a mais nova primeiro. Aguardando: o link atual de quem é ativo ou veterano, ainda sem resposta. */
+     As respostas do formulário de renovação, no quadro de Aplicações: Aguardando resposta, Quer continuar, Não quer continuar.
+     Só leitura: manter ou tirar o membro continua na ficha dele. Aguardando: o link atual de quem é ativo ou veterano, ainda sem resposta. */
+  const RV_COLS = [['espera', 'Aguardando resposta'], ['sim', 'Quer continuar'], ['nao', 'Não quer continuar']];
+  const rvCol = r => !r.respondido_em ? 'espera' : (r.respostas || {}).continuar === 'nao' ? 'nao' : 'sim';
+  const rvMercados = x => (x.mercados || []).map(v => v === 'outro' && x.mercado_outro ? 'Outro: ' + x.mercado_outro : REV_OP[v] || v);
+  const rvLista = () => renovRevs.filter(r => { const m = byId(r.membro_id); if (!m) return false; if (r.respondido_em) return true; return podeRevisar(m) && revisaoDe(m) === r && r.vencimento === m.vencimento; });
+  let rvId = null, rvColAtual = 0;
   function renderRenovacao() {
     if ($('#v-renovacao').hidden) return;
-    const dia = ts => dataCurta(diaBR(ts));
-    const resp = renovRevs.filter(r => r.respondido_em && byId(r.membro_id)).sort((a, b) => a.respondido_em < b.respondido_em ? 1 : -1);
-    const esp = renovRevs.filter(r => { const m = !r.respondido_em && byId(r.membro_id); return m && podeRevisar(m) && revisaoDe(m) === r && r.vencimento === m.vencimento; });
-    const cartao = r => { const m = byId(r.membro_id), x = r.respostas || {}, ex = podeRevisar(m) ? '' : ' · ex-membro';
-      return `<div class="pcard rv-card${x.continuar === 'nao' ? ' nao' : ''}"><div class="rv-top"><div><div class="rv-nm">${esc(m.nome)}</div><div class="rv-sb">Respondida em ${dia(r.respondido_em)}${r.vencimento ? ` · renovação em ${diaMes(r.vencimento)}` : ''}${r.idioma === 'en' ? ' · em inglês' : ''}${ex}</div></div><button class="btn sm ghost-b" type="button" data-mem="${m.id}">Abrir ficha</button></div>${revRespostas(x)}</div>`; };
-    const linha = r => { const m = byId(r.membro_id), fora = r.prazo && r.prazo < hojeISO();
-      return `<button class="mrow" type="button" data-mem="${m.id}">${avatar(m)}<span class="mt"><span class="tx"><div class="nm">${esc(m.nome)}</div><div class="sb">Enviada em ${dia(r.criado_em)}${r.vencimento ? ` · renovação em ${diaMes(r.vencimento)}` : ''}</div></span><span class="rt">${r.prazo ? `<span class="${fora ? 'late' : ''}">${fora ? 'Prazo acabou em ' : 'Prazo até '}${dataCurta(r.prazo)}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></span></button>`; };
-    $('#rv-lista').innerHTML = !resp.length && !esp.length
-      ? '<div class="empty">Nenhum formulário de renovação enviado ainda. O link sai pela ficha do membro, em Mensagens.</div>'
-      : `<div class="sec" style="margin-top:0">Respondidas · ${resp.length}</div>${resp.length ? `<div class="rv-grid">${resp.map(cartao).join('')}</div>` : '<div class="empty">Ninguém respondeu ainda.</div>'}`
-        + (esp.length ? `<div class="sec">Aguardando resposta · ${esp.length}</div><div class="rv-esp">${esp.map(linha).join('')}</div>` : '');
+    const vis = rvLista();
+    $('#rv-board').innerHTML = RV_COLS.map(([k, label]) => {
+      const list = vis.filter(r => rvCol(r) === k).sort((a, b) => new Date(b.respondido_em || b.criado_em) - new Date(a.respondido_em || a.criado_em));
+      return `<section class="col" data-col="${k}">
+        <header><h2>${label}</h2><span class="n">${list.length}</span></header>
+        <div class="cards">${list.length ? list.map(r => { const m = byId(r.membro_id), x = r.respostas || {}, fora = !r.respondido_em && r.prazo && r.prazo < hojeISO();
+          return `
+          <button class="card" data-rv="${r.id}">
+            <div class="name"><span>${esc(m.nome)}</span><span class="when">${when(r.respondido_em || r.criado_em)}</span></div>
+            <div class="sub">${r.respondido_em ? (r.vencimento ? 'Renovação em ' + diaMes(r.vencimento) : 'Respondeu') : r.prazo ? (fora ? 'Prazo acabou em ' : 'Prazo até ') + dataCurta(r.prazo) : 'Link enviado'}</div>
+            <div class="tags">${r.idioma === 'en' ? '<span class="tag convite">Inglês</span>' : ''}${rvMercados(x).map(l => `<span class="tag">${esc(l)}</span>`).join('')}${x.resposta_direta === 'saiu' ? '<span class="tag convite muito">Saiu da resposta direta</span>' : ''}${podeRevisar(m) ? '' : '<span class="tag">Ex-membro</span>'}</div>
+          </button>`; }).join('') : '<div class="empty">Nada por aqui</div>'}</div>
+      </section>`;
+    }).join('');
+    $('#rv-colnav').innerHTML = RV_COLS.map(([k, l], i) => `<button class="${i === rvColAtual ? 'cur' : ''}" data-ci="${i}">${esc(l)}<span>${vis.filter(r => rvCol(r) === k).length}</span></button>`).join('');
+    if (rvId) fillRenovacao(renovRevs.find(r => r.id === rvId));
   }
-  $('#v-renovacao').addEventListener('click', e => { const m = e.target.closest('[data-mem]'); if (m) openMembro(m.dataset.mem); });
+  function fillRenovacao(r) {
+    const m = r && byId(r.membro_id); if (!m) return;
+    const x = r.respostas || {}, quando = ts => { const d = new Date(ts); return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
+    $('#rv-name').textContent = m.nome;
+    $('#rv-since').textContent = r.respondido_em ? `Respondeu em ${quando(r.respondido_em)}${r.idioma === 'en' ? ', em inglês' : ''}` : `Link enviado em ${quando(r.criado_em)}. Ainda não respondeu.`;
+    const wa = waLink(m.telefone);
+    $('#rv-quick').innerHTML = `<a class="primary" href="#" data-rvmem="${m.id}">Abrir ficha do membro</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}`;
+    const items = !r.respondido_em ? [] : revLinhas(x);
+    if (r.vencimento) items.push(['Renovação', diaMes(r.vencimento)]);
+    if (!r.respondido_em && r.prazo) items.push(['Prazo para responder', diaMes(r.prazo)]);
+    $('#rv-list').innerHTML = items.filter(([, v]) => v).map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  }
+  $('#rv-board').addEventListener('click', e => { const c = e.target.closest('[data-rv]'); if (!c) return; close(); rvId = c.dataset.rv; fillRenovacao(renovRevs.find(r => r.id === rvId)); sheetOn($('#rsheet')); });
+  $('#rsheet').addEventListener('click', e => { const b = e.target.closest('[data-rvmem]'); if (b) { e.preventDefault(); rvId = null; openMembro(b.dataset.rvmem); } });
+  $('#rv-colnav').addEventListener('click', e => { const b = e.target.closest('[data-ci]'); if (!b) return; const c = $('#rv-board').children[+b.dataset.ci]; $('#rv-board').scrollTo({ left: c.offsetLeft - $('#rv-board').children[0].offsetLeft, behavior: 'smooth' }); });
+  $('#rv-board').addEventListener('scroll', () => { const b = $('#rv-board'), w = b.children[0] ? b.children[0].offsetWidth + 12 : 1, i = Math.round(b.scrollLeft / w); if (i !== rvColAtual) { rvColAtual = i; document.querySelectorAll('#rv-colnav button').forEach((x, j) => x.classList.toggle('cur', j === i)); } }, { passive: true });
   // Em que ponto está a renovação: o aviso da janela e se o link que já existe serve (pronta).
   // As mensagens ficam sempre na janela (11/12/2026). Perdido o prazo, um link novo dá mais 7 dias (117-renovacao-prazo.sql).
   function renovSit(m) {
