@@ -2468,7 +2468,7 @@
   function fiLinhas(f, m) {
     const x = f.respostas || {};
     const aniv = x.aniversario ? dataNasc(x.aniversario) : '';
-    return [['Nome', x.nome], ['Aniversário', aniv], ['Cidade onde mora', x.cidade], ['Endereço para entregas', fiEnd(x) ? fiEnd(x) + fiEndNota(x, m) : ''], ['Camiseta', x.camiseta],
+    return [['Nome', x.nome], ['Aniversário', aniv], ['Endereço para entregas', fiEnd(x) ? fiEnd(x) + fiEndNota(x, m) : ''], ['Camiseta', x.camiseta],
       ['Medida do anel', x.anel_sem_medida ? 'Não tem a medida: enviar medidor (virou tarefa)' : x.anel], ['Restrição alimentar', x.restricao],
       ['Bebida preferida', x.bebida], ['Marco para comemorar este ano', x.marco ? x.marco + ' (virou tarefa)' : '']].filter(([, v]) => v);
   }
@@ -2484,7 +2484,7 @@
           return `
           <button class="card" data-fi="${f.id}">
             <div class="name"><span>${esc(m.nome)}</span><span class="when">${when(f.respondido_em || f.criado_em)}</span></div>
-            <div class="sub">${f.respondido_em ? esc([x.cidade, x.aniversario ? 'aniversário ' + anivDia(x.aniversario) : ''].filter(Boolean).join(' · ')) : 'Link enviado'}</div>
+            <div class="sub">${f.respondido_em ? esc([x.end_cidade || x.cidade, x.aniversario ? 'aniversário ' + anivDia(x.aniversario) : ''].filter(Boolean).join(' · ')) : 'Link enviado'}</div>
             <div class="tags">${f.idioma === 'en' ? '<span class="tag convite">Inglês</span>' : ''}${x.anel_sem_medida ? '<span class="tag">Enviar medidor</span>' : ''}${atual(m) ? '' : '<span class="tag">Ex-membro</span>'}</div>
           </button>`; }).join('') : '<div class="empty">Nada por aqui</div>'}</div>
       </section>`;
@@ -2668,7 +2668,9 @@
     if (g.dataset.foco) setTimeout(() => $('#' + g.dataset.foco).focus({ preventScroll: true }), 350);
   });
 
-  const CAMPOS = [['email', 'E-mail', 'email'], ['telefone', 'Telefone', 'tel'], ['cidade', 'Cidade', 'text'], ['aniversario', 'Aniversário', 'date']];
+  const CAMPOS = [['email', 'E-mail', 'email'], ['telefone', 'Telefone', 'tel'], ['aniversario', 'Aniversário', 'date']];
+  // A cidade do membro é a do endereço (132): "Cidade/UF" no Brasil, "Cidade, ST" nos EUA (CEP no formato ZIP). Igual ao gatilho do banco.
+  const cidadeDoEnd = m => m.end_cidade && m.end_uf ? (/^\d{5}(-\d{4})?$/.test(m.end_cep || '') ? `${m.end_cidade.slice(0, 76)}, ${m.end_uf}` : `${m.end_cidade.slice(0, 77)}/${m.end_uf}`) : null;
   // Ano no grupo, dentro da Renovação. "Plano" e "Receita gerada" saíram da tela (13/12/2026); o que já estava gravado continua no banco.
   const camposAno = m => [['entrada', 'Entrou no grupo', 'date'], ['vencimento', m.status === 'convidado' ? 'Fim do convite' : 'Renovação em', 'date'],
     ...(m.status === 'convidado' ? [] : [['valor_renovacao', 'Valor da renovação (R$)', 'number']])];
@@ -2771,7 +2773,7 @@
     if (m[campo] === valor) return;
     if (campo === 'anel') m.anel_desde = hojeISO();
     const antes = m[campo]; m[campo] = valor; m.ultima_atualizacao = hojeISO();
-    try { await db.patchMembro(id, { [campo]: valor }); $('#m-saved').textContent = 'Salvo'; renderMembros(); renderHoje();
+    try { await db.patchMembro(id, { [campo]: valor }); if (campo.startsWith('end_') && cidadeDoEnd(m)) m.cidade = cidadeDoEnd(m); $('#m-saved').textContent = 'Salvo'; renderMembros(); renderHoje();
       if (campo === 'aniversario' && memId === id) fichaResumo(m);
       // Com a medida em mãos, o anel fica em "Enviar para produção" até o Kayoan mandar fazer.
       if (campo === 'anel_tamanho' && valor && (!m.anel || m.anel === 'falta medida')) { await salvaMembro(id, 'anel', 'enviar para produção'); if (memId === id) fillMembro(m, true); toast('Medida anotada. Falta enviar para produção.'); } }
