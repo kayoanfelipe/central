@@ -3539,8 +3539,8 @@
     const fase = dias < 0 ? 'atrasado' : dias <= 7 ? 'semana' : dias <= ult - fimMes.getDate() ? 'mes' : 'proximo';
     return { tipo, data, dias, fase, ultimo };
   }
-  // Anel: ativos e veteranos recebem (23/11/2026). Convidado de 3 meses e fundador, não.
-  function temAnel(m) { return ['ativo', 'veterano'].includes(m.status); }
+  // Anel: ativos, veteranos e fundadores recebem (fundador desde 13/12/2026). Convidado de 3 meses, não.
+  function temAnel(m) { return ['ativo', 'veterano', 'fundador'].includes(m.status); }
   // Pendente: todo ativo ou veterano cujo anel ainda não foi entregue (falta medida ou em produção), não importa há quanto tempo entrou.
   const anelPendente = m => temAnel(m) && m.anel !== 'entregue';
   /* Aniversário (126-membro-aniversario.sql, 13/12/2026): todo membro atual (não ex-membro). A central avisa 30 dias antes,
@@ -3633,7 +3633,7 @@
     const base = membros.filter(m => temAnel(m) && bate(m));
     const nE = k => base.filter(m => etapaAnel(m) === k).length, nPend = base.filter(anelPendente).length;
     const l = base.filter(m => anelFiltro ? etapaAnel(m) === anelFiltro : anelPendente(m)).sort((a, b) => (ANEL_ORDEM[etapaAnel(a)] ?? 3) - (ANEL_ORDEM[etapaAnel(b)] ?? 3) || ((a.anel_desde || a.entrada || '9') < (b.anel_desde || b.entrada || '9') ? -1 : 1));
-    $('#mcount').textContent = `Anéis de ativos e veteranos: pegar a medida, mandar produzir e entregar · ${nPend} pendentes · ${nE('falta medida')} sem medida · ${nE('enviar para produção')} para enviar à produção · ${nE('em produção')} em produção · ${nE('entregue')} ${nE('entregue') === 1 ? 'entregue' : 'entregues'}`;
+    $('#mcount').textContent = `Anéis de ativos, veteranos e fundadores: pegar a medida, mandar produzir e entregar · ${nPend} pendentes · ${nE('falta medida')} sem medida · ${nE('enviar para produção')} para enviar à produção · ${nE('em produção')} em produção · ${nE('entregue')} ${nE('entregue') === 1 ? 'entregue' : 'entregues'}`;
     const filtro = `<div class="fsub anf" style="grid-column:1/-1;margin:0 0 4px">${[['', 'Pendentes', nPend], ...Object.entries(ANEL).map(([k, t]) => [k, t, nE(k)])].map(([k, t, n]) => `<a href="#" class="${anelFiltro === k ? 'cur' : ''}" data-anf="${k}">${t} ${n}</a>`).join('')}</div>`;
     const titulo = anelFiltro ? ANEL[anelFiltro] : 'Anéis pendentes';
     $('#mgrid').innerHTML = filtro + (l.length ? `<section class="agrp"><h3>${titulo} <span>${l.length}</span></h3>${l.map(m => {
