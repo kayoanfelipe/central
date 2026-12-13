@@ -1042,6 +1042,7 @@
       <datalist id="m-nomes"></datalist>
       <div id="m-sug"></div></details>
     <details class="fsec" id="fs-info"><summary>Informações <span class="fsr" id="fsr-info"></span></summary>
+      <label class="fld" style="max-width:220px;margin-bottom:12px"><span>Aniversário</span><input id="m-aniv" data-k="aniversario" type="date" min="1900-01-01"></label>
       <textarea id="m-info" style="min-height:140px" maxlength="8000" placeholder="O que a pessoa faz, mercado, plataformas, números…"></textarea></details>
     <details class="fsec" id="fs-dados"><summary>Dados e pagamentos <span class="fsr" id="fsr-dados"></span></summary>
       <div class="sec" style="margin-top:4px">Status</div>
@@ -1579,6 +1580,7 @@
     const cobrar = kCobrancas().filter(x => x.px && x.px.dias <= 7).sort((a, b) => a.px.dias - b.px.dias);
     const vencer = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) >= 0).sort((a, b) => a.vencimento < b.vencimento ? -1 : 1);
     const vencidos = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) < 0);
+    const anivs = membros.map(m => ({ m, a: anivPerto(m) })).filter(x => x.a).sort((x, y) => x.a.dias - y.a.dias), semAniv = membros.filter(m => atual(m) && !anivProx(m)).length;
     const aplItem = r => `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">${esc(funcao(r))} · ${esc(fatCurto(r) || '')} · ${when(r.created_at)}</span></button></li>`;
     const list = (arr, fn, vazio, max = 4, mais = 'href="#aplicacoes"') => arr.length
       ? `<ul>${arr.slice(0, max).map(fn).join('')}${arr.length > max ? `<li><a ${mais}><span class="meta">e mais ${arr.length - max}</span></a></li>` : ''}</ul>`
@@ -1623,6 +1625,10 @@
         <div class="v${vencer.length ? ' hl' : ''}">${vencer.length}<small>em 30 dias</small></div>
         ${list(vencer, m => `<li><button class="two" data-mem="${m.id}"><span class="nm" style="max-width:100%">${esc(m.nome)}</span><span class="meta">${venceTxt(m)}${m.valor_renovacao ? ' · ' + rs(m.valor_renovacao) : ''}${m.renovacao ? ' · ' + RENOV[m.renovacao] : ''}</span></button></li>`, 'Nenhuma nos próximos 30 dias.', 3, 'href="#membros" data-mf="renov"')}
         ${vencidos.length ? `<div class="foot"><a href="#membros" data-mf="renov" style="color:var(--error);text-decoration:none">${vencidos.length} ${vencidos.length === 1 ? 'vencido' : 'vencidos'} sem renovar</a></div>` : ''}</div>
+      <div class="stat"><div class="k">Aniversários <a href="#membros" data-mf="aniv">Ver todos</a></div>
+        <div class="v${anivs.length ? ' hl' : ''}">${anivs.length}<small>em 30 dias</small></div>
+        ${list(anivs, x => `<li><button class="two" data-mem="${x.m.id}"><span class="nm" style="max-width:100%">${esc(x.m.nome)}</span><span class="meta">${anivDia(x.a.data)} · ${anivTxt(x.a)}${idadeTxt(x.a)}</span></button></li>`, 'Nenhum nos próximos 30 dias.', 4, 'href="#membros" data-mf="aniv"')}
+        ${semAniv ? `<div class="foot"><a href="#membros" data-mf="aniv" style="color:inherit;text-decoration:none">${semAniv} ${semAniv === 1 ? 'ficha' : 'fichas'} sem data de aniversário</a></div>` : ''}</div>
       ${kCobrancas().some(x => x.px) ? `<div class="stat"><div class="k">Parcelas para cobrar <a href="#membros" data-mf="cobrar">Ver todas</a></div>
         <div class="v${cobrar.some(x => x.px.dias < 0) ? ' hl' : ''}">${cobrar.length}<small>${cobrar.some(x => x.px.dias < 0) ? cobrar.filter(x => x.px.dias < 0).length + (cobrar.filter(x => x.px.dias < 0).length === 1 ? ' atrasada' : ' atrasadas') : 'em dia'}</small></div>
         ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
@@ -1632,7 +1638,7 @@
 `;
 
     // Primeiro o que pede ação, depois os números.
-    const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Acompanhamento', 'Tarefas'];
+    const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Aniversários', 'Acompanhamento', 'Tarefas'];
     const pos = el => { const t = (el.querySelector('.k')?.textContent || ''); const i = ORDEM_HOJE.findIndex(x => t.startsWith(x)); return i < 0 ? 99 : i; };
     [...$('#stats').children].sort((a, b) => pos(a) - pos(b)).forEach(el => $('#stats').appendChild(el));
     renderLinks();
@@ -2167,7 +2173,7 @@
   // Quem aparece (status) e o que a equipe tem para fazer (filas de trabalho).
   // Veteranos: quem está desde o começo, sem pagar (58-veteranos.sql). Convidados: quem entra pelo convite de membro, por 3 meses.
   const MQUEM = [['atuais', 'Ativos'], ['veterano', 'Veteranos'], ['convidado', 'Convidados'], ['ex', 'Ex-membros'], ['todos', 'Todos']];
-  const MFAZER = [['chamar', 'Acompanhamento'], ['renov', 'Renovações'], ['cobrar', 'Cobranças'], ['aneis', 'Anéis'], ['contratos', 'Contratos']];
+  const MFAZER = [['chamar', 'Acompanhamento'], ['renov', 'Renovações'], ['cobrar', 'Cobranças'], ['aneis', 'Anéis'], ['aniv', 'Aniversários'], ['contratos', 'Contratos']];
   const MFILTROS = [...MQUEM, ...MFAZER];
   let mfiltro = 'atuais', mbusca = '', memId = null;
   const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -2235,6 +2241,7 @@
   function contaFiltro(k) {
     if (k === 'chamar') return ['atrasado', 'semana', 'mes'].reduce((s, f) => s + contaFase(f), 0);
     if (k === 'aneis') return membros.filter(anelPendente).length;
+    if (k === 'aniv') return membros.filter(anivPerto).length;
     if (k === 'renov') return membros.filter(precisaRenovar).length;
     if (k === 'cobrar') return kCobrancas().filter(x => x.px && x.px.dias <= 7).length;
     if (k === 'contratos') return contratos.filter(x => ['enviado', 'preenchido', 'aceito'].includes(x.status)).length;
@@ -2263,7 +2270,7 @@
   const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC_TXT = IC('<path d="M9 8h11v12H9z"/><path d="M15 8V4H4v12h5"/>'), IC_MSG = IC('<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>'), IC_DOC = IC('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>');
   const IC_OK = IC('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>'), IC_MAIS = IC('<path d="M12 5v14M5 12h14"/>');
-  const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), contratos: IC_DOC };
+  const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), aniv: IC('<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3.5 10h17M12 10v10M12 10C10 6 6 5.5 6.5 8c.3 1.5 3 2 5.5 2zM12 10c2-4 6-4.5 5.5-2-.3 1.5-3 2-5.5 2z"/>'), contratos: IC_DOC };
   function marcaSel() { document.querySelectorAll('#mgrid .mrow').forEach(r => r.classList.toggle('sel', r.dataset.id === memId)); }
   function renderMembros() {
     $('#mfilter').innerHTML = MQUEM.map(([k, l]) => `<button class="${mfiltro === k ? 'cur' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}">${k === 'ex' ? 'Ex-membros' : l}${k === 'convidado' && convitesM.some(c => c.status === 'ativo') ? ` <span class="n">${convitesM.filter(c => c.status === 'ativo').length}</span>` : ''}</button>`).join('');
@@ -2274,6 +2281,7 @@
     if (mfiltro === 'cobrar') { $('#mgrid').classList.add('alist'); renderCobrancas(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'renov') { $('#mgrid').classList.add('alist'); renderRenovacoes(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'convidado') { $('#mgrid').classList.add('alist'); renderConvidados(termos); if (memId) fillMembro(byId(memId)); return; }
+    if (mfiltro === 'aniv') { $('#mgrid').classList.add('alist'); renderAniversarios(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'chamar' || mfiltro === 'aneis') { $('#mgrid').classList.add('alist'); renderAcompanhamento(termos); if (memId) fillMembro(byId(memId)); return; }
     $('#mgrid').classList.remove('alist'); $('#mgrid').classList.add('mlv');
     const list = filtrarMembros();
@@ -2588,6 +2596,7 @@
     $('#m-renov').innerHTML = Object.entries(RENOV).map(([k, l]) => `<button class="move${m.renovacao === k ? ' cur' : ''}" data-k="renovacao" data-v="${k}">${l}</button>`).join('');
     $('#m-anel').innerHTML = Object.entries(ANEL).map(([k, l]) => `<button class="move${m.anel === k ? ' cur' : ''}" data-k="anel" data-v="${k}">${l}</button>`).join('');
     $('#m-info').value = m.informacoes || '';
+    $('#m-aniv').value = m.aniversario || ''; $('#m-aniv').max = hojeISO();
     $('#m-pag').value = m.pagamentos || '';
     renderAcompFicha(m);
     renderContratoFicha(m);
@@ -2608,12 +2617,13 @@
     }
     if (p) linhas.push(`<button type="button" class="rr" data-go="fs-acomp"><span>Próximo contato</span><span class="v${p.dias < 0 ? ' late' : ''}">${prazoTxt(p)}</span></button>`);
     if (anelTxt) linhas.push(`<button type="button" class="rr" data-go="fs-anel"><span>Anel</span><span class="v">${anelTxt.charAt(0).toUpperCase() + anelTxt.slice(1)}</span></button>`);
+    { const an = anivPerto(m); if (an) linhas.push(`<button type="button" class="rr" data-go="fs-info"><span>Aniversário</span><span class="v">${anivDia(an.data)} · ${anivTxt(an)}</span></button>`); }
     if (nT) linhas.push(`<button type="button" class="rr" data-go="fs-tarefas"><span>Tarefas</span><span class="v">${nT} ${nT === 1 ? 'aberta' : 'abertas'}</span></button>`);
     $('#m-resumo').innerHTML = linhas.join('');
     const s = (id, txt, late) => { const el = $('#' + id); el.textContent = txt || ''; el.classList.toggle('late', !!late); };
     s('fsr-renov', v || 'sem data', d !== null && d < 0); s('fsr-acomp', p ? prazoTxt(p) : 'só para ativos', p && p.dias < 0); s('fsr-anel', anelTxt || '—');
     const ks = kSt(m); s('fsr-contrato', ks ? ks.txt : 'sem contrato'); s('fsr-tarefas', nT ? `${nT} ${nT === 1 ? 'aberta' : 'abertas'}` : 'nenhuma'); s('fsr-conex', nC ? String(nC) : 'nenhuma');
-    s('fsr-info', m.informacoes ? '' : 'vazio'); s('fsr-dados', STATUS[m.status] || '');
+    s('fsr-info', m.aniversario ? 'aniversário ' + anivDia(m.aniversario) : 'sem aniversário'); s('fsr-dados', STATUS[m.status] || '');
     $('#fs-anel').hidden = !temAnel(m);
     if (abrindo) {
       $('#fs-acomp').open = !!(p && p.dias <= 7);
@@ -2644,10 +2654,12 @@
     if (campo === 'email' && valor) valor = valor.toLowerCase();
     if (campo === 'end_uf' && valor) valor = valor.toUpperCase();
     if (campo === 'end_cep' && valor) { valor = cepMask(valor); if (valor.length !== 9) { toast('CEP precisa ter 8 números'); fillMembro(m, true); return; } }
+    if (campo === 'aniversario' && valor && !(isoOk(valor) && valor >= '1900-01-01' && valor <= hojeISO())) return;
     if (m[campo] === valor) return;
     if (campo === 'anel') m.anel_desde = hojeISO();
     const antes = m[campo]; m[campo] = valor; m.ultima_atualizacao = hojeISO();
     try { await db.patchMembro(id, { [campo]: valor }); $('#m-saved').textContent = 'Salvo'; renderMembros(); renderHoje();
+      if (campo === 'aniversario' && memId === id) fichaResumo(m);
       // Com a medida em mãos, o anel fica em "Enviar para produção" até o Kayoan mandar fazer.
       if (campo === 'anel_tamanho' && valor && (!m.anel || m.anel === 'falta medida')) { await salvaMembro(id, 'anel', 'enviar para produção'); if (memId === id) fillMembro(m, true); toast('Medida anotada. Falta enviar para produção.'); } }
     catch (e) { m[campo] = antes; fillMembro(m, true); fail(e, 'Não foi possível salvar'); }
@@ -3415,6 +3427,24 @@
   function temAnel(m) { return ['ativo', 'veterano'].includes(m.status); }
   // Pendente: todo ativo ou veterano cujo anel ainda não foi entregue (falta medida ou em produção), não importa há quanto tempo entrou.
   const anelPendente = m => temAnel(m) && m.anel !== 'entregue';
+  /* Aniversário (126-membro-aniversario.sql, 13/12/2026): todo membro atual (não ex-membro). A central avisa 30 dias antes,
+     no Hoje e na fila Aniversários. Quem nasceu em 29/02 faz aniversário em 28/02 nos anos que não são bissextos. */
+  const ANIV_AVISO = 30;
+  const isoOk = s => { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false; const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)); return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d; };
+  function anivProx(m) {
+    if (!atual(m) || !isoOk(m.aniversario)) return null;
+    const [y, mo, d] = m.aniversario.split('-').map(Number), h = hojeISO();
+    const em = ano => { const bis = (ano % 4 === 0 && ano % 100 !== 0) || ano % 400 === 0; return `${ano}-${String(mo).padStart(2, '0')}-${String(mo === 2 && d === 29 && !bis ? 28 : d).padStart(2, '0')}`; };
+    let ano = Number(h.slice(0, 4)), data = em(ano);
+    if (data < h) { ano++; data = em(ano); }
+    return { data, dias: diasAte(data), idade: ano - y };
+  }
+  const anivPerto = m => { const a = anivProx(m); return a && a.dias <= ANIV_AVISO ? a : null; };
+  const anivDia = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g, '');
+  const anivTxt = a => a.dias === 0 ? 'hoje' : a.dias === 1 ? 'amanhã' : `em ${a.dias} dias`;
+  const idadeTxt = a => a.idade > 0 && a.idade < 120 ? ` · faz ${a.idade} anos` : '';
+  // Contrato assinado traz a data de nascimento (o banco faz o mesmo ao ligar o contrato à ficha).
+  const anivDe = k => k && ['aceito', 'pago'].includes(k.status) && isoOk((k.dados || {}).nasc) && k.dados.nasc >= '1900-01-01' && k.dados.nasc <= hojeISO() ? k.dados.nasc : null;
   const ANEL_ORDEM = { 'falta medida': 0, 'enviar para produção': 1, 'em produção': 2, 'entregue': 3 };
   let anelFiltro = ''; // '' = pendentes
   const contaFase = f => membros.filter(m => proximoContato(m)?.fase === f).length;
@@ -3449,6 +3479,24 @@
       return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span><span class="${d < 0 ? 'late' : ''}">${venceTxt(m)}</span>${m.valor_renovacao ? ' · renovação de ' + rs(m.valor_renovacao) : ''} · ${m.renovacao === 'remover' ? 'marcado como não vai renovar' : m.renovacao === 'pago' ? 'marcado como renovou: confira o pagamento e atualize a data' : pend ? (pend.status === 'aceito' ? `contrato ${esc(pend.numero)} assinado, falta o pagamento` : `contrato ${esc(pend.numero)} enviado, falta assinar`) : revTxt(m) || 'sem contrato ainda'}</span></button>
         <span class="aact">${wa && pend && pend.status !== 'aceito' ? `<a class="abtn pri" href="${esc(wa + '?text=' + encodeURIComponent(lembreteAssinatura(pend)))}" target="_blank" rel="noopener">Cobrar assinatura</a>` : ''}<button class="abtn${!pend && !m.renovacao ? ' pri' : ''}" data-open="${m.id}">Abrir ficha</button></span></div>`;
     }).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhuma renovação nos próximos 30 dias e ninguém vencido</div>';
+  }
+  /* Aniversários (13/12/2026): quem faz aniversário nos próximos 30 dias, depois quem está sem data na ficha
+     (preenche em Informações) e, por último, os outros aniversários do ano. */
+  function renderAniversarios(termos) {
+    const bate = m => !termos.length || termos.every(t => norm(m.nome).includes(t));
+    const base = membros.filter(m => atual(m) && bate(m));
+    const com = base.map(m => ({ m, a: anivProx(m) })).filter(x => x.a).sort((x, y) => x.a.dias - y.a.dias || x.m.nome.localeCompare(y.m.nome, 'pt-BR'));
+    const perto = com.filter(x => x.a.dias <= ANIV_AVISO), depois = com.filter(x => x.a.dias > ANIV_AVISO);
+    const sem = base.filter(m => !anivProx(m)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    $('#mcount').textContent = `Aniversários dos membros: a central avisa 30 dias antes · ${perto.length} nos próximos 30 dias · ${sem.length} ${sem.length === 1 ? 'ficha' : 'fichas'} sem data`;
+    const linha = (m, txt) => { const wa = waLink(m.telefone); return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${txt}</span></button>
+      <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="abtn pri" data-open="${m.id}">Abrir ficha</button></span></div>`; };
+    const quando = x => `${anivDia(x.a.data)} · ${anivTxt(x.a)}${idadeTxt(x.a)}`;
+    const g = [['Nos próximos 30 dias', perto.map(x => linha(x.m, quando(x)))],
+      ['Sem data na ficha', sem.map(m => linha(m, esc([m.status !== 'ativo' ? STATUS[m.status] : '', m.cidade].filter(Boolean).join(' · ') || 'falta a data')))],
+      ['Mais adiante', depois.map(x => linha(x.m, quando(x)))]].filter(x => x[1].length);
+    $('#mgrid').innerHTML = g.length ? g.map(([t, l]) => `<section class="agrp"><h3>${t} <span>${l.length}</span></h3>${l.join('')}</section>`).join('')
+      : '<div class="empty" style="grid-column:1/-1">Ninguém encontrado</div>';
   }
   function renderAcompanhamento(termos) {
     const bate = m => !termos.length || termos.every(t => norm(m.nome).includes(t));
@@ -3853,7 +3901,7 @@
       if (existe) {
         if (!confirm(`Já existe a ficha de ${existe.nome}. Ligar esta aplicação a ela em vez de criar outra?`)) return;
         await db.patchApl(r.id, { status: 'entrou', membro_id: existe.id }); Object.assign(r, { status: 'entrou', membro_id: existe.id, updated_at: new Date().toISOString() });
-        if (k && !k.membro_id) { await db.patchContrato(k.id, { membro_id: existe.id }); k.membro_id = existe.id; }
+        if (k && !k.membro_id) { await db.patchContrato(k.id, { membro_id: existe.id }); k.membro_id = existe.id; if (!existe.aniversario && anivDe(k)) existe.aniversario = anivDe(k); }
         renderAll(); toast('Aplicação ligada à ficha'); openMembro(existe.id); return;
       }
       const hoje = new Date().toLocaleDateString('pt-BR');
@@ -3861,7 +3909,7 @@
         r.canal === 'indicacao' && r.indicado_por ? `Indicação de ${r.indicado_por}` : r.origem_lead ? `Origem: ${ORIGEM[r.origem_lead] || r.origem_lead}` : '',
         r.nota ? `Anotações da aplicação: ${r.nota}` : ''].filter(Boolean).join('\n');
       const b = { nome: k ? k.nome : r.nome, status: 'ativo', email: (d.email || r.email || '').toLowerCase() || null, telefone: d.tel || (k && k.telefone) || phone(r.whatsapp) || null,
-        cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null, entrada: hojeISO(), informacoes: info.slice(0, 8000) };
+        cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null, entrada: hojeISO(), informacoes: info.slice(0, 8000), aniversario: anivDe(k) };
       // Convidado de membro: ficha com status Convidado e 3 meses, sem renovação, anel ou acompanhamento de membro.
       const cvm = ehConvidado(r) ? convitesM.find(c => c.id === r.convite_membro_id) : null;
       if (ehConvidado(r)) {
@@ -3897,7 +3945,7 @@
     const m = await db.addMembro({
       nome: k.nome, status: 'ativo', email: (d.email || '').toLowerCase() || null, telefone: d.tel || k.telefone || null, cidade: d.cidade ? (d.estrangeiro ? `${d.cidade}, ${d.pais}` : `${d.cidade}/${d.uf}`) : null,
       plano: kPlano(k), valor_renovacao: k.moeda === 'USD' ? null : Number(k.renovacao), vencimento: kVenc(k), entrada: k.tipo === 'renovacao' ? null : kDiaPago(k),
-      ltv: k.status === 'pago' && k.moeda !== 'USD' ? Number(k.anual) : null, pagamentos: kLinhaPag(k),
+      ltv: k.status === 'pago' && k.moeda !== 'USD' ? Number(k.anual) : null, pagamentos: kLinhaPag(k), aniversario: anivDe(k),
     });
     membros.push(m);
     await db.patchContrato(k.id, { membro_id: m.id }); k.membro_id = m.id;
