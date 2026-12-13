@@ -326,6 +326,7 @@
   .chip .cnt { color: var(--muted); font-weight: 400; margin-left: 2px; }
   .chip.cur .cnt { color: inherit; opacity: .7; }
   .mcount { font-size: 12.5px; color: var(--muted); margin: 6px 0 12px; }
+  .mmais { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
   .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
   .mcard { appearance: none; text-align: left; cursor: pointer; background: var(--col); border: 1px solid transparent; border-radius: 16px; padding: 14px 15px 12px; color: var(--ink); display: flex; flex-direction: column; min-width: 0; transition: border-color .15s; }
   .mcard:hover { border-color: var(--hover); }
@@ -2237,21 +2238,31 @@
     const l = fontes.find(s => termos.every(t => norm(s).includes(t))) || fontes.find(s => termos.some(t => norm(s).includes(t)));
     return l ? l.replace(/^\s*-\s*/, '').replace(/\[\[|\]\]/g, '') : '';
   }
+  const noFiltro = m => {
+    if (mfiltro === 'atuais') return ['ativo', 'fundador'].includes(m.status);
+    if (mfiltro === 'veterano') return m.status === 'veterano';
+    if (mfiltro === 'convidado') return m.status === 'convidado';
+    if (mfiltro === 'ex') return m.status === 'removido';
+    if (mfiltro === 'vencer') { const d = diasAte(m.vencimento); return atual(m) && d !== null && d >= 0 && d <= 30; }
+    if (mfiltro === 'vencidos') { const d = diasAte(m.vencimento); return atual(m) && d !== null && d < 0; }
+    return true;
+  };
+  /* Busca: se cada palavra digitada é o começo de uma palavra do nome de alguém (em qualquer filtro), vale só o nome;
+     senão procura também em e-mail, telefone, cidade, informações e conexões. */
+  function buscaMembros(termos) {
+    const porNome = m => { const p = norm(m.nome).split(/\s+/); return termos.every(t => p.some(x => x.startsWith(t))); };
+    if (membros.some(porNome)) return { bate: porNome, nome: true };
+    return { bate: m => { const t = textoBusca(m); return termos.every(x => t.includes(x)); }, nome: false };
+  }
   function filtrarMembros() {
     const termos = norm(mbusca).split(/\s+/).filter(Boolean);
-    return membros.filter(m => {
-      if (!termos.length || mfiltro !== 'atuais') {
-        if (mfiltro === 'atuais' && !['ativo', 'fundador'].includes(m.status)) return false;
-        if (mfiltro === 'veterano' && m.status !== 'veterano') return false;
-        if (mfiltro === 'convidado' && m.status !== 'convidado') return false;
-        if (mfiltro === 'ex' && m.status !== 'removido') return false;
-        if (mfiltro === 'vencer') { const d = diasAte(m.vencimento); if (!atual(m) || d === null || d < 0 || d > 30) return false; }
-        if (mfiltro === 'vencidos') { const d = diasAte(m.vencimento); if (!atual(m) || d === null || d >= 0) return false; }
-      }
-      if (!termos.length) return true;
-      const t = textoBusca(m);
-      return termos.every(x => t.includes(x));
-    }).sort((a, b) => mfiltro === 'vencer' || mfiltro === 'vencidos' ? (a.vencimento < b.vencimento ? -1 : 1) : a.nome.localeCompare(b.nome, 'pt-BR'));
+    const alfa = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+    if (!termos.length) return membros.filter(noFiltro).sort(mfiltro === 'vencer' || mfiltro === 'vencidos' ? (a, b) => (a.vencimento < b.vencimento ? -1 : 1) : alfa);
+    const b = buscaMembros(termos);
+    const l = membros.filter(m => noFiltro(m) && b.bate(m)).sort(alfa);
+    l.porNome = b.nome;
+    l.fora = mfiltro === 'todos' ? 0 : membros.filter(m => !noFiltro(m) && b.bate(m)).length;
+    return l;
   }
   function contaFiltro(k) {
     if (k === 'chamar') return ['atrasado', 'semana', 'mes'].reduce((s, f) => s + contaFase(f), 0);
@@ -2300,11 +2311,11 @@
     if (mfiltro === 'chamar' || mfiltro === 'aneis') { $('#mgrid').classList.add('alist'); renderAcompanhamento(termos); if (memId) fillMembro(byId(memId)); return; }
     $('#mgrid').classList.remove('alist'); $('#mgrid').classList.add('mlv');
     const list = filtrarMembros();
-    $('#mcount').textContent = termos.length ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'} para "${mbusca.trim()}"${mfiltro === 'atuais' ? ' entre todos os membros' : ''}` : `${list.length} ${list.length === 1 ? 'membro' : 'membros'}`;
+    $('#mcount').innerHTML = termos.length ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'} para "${esc(mbusca.trim())}"${list.fora ? ` · <button type="button" class="mmais" data-mtodos>mais ${list.fora} em Todos</button>` : ''}` : `${list.length} ${list.length === 1 ? 'membro' : 'membros'}`;
     let letra = '';
     $('#mgrid').innerHTML = list.length ? list.map(m => {
       const d = diasAte(m.vencimento), v = venceTxt(m), ks = kSt(m);
-      const tr = termos.length ? trecho(m, termos) : '';
+      const tr = termos.length && !list.porNome ? trecho(m, termos) : '';
       const l0 = norm(m.nome).trim().charAt(0).toUpperCase(), cab = !termos.length && l0 !== letra ? `<div class="mletter">${esc(l0)}</div>` : ''; letra = l0;
       const sub = [m.status !== 'ativo' ? STATUS[m.status] : '', m.cidade].filter(Boolean).map(esc).join(' · ');
       return `${cab}<button class="mrow${m.id === memId ? ' sel' : ''}" data-id="${m.id}">${avatar(m)}<span class="mt"><span class="tx"><div class="nm">${esc(m.nome)}</div><div class="sb">${sub}</div>${tr ? `<div class="snip">${esc(tr)}</div>` : ''}</span>
@@ -2315,6 +2326,7 @@
   $('#mfilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; mfiltro = b.dataset.f; renderMembros(); });
   $('#mfazer').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; mfiltro = mfiltro === b.dataset.f ? 'atuais' : b.dataset.f; renderMembros(); });
   $('#mbusca').addEventListener('input', e => { mbusca = e.target.value; renderMembros(); });
+  $('#mcount').addEventListener('click', e => { if (e.target.closest('[data-mtodos]')) { mfiltro = 'todos'; renderMembros(); } });
   $('#mgrid').addEventListener('click', e => {
     const c = e.target.closest('.mrow'); if (c) openMembro(c.dataset.id);
   });
