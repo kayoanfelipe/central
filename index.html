@@ -858,7 +858,7 @@
     <div class="brand"><span class="logo"></span><span>Central</span></div>
     <nav class="nav" id="nav">
       <a href="#hoje" data-v="hoje"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 9.5 10 4l6.5 5.5V16a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M8 17v-4.5h4V17"/></svg><span class="nl">Hoje</span></a>
-      <a href="#aplicacoes" data-v="aplicacoes" data-grupo="aplicacoes convidados pesquisas renovacao"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="4" height="12" rx="1.2"/><rect x="8.5" y="4" width="4" height="8" rx="1.2"/><rect x="14" y="4" width="3" height="10" rx="1.2"/></svg><span class="nl">Formulários</span><span class="dot" hidden></span></a>
+      <a href="#aplicacoes" data-v="aplicacoes" data-grupo="aplicacoes convidados pesquisas renovacao ficha"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="4" height="12" rx="1.2"/><rect x="8.5" y="4" width="4" height="8" rx="1.2"/><rect x="14" y="4" width="3" height="10" rx="1.2"/></svg><span class="nl">Formulários</span><span class="dot" hidden></span></a>
       <a href="#membros" data-v="membros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M2.8 16c.6-2.6 2.4-4 4.7-4s4.1 1.4 4.7 4"/><circle cx="14" cy="8" r="2"/><path d="M13 12.2c2.1-.2 3.6 1.1 4.2 3.8"/></svg><span class="nl">Membros</span></a>
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
@@ -884,7 +884,7 @@
 
     <section id="v-aplicacoes" hidden>
       <h1 class="page">Formulários</h1>
-      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a><a href="#ficha">Ficha</a></div>
       <div class="seg bseg" id="filter" role="group" aria-label="Como chegou"></div>
       <div class="colnav" id="colnav" aria-label="Colunas"></div>
       <div class="board" id="board"></div>
@@ -937,7 +937,7 @@
 
     <section id="v-pesquisas" hidden>
       <h1 class="page">Formulários</h1>
-      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a><a href="#ficha">Ficha</a></div>
       <div class="seg" id="pq-lista" role="group" aria-label="Pesquisa" style="margin-bottom:16px" hidden></div>
       <div class="pq-head" id="pq-head"></div>
       <div class="pq-total" id="pq-total"></div>
@@ -946,9 +946,16 @@
 
     <section id="v-renovacao" hidden>
       <h1 class="page">Formulários</h1>
-      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a></div>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a><a href="#ficha">Ficha</a></div>
       <div class="colnav" id="rv-colnav" aria-label="Colunas"></div>
       <div class="board" id="rv-board"></div>
+    </section>
+
+    <section id="v-ficha" hidden>
+      <h1 class="page">Formulários</h1>
+      <div class="fsub seg" role="tablist" aria-label="Formulários"><a href="#aplicacoes">Aplicações</a><a href="#convidados">Convidados</a><a href="#pesquisas">Pesquisas</a><a href="#renovacao">Renovação</a><a href="#ficha">Ficha</a></div>
+      <div class="colnav" id="fi-colnav" aria-label="Colunas"></div>
+      <div class="board" id="fi-board"></div>
     </section>
 
 
@@ -1043,6 +1050,7 @@
       <div id="m-sug"></div></details>
     <details class="fsec" id="fs-info"><summary>Informações <span class="fsr" id="fsr-info"></span></summary>
       <label class="fld" style="max-width:220px;margin-bottom:12px"><span>Aniversário</span><input id="m-aniv" data-k="aniversario" type="date" min="1900-01-01"></label>
+      <div id="m-ficha"></div>
       <textarea id="m-info" style="min-height:140px" maxlength="8000" placeholder="O que a pessoa faz, mercado, plataformas, números…"></textarea></details>
     <details class="fsec" id="fs-dados"><summary>Dados e pagamentos <span class="fsr" id="fsr-dados"></span></summary>
       <div class="sec" style="margin-top:4px">Status</div>
@@ -1170,7 +1178,7 @@
     <button class="x close" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="body">
-    <div class="quick" id="p-quick"></div>
+    <div class="macts" id="p-quick"></div>
     <div class="sec">Status</div>
     <div class="moves" id="p-status"></div>
     <div class="venc" id="p-vig" style="margin-top:12px"></div>
@@ -1334,7 +1342,7 @@
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const DEMO = LOCAL && new URLSearchParams(location.search).has('demo');
 
-  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
+  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], fichasM = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
   if (!DEMO) { try { session = JSON.parse(localStorage.getItem(STORE)); } catch {} }
   const save = s => { session = s; try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch {} };
 
@@ -1398,6 +1406,9 @@
     // Revisão do membro antes da renovação (115-renovacao-revisao.sql): um link por membro e por renovação.
     renovRevs: () => api('renovacao_revisoes?select=*&order=criado_em.desc'),
     gerarRenovacao: id => api('rpc/gerar_renovacao', { method: 'POST', body: JSON.stringify({ p_membro: id }) }),
+    fichasM: () => api('membro_fichas?select=*&order=criado_em.desc'),
+    gerarFicha: id => api('rpc/gerar_ficha', { method: 'POST', body: JSON.stringify({ p_membro: id }) }),
+    patchFicha: (id, b) => api(`membro_fichas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     delMembro: id => api(`membros?id=eq.${id}`, { method: 'DELETE' }),
     addConexao: b => api('membro_conexoes', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
     delConexao: id => api(`membro_conexoes?id=eq.${id}`, { method: 'DELETE' }),
@@ -1476,12 +1487,13 @@
     // Sem a tabela (migração 37 não rodada), mostra os atalhos fixos, sem edição.
     atalhos = at || ATALHOS.map(([titulo, sub, url], n) => ({ id: null, titulo, sub, url, ordem: n + 1 }));
     try { modelosEdit = Object.fromEntries((await db.mensagens()).map(x => [x.chave, x])); } catch { modelosEdit = {}; }
+    try { fichasM = await db.fichasM(); } catch { fichasM = []; } // sem a 127 rodada, a aba fica vazia
     loadVagas();
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'jornada'];
-  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha', 'jornada'];
+  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
   function route() {
@@ -1498,7 +1510,7 @@
   const medeTopo = () => { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); };
   window.addEventListener('resize', medeTopo); setTimeout(medeTopo, 0);
 
-  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
+  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
   function renderNav() {
     const n = apls.filter(r => r.status === 'nova').length;
     const a = document.querySelector('#nav a[data-v="aplicacoes"]');
@@ -1536,6 +1548,9 @@
   const mercadosDe = r => Array.isArray(r.mercados) && r.mercados.length ? r.mercados.map(k => k === 'outro' && r.mercado_outro ? 'Outro: ' + r.mercado_outro : MERC[k] || k) : (r.nicho && r.nicho !== 'outro' ? [NICHO[r.nicho] || r.nicho] : []);
   const mercadosTxt = r => mercadosDe(r).join(', ') || NICHO[r.nicho] || r.nicho || '-';
   const anunciosTxt = r => (r.anuncios || []).map(k => ANUNC[k] || k).join(', ');
+  // País onde mora (128 e 129, 13/12/2026): br, us ou outro com o "Qual?".
+  const PAIS_MORA = { br: 'Brasil', us: 'Estados Unidos' };
+  const paisTxt = (p, o) => p === 'outro' ? 'Outro: ' + (o || '') : PAIS_MORA[p] || p || '';
   const papelOuFuncao = r => r.papel ? ['Papel na operação', r.papel] : ['Função', funcao(r)];
   // 66-quiz-new-member.sql (arte "The New Member"): faturamento total, o que opera hoje e o que pode agregar. Só aparecem quando preenchidos.
   const FAT_TOTAL = { '7': 'R$ 1 milhão ou mais', '8': 'R$ 10 milhões ou mais', '9': 'R$ 100 milhões ou mais', '10': 'R$ 1 bilhão ou mais' };
@@ -1817,6 +1832,19 @@
     parcela: { t: 'Cobrança: lembrete de parcela', vars: ['primeiro nome', 'parcela', 'valor', 'vencimento'], padrao: 'Fala, {primeiro nome}. Passando para lembrar da {parcela} parcela do seu contrato do The Group, de {valor}, com vencimento em {vencimento}. Qualquer dúvida, me chama aqui.' },
     termos_link: { t: 'Convidado: link dos termos', vars: ['primeiro nome', 'quem convidou', 'link'], padrao: 'Fala, {primeiro nome}. Que bom ter você no The Group a convite de {quem convidou}. Segue o link dos seus termos de convidado: você preenche seus dados, lê e aceita ali mesmo. Leva uns 2 minutos:\n{link}' },
     termos_reenvio: { t: 'Convidado: reenviar os termos', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Seguem os seus termos de convidado do The Group. Dá uma lida e, se tiver qualquer dúvida, me chama aqui:\n{link}' },
+    // Patrocinadores (13/12/2026): aparecem na janela Mensagens da ficha do parceiro, em português e em inglês.
+    parc_contato: { t: "Parceiro: primeiro contato", vars: ["primeiro nome", "período", "empresa", "motivo"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nAqui é o Kayoan, do The Group, o grupo da resposta direta.\n\nAbrimos algumas cotas de parceria para {período}, e pensei na {empresa} por {motivo}.\n\nAs cotas disponíveis estão aqui:\nparceiros.ogrupo.com.br\n\nSe alguma combinar com vocês, me responde aqui e marcamos uma conversa." },
+    parc_pos_call: { t: "Parceiro: depois da call, sem retorno", vars: ["primeiro nome", "data da call"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nPassando para saber como ficou a nossa conversa do dia {data da call} sobre a parceria com o The Group.\n\nSe ficou alguma dúvida sobre a cota, me fala que eu resolvo por aqui.\n\nFico no aguardo para seguirmos." },
+    parc_parado: { t: "Parceiro: contrato ou pagamento parado", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nImagino que a rotina esteja corrida por aí.\n\nA cota {cota} está reservada para a {empresa} desde {data da reserva}, e para seguirmos falta só {o que falta}.\n\n{link do contrato ou dados do pagamento}\n\nMe avisa qual o melhor caminho para fecharmos isso esta semana." },
+    parc_prazo: { t: "Parceiro: prazo final da reserva", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nA cota {cota} segue reservada para a {empresa}, mas consigo segurar só até {prazo}.\n\nOutros parceiros da nossa carteira estão interessados nessa mesma cota, e depois dessa data ela volta para eles.\n\nSe quiser manter, me responde até lá que fechamos {o contrato ou o pagamento}." },
+    parc_liberada: { t: "Parceiro: cota liberada", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nComo não conseguimos fechar até {data do prazo}, liberei a cota {cota} para outro parceiro.\n\nQuando abrirmos o próximo ciclo, você vai estar entre os primeiros a saber." },
+    parc_contato_en: { t: "Parceiro: primeiro contato (inglês)", vars: ["primeiro nome", "período", "empresa", "motivo"], padrao: "Hey {primeiro nome}, how are you?\n\nThis is Kayoan, from The Group, the direct response group.\n\nWe've opened a few partnership slots for {período}, and I thought of {empresa} because {motivo}.\n\nYou can see the available slots here:\nparceiros.ogrupo.com.br/?lang=en\n\nIf one of them fits you, just reply here and we'll set up a call." },
+    parc_pos_call_en: { t: "Parceiro: depois da call, sem retorno (inglês)", vars: ["primeiro nome", "data da call"], padrao: "Hey {primeiro nome}, how are you?\n\nJust checking in on our conversation from {data da call} about the partnership with The Group.\n\nIf you have any questions about the slot, let me know and I'll sort it out here.\n\nLooking forward to moving ahead." },
+    parc_parado_en: { t: "Parceiro: contrato ou pagamento parado (inglês)", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento"], padrao: "Hey {primeiro nome}, how are you?\n\nI imagine things are busy on your side.\n\nThe {cota} slot has been reserved for {empresa} since {data da reserva}, and the only thing left is {o que falta}.\n\n{link do contrato ou dados do pagamento}\n\nLet me know the best way to wrap this up this week." },
+    parc_prazo_en: { t: "Parceiro: prazo final da reserva (inglês)", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Hey {primeiro nome}, how are you?\n\nThe {cota} slot is still reserved for {empresa}, but I can only hold it until {prazo}.\n\nOther partners in our network are interested in the same slot, and after that date it goes back to them.\n\nIf you'd like to keep it, just reply by then and we'll close {o contrato ou o pagamento}." },
+    parc_liberada_en: { t: "Parceiro: cota liberada (inglês)", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Hey {primeiro nome}, how are you?\n\nSince we couldn't close it by {data do prazo}, I've released the {cota} slot to another partner.\n\nWhen we open the next cycle, you'll be among the first to know." },
+    ficha_link: { t: 'Ficha: link da ficha', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo bem?\n\nEstou montando uma ficha de cada membro do The Group, para cuidar melhor de você nos jantares, na The House e nas suas datas importantes.\n\nPreenche aqui quando puder: {link}\n\nO que você preencher fica só com a gente.' },
+    ficha_link_en: { t: 'Ficha: link da ficha (inglês)', vars: ['primeiro nome', 'link'], padrao: "Hey {primeiro nome}, how are you?\n\nI'm putting together a profile for each member of The Group, so we can take better care of you at our dinners, at The House and on your important dates.\n\nFill it out here whenever you can: {link}\n\nWhatever you share stays with us." },
   };
   let modelosEdit = {};
   const msg = (chave, v) => { let t = (modelosEdit[chave] && modelosEdit[chave].texto) || MODELOS[chave].padrao; for (const [k, x] of Object.entries(v || {})) t = t.split('{' + k + '}').join(x == null ? '' : String(x)); return t; };
@@ -1899,6 +1927,7 @@
       papelOuFuncao(r),
       ['Mercado', mercadosTxt(r)],
       ...(anunciosTxt(r) ? [['Onde anuncia', anunciosTxt(r)]] : []),
+      ...(r.pais ? [['País onde mora', paisTxt(r.pais, r.pais_outro)]] : []),
       ['Faturamento por mês', fatMes(r)],
       ...linhasNewMember(r, true),
       ['Como chegou', r.canal === 'indicacao' && r.indicado_por ? `Indicação de ${r.indicado_por}` : (CANAL[r.canal] || r.canal || '-')],
@@ -1930,6 +1959,7 @@
       papelOuFuncao(r),
       ['Mercado', mercadosTxt(r)],
       ...(anunciosTxt(r) ? [['Onde anuncia', anunciosTxt(r)]] : []),
+      ...(r.pais ? [['País onde mora', paisTxt(r.pais, r.pais_outro)]] : []),
       ['Faturamento por mês', fatMes(r) || '-'],
       ...linhasNewMember(r, false),
       ['Termos de convidado', sitTermos, true],
@@ -2336,10 +2366,10 @@
   function revLinhas(x) {
     const lista = (v, mapa, outro) => (v || []).map(y => y === 'outro' && outro ? 'Outro: ' + outro : mapa[y] || y).join(', ');
     if (x.continuar === 'nao') return [['Quer continuar?', 'Não'], ['Por quê', x.motivo]];
-    if (x.resposta_direta === 'saiu') return [['Quer continuar?', 'Sim'], ['Resposta direta', REV_RD.saiu], ['O que faz hoje', x.hoje], ['O que conseguiu com o grupo', x.resultado], ['Com o que pode ajudar', x.ajuda]];
+    if (x.resposta_direta === 'saiu') return [['Quer continuar?', 'Sim'], ...(x.pais ? [['País onde mora', paisTxt(x.pais, x.pais_outro)]] : []), ['Resposta direta', REV_RD.saiu], ['O que faz hoje', x.hoje], ['O que conseguiu com o grupo', x.resultado], ['Com o que pode ajudar', x.ajuda]];
     const novo = !!x.resposta_direta, srv = x.resposta_direta === 'servico';
     const garg = (novo && { trafego: 'Tráfego e criativos', pagamentos: 'Pagamentos e gateway' }[x.gargalo]) || REV_GARG[x.gargalo] || x.gargalo;
-    return [['Quer continuar?', 'Sim'], ...(novo ? [['Resposta direta', REV_RD[x.resposta_direta] || x.resposta_direta]] : []),
+    return [['Quer continuar?', 'Sim'], ...(x.pais ? [['País onde mora', paisTxt(x.pais, x.pais_outro)]] : []), ...(novo ? [['Resposta direta', REV_RD[x.resposta_direta] || x.resposta_direta]] : []),
       ['Mercados', lista(x.mercados, REV_OP, x.mercado_outro)], ...(x.anuncios && x.anuncios.length ? [['Onde anuncia', lista(x.anuncios, ANUNC)]] : []),
       ...(novo ? [['Funis', lista(x.funis, REV_FUNIL, x.funil_outro)]] : []),
       [novo ? (srv ? 'Operações que atende' : 'O que opera') : 'O que opera e qual é o papel', x.operacao],
@@ -2421,6 +2451,78 @@
     try { await navigator.clipboard.write([new ClipboardItem({ 'text/plain': promessa.then(x => new Blob([x], { type: 'text/plain' })) })]); toast(aviso()); }
     catch { await copia(await promessa, aviso()); }
   }
+  /* ---------- Formulários › Ficha (127-membro-ficha.sql, 13/12/2026) ----------
+     O que o membro preenche em aplicar.ogrupo.com.br/ficha: aniversário, cidade, endereço, camiseta, anel, restrição alimentar, bebida e marco.
+     O link sai da janela Mensagens. Sozinhos: o aniversário e o endereço do Brasil vão para a ficha (se ela não tinha);
+     "Não tenho a medida" e o marco viram tarefas. Endereço em inglês vem no formato americano e fica só aqui.
+     O resto a equipe passa para a ficha do membro e marca "Passei para a ficha". Mesmo quadro de Aplicações e Renovação. */
+  const FICHA_URL = 'https://aplicar.ogrupo.com.br/ficha?c=', SEC_FICHA = 'Ficha';
+  const FI_COLS = [['espera', 'Aguardando resposta'], ['recebida', 'Recebidas'], ['passada', 'Passadas para a ficha']];
+  const fichaAberta = m => fichasM.find(f => f.membro_id === m.id && !f.respondido_em);
+  const fichaDe = m => fichasM.filter(f => f.membro_id === m.id && f.respondido_em).sort((a, b) => new Date(b.respondido_em) - new Date(a.respondido_em))[0];
+  const fichaTexto = (en, m, f) => msg(en ? 'ficha_link_en' : 'ficha_link', { 'primeiro nome': primeiroNome(m.nome), link: f ? FICHA_URL + f.token + (en ? '&lang=en' : '') : '[link]' });
+  const fiCol = f => !f.respondido_em ? 'espera' : f.passada_em ? 'passada' : 'recebida';
+  // Endereço como o membro preencheu: em português no formato brasileiro, em inglês no americano (127).
+  const fiEnd = x => x.end_eua ? [x.end_rua, x.end_complemento, x.end_cidade, [x.end_estado, x.end_zip].filter(Boolean).join(' '), 'Estados Unidos'].filter(Boolean).join(', ')
+    : [x.end_rua && x.end_numero ? x.end_rua + ', ' + x.end_numero : x.end_rua, x.end_complemento, x.end_bairro, x.end_cidade && x.end_uf ? x.end_cidade + '/' + x.end_uf : x.end_cidade, x.end_cep].filter(Boolean).join(', ');
+  const fiEndNota = (x, m) => { if (x.end_eua) return ' (endereço dos EUA: fica só aqui, a ficha guarda endereço do Brasil)'; if (!m || !(m.end_cep || m.end_rua)) return '';
+    return m.end_cep === x.end_cep && m.end_rua === x.end_rua && (m.end_numero || '') === (x.end_numero || '') ? ' (já está na ficha)' : ' (a ficha tem outro endereço)'; };
+  const dataNasc = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR');
+  const fiQuando = ts => { const d = new Date(ts); return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
+  function fiLinhas(f, m) {
+    const x = f.respostas || {};
+    const aniv = x.aniversario ? dataNasc(x.aniversario) + (m && m.aniversario && m.aniversario !== x.aniversario ? ` (na ficha está ${dataNasc(m.aniversario)})` : '') : '';
+    return [['Nome', x.nome], ['Aniversário', aniv], ['Cidade onde mora', x.cidade], ['Endereço para entregas', fiEnd(x) ? fiEnd(x) + fiEndNota(x, m) : ''], ['Camiseta', x.camiseta],
+      ['Medida do anel', x.anel_sem_medida ? 'Não tem a medida: enviar medidor (virou tarefa)' : x.anel], ['Restrição alimentar', x.restricao],
+      ['Bebida preferida', x.bebida], ['Marco para comemorar este ano', x.marco ? x.marco + ' (virou tarefa)' : '']].filter(([, v]) => v);
+  }
+  let fiId = null, fiColAtual = 0;
+  function renderFichas() {
+    if ($('#v-ficha').hidden) return;
+    const vis = fichasM.filter(f => byId(f.membro_id)), quando = f => f.passada_em || f.respondido_em || f.criado_em;
+    $('#fi-board').innerHTML = FI_COLS.map(([k, label]) => {
+      const list = vis.filter(f => fiCol(f) === k).sort((a, b) => new Date(quando(b)) - new Date(quando(a)));
+      return `<section class="col" data-col="${k}">
+        <header><h2>${label}</h2><span class="n">${list.length}</span></header>
+        <div class="cards">${list.length ? list.map(f => { const m = byId(f.membro_id), x = f.respostas || {};
+          return `
+          <button class="card" data-fi="${f.id}">
+            <div class="name"><span>${esc(m.nome)}</span><span class="when">${when(f.respondido_em || f.criado_em)}</span></div>
+            <div class="sub">${f.respondido_em ? esc([x.cidade, x.aniversario ? 'aniversário ' + anivDia(x.aniversario) : ''].filter(Boolean).join(' · ')) : 'Link enviado'}</div>
+            <div class="tags">${f.idioma === 'en' ? '<span class="tag convite">Inglês</span>' : ''}${x.anel_sem_medida ? '<span class="tag">Enviar medidor</span>' : ''}${atual(m) ? '' : '<span class="tag">Ex-membro</span>'}</div>
+          </button>`; }).join('') : '<div class="empty">Nada por aqui</div>'}</div>
+      </section>`;
+    }).join('');
+    $('#fi-colnav').innerHTML = FI_COLS.map(([k, l], i) => `<button class="${i === fiColAtual ? 'cur' : ''}" data-ci="${i}">${esc(l)}<span>${vis.filter(f => fiCol(f) === k).length}</span></button>`).join('');
+    if (fiId) fillFicha(fichasM.find(f => f.id === fiId));
+  }
+  function fillFicha(f) {
+    const m = f && byId(f.membro_id); if (!m) return;
+    $('#rv-name').textContent = m.nome;
+    $('#rv-since').textContent = f.respondido_em ? `Respondeu em ${fiQuando(f.respondido_em)}${f.idioma === 'en' ? ', em inglês' : ''}${f.passada_em ? ` · passada para a ficha em ${dataCurta(diaBR(f.passada_em))}` : ''}` : `Link enviado em ${fiQuando(f.criado_em)}. Ainda não respondeu.`;
+    const wa = waLink(m.telefone);
+    $('#rv-quick').innerHTML = `<a class="primary" href="#" data-rvmem="${m.id}">Abrir ficha do membro</a>${f.respondido_em ? `<a href="#" data-fipass="${f.id}">${f.passada_em ? 'Voltar para Recebidas' : 'Passei para a ficha'}</a>` : ''}${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}`;
+    $('#rv-list').innerHTML = (f.respondido_em ? fiLinhas(f, m) : []).map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  }
+  async function passaFicha(id) {
+    const f = fichasM.find(x => x.id === id); if (!f) return;
+    const antes = f.passada_em, v = antes ? null : new Date().toISOString();
+    f.passada_em = v; renderFichas(); fillFicha(f);
+    try { await db.patchFicha(id, { passada_em: v }); toast(v ? 'Marcada como passada para a ficha' : 'Voltou para Recebidas'); }
+    catch (e) { f.passada_em = antes; renderFichas(); fillFicha(f); fail(e, 'Não foi possível salvar'); }
+  }
+  // Na ficha do membro, em Informações: o que ele respondeu na ficha e se há link esperando resposta.
+  function renderFichaMembro(m) {
+    const f = fichaDe(m), ab = fichaAberta(m);
+    let h = f ? `<div class="venc" style="margin-top:0">Ficha respondida em ${dataCurta(diaBR(f.respondido_em))}${f.passada_em ? ', já passada para a ficha' : ''}</div><div class="lk-msg">${fiLinhas(f, m).filter(([k]) => k !== 'Nome').map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>` : '';
+    if (ab) h += `<div class="venc"${f ? '' : ' style="margin-top:0"'}>${f ? 'Link novo da ficha' : 'Link da ficha'} enviado em ${dataCurta(diaBR(ab.criado_em))}, ainda sem resposta.</div>`;
+    $('#m-ficha').innerHTML = h ? `<div class="rrev" style="margin-bottom:12px">${h}</div>` : '';
+  }
+  $('#fi-board').addEventListener('click', e => { const c = e.target.closest('[data-fi]'); if (!c) return; close(); rvId = null; fiId = c.dataset.fi; fillFicha(fichasM.find(f => f.id === fiId)); sheetOn($('#rsheet')); });
+  $('#rsheet').addEventListener('click', e => { if (e.target.closest('[data-rvmem]')) { fiId = null; return; } const p = e.target.closest('[data-fipass]'); if (p) { e.preventDefault(); passaFicha(p.dataset.fipass); } });
+  $('#fi-colnav').addEventListener('click', e => { const b = e.target.closest('[data-ci]'); if (!b) return; const c = $('#fi-board').children[+b.dataset.ci]; $('#fi-board').scrollTo({ left: c.offsetLeft - $('#fi-board').children[0].offsetLeft, behavior: 'smooth' }); });
+  $('#fi-board').addEventListener('scroll', () => { const b = $('#fi-board'), w = b.children[0] ? b.children[0].offsetWidth + 12 : 1, i = Math.round(b.scrollLeft / w); if (i !== fiColAtual) { fiColAtual = i; document.querySelectorAll('#fi-colnav button').forEach((x, j) => x.classList.toggle('cur', j === i)); } }, { passive: true });
+
   /* ---------- Mensagens da pessoa ----------
      Um botão na ficha abre esta janela com os modelos que valem para a pessoa. O botão só copia: quem ajusta e envia é a equipe.
      Para um modelo novo: entra em MODELOS e na lista abaixo. */
@@ -2445,6 +2547,14 @@
         return renovRevTexto(k, m, v);
       }));
       add(SEC_RENOV, 'renov_fim', 'Encerramento', msg('renov_fim', { 'primeiro nome': pn }), 'Para quem não respondeu ou não vai renovar.');
+    }
+    if (atual(m)) {
+      const f = fichaAberta(m), ult = fichaDe(m);
+      const dica = f ? `Link gerado em ${dataCurta(diaBR(f.criado_em))}, ainda sem resposta.`
+        : (ult ? `Respondeu a ficha em ${dataCurta(diaBR(ult.respondido_em))}. Se enviar de novo, sai um link novo para atualizar a ficha. ` : '') + 'O link da ficha é criado quando você copiar.';
+      const gera = en => f ? null : async () => { const v = await db.gerarFicha(m.id); fichasM = [v, ...fichasM.filter(y => y.id !== v.id)]; renderFichas(); if (memId === m.id) renderFichaMembro(m); return fichaTexto(en, m, v); };
+      add(SEC_FICHA, 'ficha_link', 'Link da ficha', fichaTexto(false, m, f), dica, gera(false));
+      add(SEC_FICHA, 'ficha_link_en', 'Link da ficha (inglês)', fichaTexto(true, m, f), dica, gera(true));
     }
     const ks = contratosDe(m.id);
     if (m.status === 'convidado') {
@@ -2473,7 +2583,44 @@
     }
     return l;
   }
+  // Patrocinadores: os 5 modelos, na ordem do atendimento. Preenche o que a central sabe (contato, empresa, cota,
+  // contrato de patrocínio, prazo de 3 dias úteis a partir de hoje); o resto vai entre colchetes para trocar antes de enviar.
+  const PARC_MSGS = [
+    ['parc_contato', '1. Primeiro contato', 'quando abrir as cotas.'],
+    ['parc_pos_call', '2. Depois da call, sem retorno', '3 dias úteis depois da call.'],
+    ['parc_parado', '3. Contrato ou pagamento parado', '2 a 3 dias úteis depois de enviar o contrato.'],
+    ['parc_prazo', '4. Prazo final da reserva', '3 dias úteis depois da mensagem 3. O prazo já vem com mais 3 dias úteis a partir de hoje.'],
+    ['parc_liberada', '5. Cota liberada', 'no dia seguinte ao prazo. Depois de enviar, cancele o contrato e mude o status, para a cota voltar a contar como livre.'],
+  ];
+  const COTA_EN = { principal: 'Main partner', oficial: 'Official partner', apoiador: 'Supporter' };
+  const diasUteis = n => { const d = new Date(hojeISO() + 'T12:00:00'); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d; };
+  function gParceiro(p) {
+    const k = contratosDoParc(p.id)[0], ass = !!k && ['enviado', 'preenchido'].includes(k.status), pag = !!k && k.status === 'aceito';
+    const cota = (k && k.cota) || p.cota_interesse, pz = diasUteis(3), res = k ? new Date(diaBR(k.criado_em) + 'T12:00:00') : null, b = t => `[${t}]`, l = [];
+    const sit = k ? `Com o ${k.numero} (${(KSTATUS[k.status] || k.status).toLowerCase()}).` : 'Esta empresa ainda não tem contrato de patrocínio.';
+    [false, true].forEach(en => {
+      const v = en ? {
+        'primeiro nome': primeiroNome(p.contato_nome) || b('name'), empresa: p.marca, 'período': b('period'), motivo: b('reason'), 'data da call': b('call date'),
+        cota: COTA_EN[cota] || b('slot'), 'data da reserva': res ? res.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : b('date'),
+        'o que falta': ass ? 'signing the contract' : pag ? 'the payment' : b('signing the contract / the payment'),
+        'link do contrato ou dados do pagamento': ass ? CONTRATO_URL_P + k.token : b(pag ? 'payment details' : 'contract link or payment details'),
+        prazo: pz.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
+        'o contrato ou o pagamento': ass ? 'the contract' : pag ? 'the payment' : b('the contract / the payment'), 'data do prazo': b('date'),
+      } : {
+        'primeiro nome': primeiroNome(p.contato_nome) || b('nome'), empresa: p.marca, 'período': b('período'), motivo: b('motivo'), 'data da call': b('data da call'),
+        cota: (COTA[cota] && COTA[cota].l) || b('cota'), 'data da reserva': res ? diaMes(diaBR(k.criado_em)) : b('data'),
+        'o que falta': ass ? 'a assinatura do contrato' : pag ? 'o pagamento' : b('a assinatura do contrato ou o pagamento'),
+        'link do contrato ou dados do pagamento': ass ? CONTRATO_URL_P + k.token : b(pag ? 'dados do pagamento' : 'link do contrato ou dados do pagamento'),
+        prazo: pz.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }),
+        'o contrato ou o pagamento': ass ? 'o contrato' : pag ? 'o pagamento' : b('o contrato ou o pagamento'), 'data do prazo': b('data do prazo'),
+      };
+      PARC_MSGS.forEach(([c, n, q]) => { const ch = en ? c + '_en' : c;
+        l.push([ch, n, msg(ch, v), 'Quando mandar: ' + q + (['parc_parado', 'parc_prazo'].includes(c) ? ' ' + sit : ''), en ? 'Em inglês' : 'Em português', null]); });
+    });
+    return l;
+  }
   function gLista() {
+    if (gAlvo.tipo === 'parceiro') { const p = byParc(gAlvo.id); return p ? gParceiro(p) : []; }
     if (gAlvo.tipo === 'apl') {
       const r = apls.find(x => x.id === gAlvo.id); if (!r) return [];
       return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => {
@@ -2487,9 +2634,9 @@
   }
   function gMostra() {
     if (!gAlvo || !$('#gsheet').classList.contains('on')) return;
-    const p = gAlvo.tipo === 'apl' ? apls.find(x => x.id === gAlvo.id) : byId(gAlvo.id); if (!p) return;
+    const p = gAlvo.tipo === 'apl' ? apls.find(x => x.id === gAlvo.id) : gAlvo.tipo === 'parceiro' ? byParc(gAlvo.id) : byId(gAlvo.id); if (!p) return;
     const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
-    $('#g-quem').textContent = p.nome;
+    $('#g-quem').textContent = gAlvo.tipo === 'parceiro' ? [p.contato_nome, p.marca].filter(Boolean).join(' · ') : p.nome;
     let sec = '';
     $('#g-lista').innerHTML = (gAlvo.tipo === 'apl' && p.idioma === 'en' ? '<div class="venc" style="margin:10px 0 0">Aplicou em inglês. As mensagens estão em inglês.</div>' : '') + gLista().map(([k, n, txt, dica, s]) => {
       let h = '';
@@ -2503,7 +2650,7 @@
     if (data && $('#g-data')) $('#g-data').value = data;
   }
   function abrirMsgs(tipo, id) { gAlvo = { tipo, id }; gAberta = ''; sheetOn($('#gsheet')); gMostra(); $('#g-lista').scrollTop = 0; }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-msgs]'); if (!b) return; e.preventDefault(); abrirMsgs(b.dataset.msgs, b.dataset.msgs === 'apl' ? openId : memId); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-msgs]'); if (!b) return; e.preventDefault(); abrirMsgs(b.dataset.msgs, b.dataset.msgs === 'apl' ? openId : b.dataset.msgs === 'parceiro' ? parcId : memId); });
   $('#g-fechar').addEventListener('click', () => { const x = $('#gsheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); });
   $('#g-lista').addEventListener('toggle', e => { const d = e.target.closest('.gm'); if (!d) return; if (d.open) { gAberta = d.dataset.k; document.querySelectorAll('#g-lista .gm[open]').forEach(o => { if (o !== d) o.open = false; }); } else if (gAberta === d.dataset.k) gAberta = ''; }, true);
   $('#g-lista').addEventListener('click', async e => {
@@ -2511,7 +2658,7 @@
     const k = b.dataset.gcopia, alvo = gAlvo, r = alvo.tipo === 'apl' ? apls.find(x => x.id === alvo.id) : null, m = r ? null : byId(alvo.id);
     const it = gLista().find(x => x[0] === k); if (!it) return;
     // O que está entre colchetes ([valor], [link]) a equipe troca antes de enviar.
-    const aviso = t => { const c = String(t || '').match(/\[[^\]]+\]/); return c ? `Mensagem copiada. Troque o ${c[0]}` : k.startsWith('apl_fim') && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
+    const aviso = t => { const c = [...new Set(String(t || '').match(/\[[^\]]+\]/g) || [])]; return c.length ? `Mensagem copiada. Troque ${c.length > 1 ? c.slice(0, -1).join(', ') + ' e ' + c[c.length - 1] : 'o ' + c[0]}` : k.startsWith('apl_fim') && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
     if (!it[5]) { copia(it[2], aviso(it[2])); return; }
     if (m && k.startsWith('renov_') && !m.vencimento) { const c = $('#g-data'); if (!c || !c.value) { toast('Preencha a data da renovação'); if (c) c.focus(); return; } }
     if (m && k === 'convite_membro' && m.status !== 'fundador' && !confirm(`Gerar um convite de ${m.nome}? O próximo só poderá ser gerado daqui a 3 meses, a não ser que este seja cancelado ou recusado na curadoria.`)) return;
@@ -2597,6 +2744,7 @@
     $('#m-anel').innerHTML = Object.entries(ANEL).map(([k, l]) => `<button class="move${m.anel === k ? ' cur' : ''}" data-k="anel" data-v="${k}">${l}</button>`).join('');
     $('#m-info').value = m.informacoes || '';
     $('#m-aniv').value = m.aniversario || ''; $('#m-aniv').max = hojeISO();
+    renderFichaMembro(m);
     $('#m-pag').value = m.pagamentos || '';
     renderAcompFicha(m);
     renderContratoFicha(m);
@@ -2785,8 +2933,10 @@
       + `<label class="fld"><span>Segmento</span><select data-pk="segmento" class="sel"><option value="">Escolha</option>${SEGMENTOS.map(s => `<option${p.segmento === s ? ' selected' : ''}>${s}</option>`).join('')}</select></label>`;
     $('#p-status').innerHTML = PSTATUS.map(([k, l]) => `<button class="move${p.status === k ? ' cur' : ''}" data-ps="${k}">${l}</button>`).join('');
     const wa = waLink(p.contato_whats);
-    $('#p-quick').innerHTML = (wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : '') + (p.contato_email ? `<a href="mailto:${esc(p.contato_email)}">E-mail</a>` : '');
-    $('#p-quick').hidden = !$('#p-quick').innerHTML;
+    const IC_MAIL = IC('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>');
+    $('#p-quick').innerHTML = `<button type="button" data-msgs="parceiro">${IC_TXT}Mensagens</button>`
+      + (wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
+      + (p.contato_email ? `<a href="mailto:${esc(p.contato_email)}">${IC_MAIL}E-mail</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MAIL}Sem e-mail</span>`);
     // Vigência, reunião de 90 dias, renovação 90 dias antes do fim e preferência até 60 dias antes (cláusulas 3.4, 11.1 e 11.3).
     const vig = [];
     if (p.inicio) {
@@ -2929,7 +3079,9 @@
   }
   const pqPct = (n, d) => d ? Math.round(n / d * 100) : 0;
   /* ---------- Editor das mensagens prontas ---------- */
-  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem convidou': 'Ana', data: '12 de janeiro', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12', dias: '30', prazo: '5 de janeiro' };
+  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem convidou': 'Ana', data: '12 de janeiro', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12', dias: '30', prazo: '5 de janeiro',
+    empresa: 'Payflow', 'período': '2027', motivo: 'o trabalho de vocês com afiliados', 'data da call': '10 de dezembro', cota: 'Parceiro oficial', 'data da reserva': '9 de dezembro',
+    'o que falta': 'a assinatura do contrato', 'link do contrato ou dados do pagamento': 'https://contrato.ogrupo.com.br/parceiros/?c=exemplo', 'o contrato ou o pagamento': 'o contrato', 'data do prazo': '18 de dezembro' };
   function abrirMensagens(chave) {
     $('#x-chave').innerHTML = Object.entries(MODELOS).map(([k, m]) => `<option value="${k}">${esc(m.t)}${modelosEdit[k] ? ' · editada' : ''}</option>`).join('');
     $('#x-chave').value = MODELOS[chave] ? chave : Object.keys(MODELOS)[0];
@@ -4202,6 +4354,7 @@
       ['Felipe Dias', 'felipedias', '+5585996789012', 'felipe@exemplo.com', 'copywriter', 'info', '6', 'instagram', null, 'recusado', 'conteudo', 15],
     ].map(([nome, instagram, whatsapp, email, funcao, nicho, faturamento, canal, indicado_por, status, origem_lead, d], n) => ({
       // Prévia: Juliana (a2) e Letícia (a6) aplicaram pelo convite de um membro.
+      pais: n === 1 ? 'us' : n === 2 ? 'outro' : n < 6 ? 'br' : null, pais_outro: n === 2 ? 'Portugal' : null,
       idioma: n === 1 ? 'en' : 'pt', mercados: n === 0 ? ['nutra', 'app'] : n === 2 ? ['saas', 'outro'] : null, mercado_outro: n === 2 ? 'Imóveis' : null, anuncios: n === 0 ? ['meta', 'youtube'] : n === 2 ? ['google', 'native'] : null, faturamento_total: n === 0 ? '8' : n === 1 ? '7' : null, opera_hoje: n === 0 ? 'Duas marcas de suplemento e um app de treino' : null, contribuicao_texto: n === 0 ? 'Compra de mídia em escala e estrutura de time de tráfego.' : n === 6 ? 'Rede de afiliados no Nutra e experiência em escalar ofertas no Brasil e no México.' : null, papel: n === 0 ? 'Sócia e responsável pelo tráfego' : n === 2 ? 'Fundadora e CEO' : null, convite_membro_id: n === 2 ? 'cm3' : n === 6 ? 'cm2' : null, convidado_por_nome: n === 2 ? 'Ana Membro' : n === 6 ? 'Carla Veterana' : null, contribuicao: n === 2 ? ['trafego', 'oferta'] : n === 6 ? ['copy'] : null,
       id: 'a' + n, created_at: ago(d, n), nome, instagram, whatsapp, email, funcao, funcao_outra: null, nicho, faturamento, canal, indicado_por, origem: n % 3 ? 'site' : 'app', status, origem_lead, nota: null, atua_dr: n !== 1, segmento: n === 1 ? 'e-commerce e drop' : null,
       convites: n === 3 ? [{ token: 'k3m9xq2v7tpa', criado_em: ago(3), expira_em: '2099-12-31T23:59:59-03:00', aberto_em: ago(2, 5), ultima_abertura: ago(1), aberturas: 3, aceito_em: ago(1) }]
@@ -4222,6 +4375,11 @@
     ].map(([texto, status, d], n) => ({ id: 'i' + n, created_at: ago(d), updated_at: ago(Math.max(0, d - 2)), texto, status, nota: null }));
     const wait = v => new Promise(r => setTimeout(() => r(v), 120));
     let k = 100, M = [], C = [], CT = [], K = [], RR = [], cofre = null, ME = {};
+    // Prévia: três fichas (uma esperando resposta, uma recebida sem a medida do anel, uma já passada para a ficha).
+    const FI = [
+      { id: 'fi1', criado_em: ago(3), token: 'previa00000fi001', membro_id: 'm2', respondido_em: null, idioma: null, respostas: null, passada_em: null },
+      { id: 'fi2', criado_em: ago(4), token: 'previa00000fi002', membro_id: 'm1', respondido_em: ago(1), idioma: 'pt', passada_em: null, respostas: { nome: 'Ana Membro', aniversario: '1991-12-28', cidade: 'Florianópolis', end_cep: '88010-000', end_rua: 'Rua das Flores', end_numero: '120', end_complemento: 'ap 302', end_bairro: 'Centro', end_cidade: 'Florianópolis', end_uf: 'SC', camiseta: 'M', anel_sem_medida: true, restricao: 'Não como carne vermelha', bebida: 'Gin tônica', marco: 'Primeiro mês de 8 dígitos' } },
+      { id: 'fi3', criado_em: ago(9), token: 'previa00000fi003', membro_id: 'mx0', respondido_em: ago(6), idioma: 'en', passada_em: ago(5), respostas: { nome: 'Carla Veterana', aniversario: '1985-04-02', cidade: 'Miami', end_eua: true, end_rua: '1200 Brickell Ave', end_complemento: 'Apt 1504', end_cidade: 'Miami', end_estado: 'FL', end_zip: '33131', camiseta: 'P', anel: '16', bebida: 'Vinho branco' } }];
     // Prévia: um convite de membro já aberto, para ver a seção na ficha.
     const CM = [{ id: 'cm1', token: 'previa000001', membro_id: 'm2', membro_nome: 'Bruno Exemplo', status: 'aberto', criado_em: ago(5), aberturas: 2, inicio: null, fim: null },
       { id: 'cm2', token: 'previa000002', membro_id: 'mx0', membro_nome: 'Carla Veterana', status: 'ativo', criado_em: ago(85), aberturas: 3, aplicacao_id: 'a6', inicio: ago(80).slice(0, 10), fim: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10), bonus_em: null },
@@ -4281,6 +4439,9 @@
       patchMembro: (id, b) => { Object.assign(M.find(x => x.id === id) || {}, b); return wait(null); },
       convitesMembro: () => wait(CM.map(x => ({ ...x }))),
       renovRevs: async () => { await carregaCofre(); return RR.map(x => ({ ...x })); },
+      fichasM: async () => { await carregaCofre(); return FI.map(x => ({ ...x })); },
+      gerarFicha: id => { let f = FI.find(x => x.membro_id === id && !x.respondido_em); if (!f) { f = { id: 'fi' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, respondido_em: null, idioma: null, respostas: null, passada_em: null }; FI.unshift(f); } return wait({ ...f }); },
+      patchFicha: (id, b) => { Object.assign(FI.find(x => x.id === id) || {}, b); return wait(null); },
       gerarRenovacao: id => { const m = M.find(x => x.id === id), p = new Date(m.vencimento + 'T12:00:00'); p.setDate(p.getDate() - 7); let r = RR.find(x => x.membro_id === id && x.vencimento === m.vencimento);
         const hj = hojeISO(); let pz = p.toISOString().slice(0, 10); if (pz < hj) pz = daquiA(7);
         if (r && r.respondido_em) return Promise.reject(new Error('Este membro já respondeu em ' + dataBR(diaBR(r.respondido_em)) + '.'));
