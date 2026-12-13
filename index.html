@@ -3790,16 +3790,14 @@
   // Membros › Convidados: quem entra pelo convite de um membro, por 3 meses.
   function renderConvidados(termos) {
     const bate = c => !termos.length || termos.every(t => norm(convidadoNome(c) + ' ' + c.membro_nome + ' ' + (c.para || '') + ' ' + (c.onde || '')).includes(t));
-    const l = convitesM.filter(c => c.status !== 'cancelado' && bate(c));
+    // Só quem está no grupo (13/12/2026): convites ativos e fichas de convidado sem convite ativo ligado. Aprovados, em andamento
+    // e encerrados ficam na aplicação e na janela Convites da ficha de quem convidou.
+    const l = convitesM.filter(c => c.status === 'ativo' && bate(c)).sort((a, b) => (a.fim || '9') < (b.fim || '9') ? -1 : 1);
     const dFim = c => diasAte(c.fim);
-    const g = [['atrasado', 'Terminam em até 15 dias', l.filter(c => c.status === 'ativo' && c.fim && dFim(c) <= 15).sort((a, b) => a.fim < b.fim ? -1 : 1)],
-      ['ativo', 'No grupo', l.filter(c => c.status === 'ativo' && !(c.fim && dFim(c) <= 15)).sort((a, b) => (a.fim || '9') < (b.fim || '9') ? -1 : 1)],
-      ['aprovado', 'Aprovados na curadoria, falta liberar o acesso', l.filter(c => c.status === 'aprovado')],
-      ['andamento', 'Convites em andamento', l.filter(c => ['gerado', 'aberto', 'aplicado'].includes(c.status))],
-      ['encerrado', 'Encerrados', l.filter(c => ['encerrado', 'recusado'].includes(c.status))]].filter(x => x[2].length);
-    const antigos = membros.filter(m => m.status === 'convidado' && (!termos.length || termos.every(t => norm(m.nome).includes(t))));
-    const nAtivos = l.filter(c => c.status === 'ativo').length;
-    $('#mcount').textContent = `Quem entra pelo convite de um membro e passa 3 meses no grupo · ${nAtivos} ${nAtivos === 1 ? 'no grupo' : 'no grupo agora'} · o convite é gerado na ficha do membro`;
+    const comConvite = new Set(convitesM.filter(c => c.status === 'ativo').map(fichaDoConvidado).filter(Boolean));
+    const antigos = membros.filter(m => m.status === 'convidado' && !comConvite.has(m.id) && (!termos.length || termos.every(t => norm(m.nome).includes(t))));
+    const n = l.length + antigos.length;
+    $('#mcount').textContent = `${n} ${n === 1 ? 'convidado no grupo' : 'convidados no grupo'}`;
     const linha = c => {
       const a = aplDoConvite(c), wa = a ? waLink(a.whatsapp) : '', d = dFim(c);
       const sit = c.status === 'ativo' && c.fim ? `<span class="${d < 0 ? 'late' : ''}">${d < 0 ? `Terminou há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'Termina hoje' : `Termina em ${d} ${d === 1 ? 'dia' : 'dias'}`}</span> · de ${dataBR(c.inicio)} a ${dataBR(c.fim)}` : (CMST[c.status] || c.status) + (c.aberturas && ['gerado', 'aberto'].includes(c.status) ? ` · aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}` : '');
@@ -3808,8 +3806,9 @@
       return `<div class="arow"><button class="anm" ${alvo}><b>${esc(convidadoNome(c) || c.para || 'Convite ainda sem convidado')}</b><span>Convidado por ${esc(c.membro_nome)}${c.onde ? ' · ' + esc(c.onde) : ''} · ${sit}${c.bonus_em ? ' · +3 meses já dados' : ''}</span></button>
         <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${cmBotoes(c)}</span></div>`;
     };
-    $('#mgrid').innerHTML = (g.length ? g.map(([k, t, xs]) => `<section class="agrp${k === 'atrasado' ? ' atrasado' : ''}"><h3>${t} <span>${xs.length}</span></h3>${xs.map(linha).join('')}</section>`).join('') : '<div class="empty" style="grid-column:1/-1">Nenhum convidado de membro ainda. O convite é gerado na ficha do membro, em Convite de membro.</div>')
-      + (antigos.length ? `<section class="agrp"><h3>Fichas de convidado <span>${antigos.length}</span></h3>${antigos.map(m => `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${esc(venceTxt(m) || 'Convidado')}${m.plano ? ' · ' + esc(m.plano) : ''}</span></button></div>`).join('')}</section>` : '');
+    $('#mgrid').innerHTML = n ? l.map(linha).join('')
+      + antigos.map(m => `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${esc(venceTxt(m) || 'Convidado')}</span></button></div>`).join('')
+      : '<div class="empty" style="grid-column:1/-1">Nenhum convidado no grupo agora.</div>';
   }
   // Etapa de cada link, para organizar os links do fundador (que gera muitos, em eventos) em blocos.
   const CM_PARADO_DIAS = 30;
