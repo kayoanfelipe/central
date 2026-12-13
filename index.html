@@ -862,7 +862,6 @@
       <a href="#membros" data-v="membros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M2.8 16c.6-2.6 2.4-4 4.7-4s4.1 1.4 4.7 4"/><circle cx="14" cy="8" r="2"/><path d="M13 12.2c2.1-.2 3.6 1.1 4.2 3.8"/></svg><span class="nl">Membros</span></a>
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
-      <a href="#jornada" data-v="jornada"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="15" r="1.8"/><circle cx="15.5" cy="5" r="1.8"/><path d="M6.3 15H12a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h5.7"/></svg><span class="nl">Jornada</span></a>
     </nav>
     <div class="right">
       <button class="link" id="refresh">Atualizar</button>
@@ -891,7 +890,7 @@
     </section>
 
     <section id="v-membros" hidden>
-      <div class="mhead"><h1 class="page">Membros</h1><span style="display:flex;gap:8px"><button class="btn sm ghost-b" type="button" data-medit="">Mensagens</button><button class="btn sm ghost-b" id="k-novo">Novo contrato</button><button class="btn sm" id="m-novo">Novo membro</button></span></div>
+      <div class="mhead"><h1 class="page">Membros</h1><span style="display:flex;gap:8px"><button class="btn sm ghost-b" id="k-novo">Novo contrato</button><button class="btn sm" id="m-novo">Novo membro</button></span></div>
       <div class="input search"><input id="mbusca" type="search" placeholder="Buscar por nome, cidade, mercado, plataforma…" autocomplete="off"></div>
       <div class="mlists" id="mfazer" aria-label="Para fazer"></div>
       <div class="mlhead"><div class="seg" id="mfilter" role="group" aria-label="Quem aparece"></div><div class="mcount" id="mcount"></div></div>
@@ -1021,11 +1020,11 @@
     <div class="mhero-in"><div class="mav lg" id="m-av" aria-hidden="true"></div>
     <textarea class="title" id="m-nome" rows="1" maxlength="120" aria-label="Nome"></textarea><div class="since" id="m-since"></div><div class="kst" id="m-kst"></div></div>
     <div class="macts" id="m-quick"></div>
-    <div class="mres" id="m-resumo"></div>
-    <div id="m-renov-box"><details class="fsec" id="fs-renov" open><summary>Renovação <span class="fsr" id="fsr-renov"></span></summary>
-      <div class="moves" id="m-renov"></div>
+    <div id="m-renov-box"><details class="fsec" id="fs-renov" open><summary><span id="fs-renov-t">Renovação</span> <span class="fsr" id="fsr-renov"></span></summary>
+      <div id="m-renov-acao"><div class="moves" id="m-renov"></div>
       <div id="m-renov-rev"></div>
-      <div id="m-renov-msg"></div></details></div>
+      <div id="m-renov-msg"></div></div>
+      <div class="fields" id="m-ano" style="margin-top:12px"></div></details></div>
     <details class="fsec" id="fs-acomp"><summary>Acompanhamento <span class="fsr" id="fsr-acomp"></span></summary>
       <div id="m-acomp"></div></details>
     <details class="fsec" id="fs-anel"><summary>Anel <span class="fsr" id="fsr-anel"></span></summary>
@@ -1046,24 +1045,20 @@
         <input id="cx-motivo" placeholder="Ponto em comum" maxlength="400" autocomplete="off">
         <button class="btn">Conectar</button>
       </form>
-      <datalist id="m-nomes"></datalist>
-      <div id="m-sug"></div></details>
-    <details class="fsec" id="fs-info"><summary>Informações <span class="fsr" id="fsr-info"></span></summary>
-      <label class="fld" style="max-width:220px;margin-bottom:12px"><span>Aniversário</span><input id="m-aniv" data-k="aniversario" type="date" min="1900-01-01"></label>
-      <div id="m-ficha"></div>
-      <textarea id="m-info" style="min-height:140px" maxlength="8000" placeholder="O que a pessoa faz, mercado, plataformas, números…"></textarea></details>
-    <details class="fsec" id="fs-dados"><summary>Dados e pagamentos <span class="fsr" id="fsr-dados"></span></summary>
+      <datalist id="m-nomes"></datalist></details>
+    <details class="fsec" id="fs-dados"><summary>Dados <span class="fsr" id="fsr-dados"></span></summary>
       <div class="sec" style="margin-top:4px">Status</div>
       <div class="moves" id="m-status"></div>
-      <div class="sec">Dados</div>
+      <div class="sec">Contato</div>
       <div class="fields" id="m-campos"></div>
-      <div class="venc" id="m-venc"></div>
-      <details class="mmais"><summary>Mais dados</summary><div class="fields" id="m-mais" style="margin-top:10px"></div></details>
       <div class="sec">Endereço</div>
       <div class="fields" id="m-end"></div>
       <div class="venc" id="m-end-st"></div>
+      <div id="m-ficha"></div>
       <div class="sec">Pagamentos</div>
-      <textarea id="m-pag" maxlength="4000" placeholder="- 28/10/2026 · R$ 6.000 · renovação"></textarea></details>
+      <textarea id="m-pag" maxlength="4000" placeholder="- 28/10/2026 · R$ 6.000 · renovação"></textarea>
+      <div class="sec">Anotações</div>
+      <textarea id="m-info" style="min-height:140px" maxlength="8000" placeholder="O que a pessoa faz, mercado, plataformas, números…"></textarea></details>
     <div class="saved" id="m-saved"></div>
     <div class="mfoot2"><button class="link del" id="m-del">Apagar ficha</button><div class="mupd" id="m-upd"></div></div>
   </div>
@@ -1318,6 +1313,8 @@
   const ORIGEM = { indicacao: 'Indicação', mesa: 'Mesa', podcast: 'Podcast', evento: 'Evento', conteudo: 'Conteúdo' };
   const IDEIA = [['fazer', 'Para fazer'], ['fazendo', 'Fazendo'], ['feito', 'Feito']];
   const NEXT = { fazer: ['fazendo', 'Começar'], fazendo: ['feito', 'Concluir'] };
+  // Tarefas: só Para fazer e Feito (13/12/2026). A que estava em "fazendo" conta como para fazer.
+  const TCOLS = [['fazer', 'Para fazer'], ['feito', 'Feito']], TNEXT = { fazer: ['feito', 'Concluir'] }, tCol = t => t.status === 'feito' ? 'feito' : 'fazer';
   const FUNCAO = { dono: 'Dono de operação', head: 'Head de operação', copywriter: 'Copywriter', trafego: 'Gestor de tráfego', outra: 'Outra função' };
   // nicho: campo do quiz antigo (aplicações até 18/11/2026). 'saas' era "SaaS e aplicativos".
   const NICHO = { info: 'Infoproduto', nutra: 'Nutra', saas: 'SaaS e aplicativos', outro: 'Outro' };
@@ -1492,7 +1489,7 @@
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha', 'jornada'];
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha']; // Jornada saiu em 13/12/2026
   const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
@@ -1578,10 +1575,7 @@
       kpi('Membros ativos', ativos.length, `${vet} ${vet === 1 ? 'veterano' : 'veteranos'} · ${conv} ${conv === 1 ? 'convidado' : 'convidados'} à parte`) +
       kpi(`Entraram em ${MESES_LONGO[h.getMonth()]}`, novos, 'novos membros no mês', novos > 0) +
       kpi(`Aplicações em ${MESES_LONGO[h.getMonth()]}`, aplMes, `${apls.filter(r => r.status === 'nova').length} esperando resposta`) +
-      (() => { const c = contaFase('atrasado'), r = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) < 0).length, pc = kCobrancas().filter(x => x.px && x.px.dias < 0).length; return kpi('Pendências atrasadas', c + r + pc, `${c} ${c === 1 ? 'contato' : 'contatos'} · ${r} ${r === 1 ? 'renovação' : 'renovações'}${pc ? ` · ${pc} ${pc === 1 ? 'parcela' : 'parcelas'}` : ''}`); })() +
-      `<div class="pcard pfull"><div class="t">Entradas no grupo <span>últimos 12 meses · ${totE} ${totE === 1 ? 'entrada' : 'entradas'}</span></div>
-        <div class="pbars" role="img" aria-label="Entradas no grupo por mês nos últimos 12 meses">${meses.map((k, i) => `<div class="b${k === mesAt ? ' cur' : ''}" data-tip="${MESES_LONGO[k % 12]} de ${Math.floor(k / 12)}: ${ent[i]} ${ent[i] === 1 ? 'entrada' : 'entradas'}"><em>${k === mesAt || ent[i] === maxE ? ent[i] || '' : ''}</em><i style="height:${ent[i] / maxE * 100}%"></i><span>${MC[k % 12]}</span></div>`).join('')}</div></div>
-`;
+      (() => { const c = contaFase('atrasado'), r = membros.filter(m => precisaRenovar(m) && diasAte(m.vencimento) < 0).length, pc = kCobrancas().filter(x => x.px && x.px.dias < 0).length; return kpi('Pendências atrasadas', c + r + pc, `${c} ${c === 1 ? 'contato' : 'contatos'} · ${r} ${r === 1 ? 'renovação' : 'renovações'}${pc ? ` · ${pc} ${pc === 1 ? 'parcela' : 'parcelas'}` : ''}`); })();
   }
   $('#pano').addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), tip = $('#ptip'); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; tip.classList.add('on'); });
   $('#pano').addEventListener('mouseleave', () => $('#ptip').classList.remove('on'));
@@ -1619,9 +1613,9 @@
       ${semFicha.length ? `<div class="stat"><div class="k">Assinaram, sem ficha <a href="#membros" data-mf="contratos">Contratos</a></div>
         <div class="v hl">${semFicha.length}</div>
         ${list(semFicha, k => `<li><button class="two" data-hficha="${k.id}"><span class="nm" style="max-width:100%">${esc(k.nome)}</span><span class="meta">${esc(k.numero)} · assinou ${k.aceito_em ? new Date(k.aceito_em).toLocaleDateString('pt-BR') : ''} · criar ficha</span></button></li>`, '', 4, 'href="#membros" data-mf="contratos"')}</div>` : ''}
-      <div class="stat"><div class="k">Aplicações novas <a href="#aplicacoes">Ver todas</a></div>
+      ${novas.length ? `<div class="stat"><div class="k">Aplicações novas <a href="#aplicacoes">Ver todas</a></div>
         <div class="v${novas.length ? ' hl' : ''}">${novas.length}</div>
-        ${list(novas, aplItem, 'Nenhuma esperando.')}</div>
+        ${list(novas, aplItem, 'Nenhuma esperando.')}</div>` : ''}
       ${aceitaram.length ? `<div class="stat"><div class="k">Aceitaram o convite <a href="#aplicacoes">Ver todas</a></div>
         <div class="v${aceitaram.length ? ' hl' : ''}">${aceitaram.length}</div>
         ${list(aceitaram, r => `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">aceitou ${dataHora(conviteDe(r).aceito_em)} · chamar no WhatsApp</span></button></li>`, '')}</div>` : ''}
@@ -1629,33 +1623,34 @@
         <div class="v">${calls.length}</div>
         ${list(calls, r => { const c = callTxt(r); return c && c.cls !== 'off' ? `<li><button class="two" data-apl="${r.id}"><span class="nm" style="max-width:100%">${esc(r.nome)}</span><span class="meta">${c.txt.replace(/^Call /, '')}</span></button></li>` : aplItem(r); }, '')}
 </div>` : ''}
-      <div class="stat"><div class="k">Acompanhamento <a href="#membros" data-mf="chamar">Ver lista</a></div>
+      ${(['atrasado', 'semana', 'mes'].reduce((n, f) => n + contaFase(f), 0) + membros.filter(anelPendente).length) ? `<div class="stat"><div class="k">Acompanhamento <a href="#membros" data-mf="chamar">Ver lista</a></div>
         <div class="v${contaFase('atrasado') ? ' hl' : ''}">${contaFase('atrasado')}<small>${contaFase('atrasado') === 1 ? 'atrasado' : 'atrasados'}</small></div>
         <ul>
           <li><a href="#membros" data-mf="chamar"><span class="nm">Contatar esta semana</span><span class="meta">${contaFase('semana')}</span></a></li>
           <li><a href="#membros" data-mf="chamar"><span class="nm">Contatar este mês</span><span class="meta">${contaFase('mes')}</span></a></li>
           <li><a href="#membros" data-mf="aneis"><span class="nm">Anéis pendentes</span><span class="meta">${membros.filter(anelPendente).length}</span></a></li>
-        </ul></div>
-      <div class="stat"><div class="k">Renovações <a href="#membros" data-mf="renov">Ver todas</a></div>
+        </ul></div>` : ''}
+      ${(vencer.length || vencidos.length) ? `<div class="stat"><div class="k">Renovações <a href="#membros" data-mf="renov">Ver todas</a></div>
         <div class="v${vencer.length ? ' hl' : ''}">${vencer.length}<small>em 30 dias</small></div>
         ${list(vencer, m => `<li><button class="two" data-mem="${m.id}"><span class="nm" style="max-width:100%">${esc(m.nome)}</span><span class="meta">${venceTxt(m)}${m.valor_renovacao ? ' · ' + rs(m.valor_renovacao) : ''}${m.renovacao ? ' · ' + RENOV[m.renovacao] : ''}</span></button></li>`, 'Nenhuma nos próximos 30 dias.', 3, 'href="#membros" data-mf="renov"')}
-        ${vencidos.length ? `<div class="foot"><a href="#membros" data-mf="renov" style="color:var(--error);text-decoration:none">${vencidos.length} ${vencidos.length === 1 ? 'vencido' : 'vencidos'} sem renovar</a></div>` : ''}</div>
-      <div class="stat"><div class="k">Aniversários <a href="#membros" data-mf="aniv">Ver todos</a></div>
+        ${vencidos.length ? `<div class="foot"><a href="#membros" data-mf="renov" style="color:var(--error);text-decoration:none">${vencidos.length} ${vencidos.length === 1 ? 'vencido' : 'vencidos'} sem renovar</a></div>` : ''}</div>` : ''}
+      ${(anivs.length || semAniv) ? `<div class="stat"><div class="k">Aniversários <a href="#membros" data-mf="aniv">Ver todos</a></div>
         <div class="v${anivs.length ? ' hl' : ''}">${anivs.length}<small>em 30 dias</small></div>
         ${list(anivs, x => `<li><button class="two" data-mem="${x.m.id}"><span class="nm" style="max-width:100%">${esc(x.m.nome)}</span><span class="meta">${anivDia(x.a.data)} · ${anivTxt(x.a)}${idadeTxt(x.a)}</span></button></li>`, 'Nenhum nos próximos 30 dias.', 4, 'href="#membros" data-mf="aniv"')}
-        ${semAniv ? `<div class="foot"><a href="#membros" data-mf="aniv" style="color:inherit;text-decoration:none">${semAniv} ${semAniv === 1 ? 'ficha' : 'fichas'} sem data de aniversário</a></div>` : ''}</div>
+        ${semAniv ? `<div class="foot"><a href="#membros" data-mf="aniv" style="color:inherit;text-decoration:none">${semAniv} ${semAniv === 1 ? 'ficha' : 'fichas'} sem data de aniversário</a></div>` : ''}</div>` : ''}
       ${kCobrancas().some(x => x.px) ? `<div class="stat"><div class="k">Parcelas para cobrar <a href="#membros" data-mf="cobrar">Ver todas</a></div>
         <div class="v${cobrar.some(x => x.px.dias < 0) ? ' hl' : ''}">${cobrar.length}<small>${cobrar.some(x => x.px.dias < 0) ? cobrar.filter(x => x.px.dias < 0).length + (cobrar.filter(x => x.px.dias < 0).length === 1 ? ' atrasada' : ' atrasadas') : 'em dia'}</small></div>
         ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
-      <div class="stat"><div class="k">Tarefas <a href="#tarefas">Ver todas</a></div>
-        <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>${abertas.some(t => t.status === 'fazendo') ? abertas.filter(t => t.status === 'fazendo').length + ' em andamento' : 'para fazer'}</small></div>
-        ${list(tOrdena(abertas), t => `<li><button class="two" data-tarefa="${t.id}"><span class="nm" style="max-width:100%">${esc(t.texto)}</span><span class="meta">${[t.membro_id && byId(t.membro_id) ? esc(byId(t.membro_id).nome) : '', tPrazoTxt(t)].filter(Boolean).join(' · ')}</span></button></li>`, 'Nada pendente.', 4, 'href="#tarefas"')}</div>
+      ${abertas.length ? `<div class="stat"><div class="k">Tarefas <a href="#tarefas">Ver todas</a></div>
+        <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>para fazer</small></div>
+        ${list(tOrdena(abertas), t => `<li><button class="two" data-tarefa="${t.id}"><span class="nm" style="max-width:100%">${esc(t.texto)}</span><span class="meta">${[t.membro_id && byId(t.membro_id) ? esc(byId(t.membro_id).nome) : '', tPrazoTxt(t)].filter(Boolean).join(' · ')}</span></button></li>`, 'Nada pendente.', 4, 'href="#tarefas"')}</div>` : ''}
 `;
 
     // Primeiro o que pede ação, depois os números.
     const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Aniversários', 'Acompanhamento', 'Tarefas'];
     const pos = el => { const t = (el.querySelector('.k')?.textContent || ''); const i = ORDEM_HOJE.findIndex(x => t.startsWith(x)); return i < 0 ? 99 : i; };
     [...$('#stats').children].sort((a, b) => pos(a) - pos(b)).forEach(el => $('#stats').appendChild(el));
+    if (!$('#stats').children.length) $('#stats').innerHTML = '<div class="none" style="padding:4px 0">Nada pendente hoje.</div>';
     renderLinks();
   }
   // instagram.com sem www trava (não responde); sempre www e só o @ limpo.
@@ -1764,7 +1759,6 @@
             <div class="sub">${ehConvidado(r) ? 'Convidado por ' + esc(quemConvidou(r)) : r.canal === 'indicacao' && r.indicado_por ? 'Indicação de ' + esc(r.indicado_por) : esc(CANAL[r.canal] || 'Outro caminho')}</div>
             ${!ehConvidado(r) && ['nova', 'conversa', 'call'].includes(r.status) ? callHtml(r) : ''}
             ${kStApl(r) ? `<div class="kst${kStApl(r).ok ? ' ok' : ''}"><i></i>${kStApl(r).txt}</div>` : ''}
-            ${linkDe(r) && !ehConvidado(r) ? `<span class="clink" title="${esc(linkDe(r))}"><span class="cl-url">Link do convite</span><span class="cl-copy" role="button" tabindex="0" data-copy="${esc(linkDe(r))}">Copiar</span></span>` : ''}
             <div class="tags">${r.idioma === 'en' ? '<span class="tag convite">Inglês</span>' : ''}${mercadosDe(r).map(l => `<span class="tag">${esc(l)}</span>`).join('')}${seloConvite(r) && !ehConvidado(r) ? `<span class="tag convite">${esc(seloConvite(r))}</span>` : ''}${r.membro_id && byId(r.membro_id) ? '<span class="tag">Ficha de membro</span>' : ''}${(conviteDe(r)?.aberturas || 0) > 1 ? `<span class="tag convite${conviteDe(r).aberturas > 2 ? ' muito' : ''}">Abriu ${conviteDe(r).aberturas} vezes</span>` : ''}</div>
           </button>`).join('') : '<div class="empty">Nada por aqui</div>'}</div>
       </section>`;
@@ -1818,9 +1812,6 @@
     apl_contato: { t: 'Aplicação: primeiro contato', vars: ['primeiro nome', 'link do convite'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nAnalisamos sua aplicação e queremos te convidar para o The Group.\n\nSeu convite está aqui: {link do convite}\n\nDepois de ver, é só marcar uma call comigo pelo próprio convite.\n\nQuero conhecer melhor você e a sua operação, e te explico como o grupo funciona.' },
     apl_retorno: { t: 'Aplicação: sem retorno', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nVocê deve estar na correria, mas ainda estou sem o seu retorno sobre o convite do The Group.\n\nVou esperar sua resposta até dia {data}, e depois disso encerro o nosso contato.\n\nAssim que puder, me responde por aqui que a gente prossegue.' },
     apl_fim: { t: 'Aplicação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno, estou encerrando o nosso contato.\n\nSe quiser participar do The Group depois, vai precisar passar pela aplicação de novo: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
-    apl_contato_en: { t: 'Aplicação: primeiro contato (inglês)', vars: ['primeiro nome', 'link do convite'], padrao: "Hey {primeiro nome}, how are you?\n\nWe went through your application and we'd like to move forward with your invitation to The Group.\n\nHere's your access: {link do convite}\n\nOnce you've looked at the details, you can pick a time for us to talk right from the same link.\n\nI want to get to know you and where your business is right now, align expectations and show you how the group works." },
-    apl_retorno_en: { t: 'Aplicação: sem retorno (inglês)', vars: ['primeiro nome', 'data'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nJust checking in about your invitation to The Group, since we keep this access open until {data} to organize the next people coming in.\n\nIf you're interested and want to move forward, let me know here by then and we'll take the next steps.\n\nIf now isn't a good time, I'll close this invitation on my end, no problem, and I'm here if you want to pick it up again later." },
-    apl_fim_en: { t: 'Aplicação: encerramento (inglês)', vars: ['primeiro nome'], padrao: "Hey {primeiro nome}, how are you? I imagine things are busy on your end.\n\nSince we haven't heard back, I'm closing this out for now to keep things organized.\n\nIf you'd like to join later on, you can apply again here: https://aplicar.ogrupo.com.br/?lang=en\n\nWe open new spots in specific curation windows, so it depends on availability at the time.\n\nAll the best, and let's keep in touch!" },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
     convite_exclusivo: { t: 'Membro: convite exclusivo (seus links, direto para a pessoa)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo certo? Aqui é o Kayoan, do The Group.\n\nTenho um convite exclusivo para você passar três meses no grupo, junto com quem está por trás das operações que escalam com resposta direta.\n\nSeu convite está aqui: {link}\n\nO link é só seu, então peço que não repasse. É só abrir e fazer a aplicação pelo próprio link, que eu sigo a conversa com você por aqui.' },
     renov_padrao: { t: 'Renovação: padrão', vars: ['primeiro nome', 'data', 'dias', 'prazo', 'link'], padrao: RENOV_TXT('O valor da sua renovação é R$ [valor] por ano.') },
@@ -1839,7 +1830,6 @@
     parc_prazo: { t: "Parceiro: prazo final da reserva", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nA cota {cota} segue reservada para a {empresa}, mas consigo segurar só até {prazo}.\n\nOutros parceiros da nossa carteira estão interessados nessa mesma cota, e depois dessa data ela volta para eles.\n\nSe quiser manter, me responde até lá que fechamos {o contrato ou o pagamento}." },
     parc_liberada: { t: "Parceiro: cota liberada", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nComo não conseguimos fechar até {data do prazo}, liberei a cota {cota} para outro parceiro.\n\nQuando abrirmos o próximo ciclo, você vai estar entre os primeiros a saber." },
     ficha_link: { t: 'Ficha: link da ficha', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo bem?\n\nEstou montando uma ficha de cada membro do The Group, para cuidar melhor de você nos jantares, na The House e nas suas datas importantes.\n\nPreenche aqui quando puder: {link}\n\nO que você preencher fica só com a gente.' },
-    ficha_link_en: { t: 'Ficha: link da ficha (inglês)', vars: ['primeiro nome', 'link'], padrao: "Hey {primeiro nome}, how are you?\n\nI'm putting together a profile for each member of The Group, so we can take better care of you at our dinners, at The House and on your important dates.\n\nFill it out here whenever you can: {link}\n\nWhatever you share stays with us." },
   };
   let modelosEdit = {};
   const msg = (chave, v) => { let t = (modelosEdit[chave] && modelosEdit[chave].texto) || MODELOS[chave].padrao; for (const [k, x] of Object.entries(v || {})) t = t.split('{' + k + '}').join(x == null ? '' : String(x)); return t; };
@@ -1929,7 +1919,7 @@
       ['Instagram', `<a href="${igUrl(r.instagram)}" target="_blank" rel="noopener">@${esc(r.instagram)}</a>`, true],
       ['WhatsApp', `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">${esc(phone(r.whatsapp))}</a>`, true],
       ['E-mail', `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, true],
-      ['Convite', !cv ? 'Não criado' : (seloConvite(r) + (cv.aberturas > 1 ? ` · aberto ${cv.aberturas} vezes` : ''))],
+      ...(cv ? [['Convite', seloConvite(r) + (cv.aberturas > 1 ? ` · aberto ${cv.aberturas} vezes` : '')]] : []),
     ];
     $('#d-list').innerHTML = items.map(([k, v, html]) => `<div class="row"><dt>${k}</dt><dd>${html ? v : esc(v)}</dd></div>`).join('');
     $('#d-origem').innerHTML = Object.entries(ORIGEM).map(([k, l]) => `<button class="move${r.origem_lead === k ? ' cur' : ''}" data-o="${k}">${l}</button>`).join('');
@@ -2091,8 +2081,8 @@
   const tOrdena = l => [...l].sort((a, b) => (a.prazo ? diasAte(a.prazo) : 9999) - (b.prazo ? diasAte(b.prazo) : 9999) || new Date(b.created_at) - new Date(a.created_at));
   function renderTarefas() {
     $('#t-membros').innerHTML = membros.filter(atual).map(m => `<option value="${esc(m.nome)}">`).join('');
-    $('#tarefas').innerHTML = IDEIA.map(([k, label]) => {
-      let l = tarefas.filter(t => t.status === k);
+    $('#tarefas').innerHTML = TCOLS.map(([k, label]) => {
+      let l = tarefas.filter(t => tCol(t) === k);
       l = k === 'feito' ? l.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)) : tOrdena(l);
       return `<section class="col">
         <header><h2>${label}</h2><span class="n">${l.length}</span></header>
@@ -2102,7 +2092,7 @@
             ${m ? `<button class="tchip" data-tm="${m.id}" title="Abrir a ficha">${esc(m.nome)}</button>` : ''}
             ${t.nota ? `<div class="has-note">${esc(t.nota.split('\n')[0])}</div>` : ''}
             <div class="f"><span class="d"><span class="tprazo${tPrazoCls(t)}">${tPrazoTxt(t) || when(k === 'feito' ? t.updated_at : t.created_at)}</span></span>
-            ${NEXT[k] ? `<button class="go" data-to="${NEXT[k][0]}">${NEXT[k][1]}</button>` : ''}</div>
+            ${TNEXT[k] ? `<button class="go" data-to="${TNEXT[k][0]}">${TNEXT[k][1]}</button>` : ''}</div>
           </div>`; }).join('') : `<div class="empty">${k === 'fazer' ? 'Anote a primeira tarefa acima' : 'Nada por aqui'}</div>`}</div>
       </section>`;
     }).join('');
@@ -2146,7 +2136,7 @@
     if (force || document.activeElement !== $('#t-smembro')) $('#t-smembro').value = m ? m.nome : '';
     $('#t-sprazo').value = t.prazo || '';
     $('#t-mlink').innerHTML = m ? `<a href="#" data-tm="${m.id}" style="color:var(--ink)">Abrir a ficha de ${esc(m.nome)}</a>` : '';
-    $('#t-status').innerHTML = IDEIA.map(([k, l]) => `<button class="move${t.status === k ? ' cur' : ''}" data-to="${k}">${l}</button>`).join('');
+    $('#t-status').innerHTML = TCOLS.map(([k, l]) => `<button class="move${tCol(t) === k ? ' cur' : ''}" data-to="${k}">${l}</button>`).join('');
   }
   $('#t-status').addEventListener('click', e => { const b = e.target.closest('.move'); if (b && tarefaId) setTarefa(tarefaId, b.dataset.to); });
   $('#t-mlink').addEventListener('click', e => { const a = e.target.closest('[data-tm]'); if (a) { e.preventDefault(); openMembro(a.dataset.tm); } });
@@ -2179,7 +2169,7 @@
   function renderTarefasFicha(m) {
     if (!m) return;
     const l = tOrdena(tarefas.filter(t => t.membro_id === m.id && t.status !== 'feito')), feitas = tarefas.filter(t => t.membro_id === m.id && t.status === 'feito').length;
-    $('#m-tarefas').innerHTML = (l.length ? `<ul class="tlist">${l.map(t => `<li><button data-tarefa="${t.id}"><span>${esc(t.texto)}</span><span class="tprazo${tPrazoCls(t)}">${tPrazoTxt(t) || (t.status === 'fazendo' ? 'fazendo' : '')}</span></button></li>`).join('')}</ul>` : '<div class="venc" style="margin:0 0 8px">Nenhuma tarefa aberta para este membro.</div>')
+    $('#m-tarefas').innerHTML = (l.length ? `<ul class="tlist">${l.map(t => `<li><button data-tarefa="${t.id}"><span>${esc(t.texto)}</span><span class="tprazo${tPrazoCls(t)}">${tPrazoTxt(t)}</span></button></li>`).join('')}</ul>` : '<div class="venc" style="margin:0 0 8px">Nenhuma tarefa aberta para este membro.</div>')
       + (feitas ? `<div class="venc" style="margin:-2px 0 8px">${feitas} ${feitas === 1 ? 'feita' : 'feitas'}</div>` : '');
   }
   $('#m-tarefas').addEventListener('click', e => { const b = e.target.closest('[data-tarefa]'); if (b) openTarefa(b.dataset.tarefa); });
@@ -2299,7 +2289,7 @@
   function marcaSel() { document.querySelectorAll('#mgrid .mrow').forEach(r => r.classList.toggle('sel', r.dataset.id === memId)); }
   function renderMembros() {
     $('#mfilter').innerHTML = MQUEM.map(([k, l]) => `<button class="${mfiltro === k ? 'cur' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}">${k === 'ex' ? 'Ex-membros' : l}${k === 'convidado' && convitesM.some(c => c.status === 'ativo') ? ` <span class="n">${convitesM.filter(c => c.status === 'ativo').length}</span>` : ''}</button>`).join('');
-    $('#mfazer').innerHTML = MFAZER.filter(([k]) => k !== 'cobrar' || kCobrancas().length || mfiltro === 'cobrar').map(([k, l]) => `<button class="mlist${mfiltro === k ? ' cur' : ''}${filaAtrasada(k) ? ' warn' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}"${filaAtrasada(k) ? ` aria-label="${l}: ${contaFiltro(k)}, com atraso" title="Tem item atrasado"` : ''}><span class="ic">${MICONE[k]}</span><span class="n">${contaFiltro(k)}</span><span class="l">${l}</span></button>`).join('');
+    $('#mfazer').innerHTML = MFAZER.filter(([k]) => contaFiltro(k) > 0 || mfiltro === k).map(([k, l]) => `<button class="mlist${mfiltro === k ? ' cur' : ''}${filaAtrasada(k) ? ' warn' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}"${filaAtrasada(k) ? ` aria-label="${l}: ${contaFiltro(k)}, com atraso" title="Tem item atrasado"` : ''}><span class="ic">${MICONE[k]}</span><span class="n">${contaFiltro(k)}</span><span class="l">${l}</span></button>`).join('');
     $('#mgrid').classList.remove('mlv');
     const termos = norm(mbusca).split(/\s+/).filter(Boolean);
     if (mfiltro === 'contratos') { $('#mgrid').classList.add('alist'); renderContratos(termos); if (memId) fillMembro(byId(memId)); return; }
@@ -2452,21 +2442,20 @@
      "Não tenho a medida" e o marco viram tarefas. Endereço em inglês vem no formato americano e fica só aqui.
      O resto a equipe passa para a ficha do membro e marca "Passei para a ficha". Mesmo quadro de Aplicações e Renovação. */
   const FICHA_URL = 'https://aplicar.ogrupo.com.br/ficha?c=', SEC_FICHA = 'Ficha';
-  const FI_COLS = [['espera', 'Aguardando resposta'], ['recebida', 'Recebidas'], ['passada', 'Passadas para a ficha']];
+  const FI_COLS = [['espera', 'Aguardando resposta'], ['recebida', 'Recebidas']]; // a resposta entra sozinha na ficha do membro (130)
   const fichaAberta = m => fichasM.find(f => f.membro_id === m.id && !f.respondido_em);
   const fichaDe = m => fichasM.filter(f => f.membro_id === m.id && f.respondido_em).sort((a, b) => new Date(b.respondido_em) - new Date(a.respondido_em))[0];
-  const fichaTexto = (en, m, f) => msg(en ? 'ficha_link_en' : 'ficha_link', { 'primeiro nome': primeiroNome(m.nome), link: f ? FICHA_URL + f.token + (en ? '&lang=en' : '') : '[link]' });
-  const fiCol = f => !f.respondido_em ? 'espera' : f.passada_em ? 'passada' : 'recebida';
+  const fichaTexto = (m, f) => msg('ficha_link', { 'primeiro nome': primeiroNome(m.nome), link: f ? FICHA_URL + f.token : '[link]' });
+  const fiCol = f => !f.respondido_em ? 'espera' : 'recebida';
   // Endereço como o membro preencheu: em português no formato brasileiro, em inglês no americano (127).
   const fiEnd = x => x.end_eua ? [x.end_rua, x.end_complemento, x.end_cidade, [x.end_estado, x.end_zip].filter(Boolean).join(' '), 'Estados Unidos'].filter(Boolean).join(', ')
     : [x.end_rua && x.end_numero ? x.end_rua + ', ' + x.end_numero : x.end_rua, x.end_complemento, x.end_bairro, x.end_cidade && x.end_uf ? x.end_cidade + '/' + x.end_uf : x.end_cidade, x.end_cep].filter(Boolean).join(', ');
-  const fiEndNota = (x, m) => { if (x.end_eua) return ' (endereço dos EUA: fica só aqui, a ficha guarda endereço do Brasil)'; if (!m || !(m.end_cep || m.end_rua)) return '';
-    return m.end_cep === x.end_cep && m.end_rua === x.end_rua && (m.end_numero || '') === (x.end_numero || '') ? ' (já está na ficha)' : ' (a ficha tem outro endereço)'; };
+  const fiEndNota = () => '';
   const dataNasc = iso => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR');
   const fiQuando = ts => { const d = new Date(ts); return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} às ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`; };
   function fiLinhas(f, m) {
     const x = f.respostas || {};
-    const aniv = x.aniversario ? dataNasc(x.aniversario) + (m && m.aniversario && m.aniversario !== x.aniversario ? ` (na ficha está ${dataNasc(m.aniversario)})` : '') : '';
+    const aniv = x.aniversario ? dataNasc(x.aniversario) : '';
     return [['Nome', x.nome], ['Aniversário', aniv], ['Cidade onde mora', x.cidade], ['Endereço para entregas', fiEnd(x) ? fiEnd(x) + fiEndNota(x, m) : ''], ['Camiseta', x.camiseta],
       ['Medida do anel', x.anel_sem_medida ? 'Não tem a medida: enviar medidor (virou tarefa)' : x.anel], ['Restrição alimentar', x.restricao],
       ['Bebida preferida', x.bebida], ['Marco para comemorar este ano', x.marco ? x.marco + ' (virou tarefa)' : '']].filter(([, v]) => v);
@@ -2494,9 +2483,9 @@
   function fillFicha(f) {
     const m = f && byId(f.membro_id); if (!m) return;
     $('#rv-name').textContent = m.nome;
-    $('#rv-since').textContent = f.respondido_em ? `Respondeu em ${fiQuando(f.respondido_em)}${f.idioma === 'en' ? ', em inglês' : ''}${f.passada_em ? ` · passada para a ficha em ${dataCurta(diaBR(f.passada_em))}` : ''}` : `Link enviado em ${fiQuando(f.criado_em)}. Ainda não respondeu.`;
+    $('#rv-since').textContent = f.respondido_em ? `Respondeu em ${fiQuando(f.respondido_em)}${f.idioma === 'en' ? ', em inglês' : ''}` : `Link enviado em ${fiQuando(f.criado_em)}. Ainda não respondeu.`;
     const wa = waLink(m.telefone);
-    $('#rv-quick').innerHTML = `<a class="primary" href="#" data-rvmem="${m.id}">Abrir ficha do membro</a>${f.respondido_em ? `<a href="#" data-fipass="${f.id}">${f.passada_em ? 'Voltar para Recebidas' : 'Passei para a ficha'}</a>` : ''}${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}`;
+    $('#rv-quick').innerHTML = `<a class="primary" href="#" data-rvmem="${m.id}">Abrir ficha do membro</a>${wa ? `<a href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}`;
     $('#rv-list').innerHTML = (f.respondido_em ? fiLinhas(f, m) : []).map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   }
   async function passaFicha(id) {
@@ -2508,10 +2497,12 @@
   }
   // Na ficha do membro, em Informações: o que ele respondeu na ficha e se há link esperando resposta.
   function renderFichaMembro(m) {
-    const f = fichaDe(m), ab = fichaAberta(m);
-    let h = f ? `<div class="venc" style="margin-top:0">Ficha respondida em ${dataCurta(diaBR(f.respondido_em))}${f.passada_em ? ', já passada para a ficha' : ''}</div><div class="lk-msg">${fiLinhas(f, m).filter(([k]) => k !== 'Nome').map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>` : '';
+    // Aniversário, cidade, endereço e anel já entram nos campos (130); aqui fica só o resto do que ele respondeu.
+    const f = fichaDe(m), ab = fichaAberta(m), x = f ? f.respostas || {} : {};
+    const l = [['Camiseta', x.camiseta], ['Restrição alimentar', x.restricao], ['Bebida preferida', x.bebida], ['Marco para comemorar este ano', x.marco]].filter(([, v]) => v);
+    let h = f ? `<div class="venc" style="margin-top:0">Ficha respondida em ${dataCurta(diaBR(f.respondido_em))}</div>${l.length ? `<div class="lk-msg">${l.map(([k, v]) => `<div class="rrq"><div class="lk-k">${k}</div><div>${esc(v)}</div></div>`).join('')}</div>` : ''}` : '';
     if (ab) h += `<div class="venc"${f ? '' : ' style="margin-top:0"'}>${f ? 'Link novo da ficha' : 'Link da ficha'} enviado em ${dataCurta(diaBR(ab.criado_em))}, ainda sem resposta.</div>`;
-    $('#m-ficha').innerHTML = h ? `<div class="rrev" style="margin-bottom:12px">${h}</div>` : '';
+    $('#m-ficha').innerHTML = h ? `<div class="sec">Da ficha</div><div class="rrev" style="margin-bottom:4px">${h}</div>` : '';
   }
   $('#fi-board').addEventListener('click', e => { const c = e.target.closest('[data-fi]'); if (!c) return; close(); rvId = null; fiId = c.dataset.fi; fillFicha(fichasM.find(f => f.id === fiId)); sheetOn($('#rsheet')); });
   $('#rsheet').addEventListener('click', e => { if (e.target.closest('[data-rvmem]')) { fiId = null; return; } const p = e.target.closest('[data-fipass]'); if (p) { e.preventDefault(); passaFicha(p.dataset.fipass); } });
@@ -2524,9 +2515,7 @@
   let gAlvo = null, gAberta = '';
   const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
   const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-  const aplTexto = (k, r, link) => { const en = k.endsWith('_en');
-    return msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link ? link + (en ? '&lang=en' : '') : '[link do convite]',
-      data: en ? new Date(daquiA(7) + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : diaMes(daquiA(7)) }); };
+  const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
   // O que aparece na janela: [chave, nome, texto, dica, assunto, gera]. gera: cria o link na hora de copiar e devolve o texto pronto.
   const SEC_RENOV = 'Renovação';
   function gMembro(m) {
@@ -2547,9 +2536,8 @@
       const f = fichaAberta(m), ult = fichaDe(m);
       const dica = f ? `Link gerado em ${dataCurta(diaBR(f.criado_em))}, ainda sem resposta.`
         : (ult ? `Respondeu a ficha em ${dataCurta(diaBR(ult.respondido_em))}. Se enviar de novo, sai um link novo para atualizar a ficha. ` : '') + 'O link da ficha é criado quando você copiar.';
-      const gera = en => f ? null : async () => { const v = await db.gerarFicha(m.id); fichasM = [v, ...fichasM.filter(y => y.id !== v.id)]; renderFichas(); if (memId === m.id) renderFichaMembro(m); return fichaTexto(en, m, v); };
-      add(SEC_FICHA, 'ficha_link', 'Link da ficha', fichaTexto(false, m, f), dica, gera(false));
-      add(SEC_FICHA, 'ficha_link_en', 'Link da ficha (inglês)', fichaTexto(true, m, f), dica, gera(true));
+      const gera = f ? null : async () => { const v = await db.gerarFicha(m.id); fichasM = [v, ...fichasM.filter(y => y.id !== v.id)]; renderFichas(); if (memId === m.id) renderFichaMembro(m); return fichaTexto(m, v); };
+      add(SEC_FICHA, 'ficha_link', 'Link da ficha', fichaTexto(m, f), dica, gera);
     }
     const ks = contratosDe(m.id);
     if (m.status === 'convidado') {
@@ -2608,7 +2596,7 @@
     if (gAlvo.tipo === 'apl') {
       const r = apls.find(x => x.id === gAlvo.id); if (!r) return [];
       return APL_MSGS.filter(([k]) => r.status !== 'recusado' || k === 'apl_fim').map(([k, n]) => {
-        const kt = r.idioma === 'en' ? k + '_en' : k; // quem aplicou em inglês recebe as versões em inglês
+        const kt = k;
         const gera = k === 'apl_contato' && !linkDe(r) ? async () => aplTexto(kt, r, CONVITE_URL + (await db.criarConvite(r.id)).token) : null;
         return [kt, n, aplTexto(kt, r, linkDe(r)), gera ? 'O link do convite é criado quando você copiar.'
           : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '', '', gera];
@@ -2622,7 +2610,7 @@
     const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
     $('#g-quem').textContent = gAlvo.tipo === 'parceiro' ? [p.contato_nome, p.marca].filter(Boolean).join(' · ') : p.nome;
     let sec = '';
-    $('#g-lista').innerHTML = (gAlvo.tipo === 'apl' && p.idioma === 'en' ? '<div class="venc" style="margin:10px 0 0">Aplicou em inglês. As mensagens estão em inglês.</div>' : '') + gLista().map(([k, n, txt, dica, s]) => {
+    $('#g-lista').innerHTML = gLista().map(([k, n, txt, dica, s]) => {
       let h = '';
       if (s && s !== sec) {
         sec = s; h = `<div class="sec">${s}</div>`;
@@ -2663,18 +2651,15 @@
     sheetOn($('#msheet')); $('#msheet .body').scrollTop = 0; marcaSel(); }
   $('#msheet').addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (!g) return;
-    const s = $('#' + g.dataset.go); if (!s || s.hidden || s.closest('[hidden]')) return;
+    const s = $('#' + g.dataset.go); if (s && g.dataset.go === 'fs-tarefas') s.hidden = false; if (!s || s.hidden || s.closest('[hidden]')) return;
     s.open = true; s.scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (g.dataset.foco) setTimeout(() => $('#' + g.dataset.foco).focus({ preventScroll: true }), 350);
   });
 
-  const CAMPOS = [
-    ['email', 'E-mail', 'email'], ['telefone', 'Telefone', 'tel'], ['cidade', 'Cidade', 'text'], ['plano', 'Plano', 'text'],
-    ['valor_renovacao', 'Renovação (R$)', 'number'],
-    ['vencimento', 'Vencimento', 'date'], ['entrada', 'Entrou no grupo', 'date'],
-  ];
-  // Pouco usados: ficam fechados em "Mais dados".
-  const CAMPOS_MAIS = [['receita_gerada', 'Receita gerada pelo membro (R$)', 'number']];
+  const CAMPOS = [['email', 'E-mail', 'email'], ['telefone', 'Telefone', 'tel'], ['cidade', 'Cidade', 'text'], ['aniversario', 'Aniversário', 'date']];
+  // Ano no grupo, dentro da Renovação. "Plano" e "Receita gerada" saíram da tela (13/12/2026); o que já estava gravado continua no banco.
+  const camposAno = m => [['entrada', 'Entrou no grupo', 'date'], ['vencimento', m.status === 'convidado' ? 'Fim do convite' : 'Renovação em', 'date'],
+    ...(m.status === 'convidado' ? [] : [['valor_renovacao', 'Valor da renovação (R$)', 'number']])];
   // Endereço (92-membro-endereco.sql): o CEP busca rua, bairro, cidade e UF no ViaCEP; número e complemento à mão.
   const CAMPOS_END = [
     ['end_cep', 'CEP', 'inputmode="numeric" maxlength="9" placeholder="00000-000"'], ['end_numero', 'Número', 'maxlength="20"'],
@@ -2700,34 +2685,33 @@
       $(`#m-end [data-k="${j.logradouro ? 'end_numero' : 'end_rua'}"]`).focus();
     } catch { if (id === memId) st.textContent = 'Não foi possível buscar o CEP agora. Preencha à mão.'; }
   });
-  const campoHtml = m => ([k, l, t]) =>`<label class="fld"><span>${l}</span><input data-k="${k}" type="${t}" ${t === 'number' ? 'inputmode="decimal" step="any" min="0"' : ''} value="${esc(m[k] ?? '')}"></label>`;
+  const campoHtml = m => ([k, l, t]) =>`<label class="fld"><span>${l}</span><input data-k="${k}" type="${t}" ${t === 'number' ? 'inputmode="decimal" step="any" min="0"' : ''}${k === 'aniversario' ? ` min="1900-01-01" max="${hojeISO()}"` : ''} value="${esc(m[k] ?? '')}"></label>`;
   function fillMembro(m, force) {
     if (!m) { close(); return; }
     const foco = document.activeElement, dentro = $('#msheet').contains(foco) && ['INPUT', 'TEXTAREA'].includes(foco.tagName);
     if (dentro && !force) { renderConexoes(m); return; }
     $('#m-nome').value = m.nome;
     { const s = kSt(m); $('#m-kst').className = 'kst' + (s && s.ok ? ' ok' : ''); $('#m-kst').innerHTML = s ? `<i></i>${s.txt}` : ''; }
-    $('#m-since').textContent = [m.status !== 'ativo' ? STATUS[m.status] : '', m.plano, m.cidade].filter(Boolean).join(' · ');
+    $('#m-since').textContent = m.status !== 'ativo' ? STATUS[m.status] || '' : '';
     $('#m-upd').textContent = m.ultima_atualizacao ? `Atualizado em ${dataBR(m.ultima_atualizacao)}` : '';
     { const a = $('#m-av'); a.className = 'mav lg' + (m.status === 'fundador' ? ' fund' : '') + (m.status === 'removido' ? ' ex' : ''); a.textContent = iniciais(m.nome); }
     const wa = waLink(m.telefone);
     $('#m-quick').innerHTML = `<button type="button" data-msgs="membro">${IC_TXT}Mensagens</button>` + (wa ? `<a href="${wa}" target="_blank" rel="noopener">${IC_MSG}WhatsApp</a>` : `<span class="off" style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;background:var(--col);border-radius:12px;font-size:11.5px;font-weight:500">${IC_MSG}Sem telefone</span>`)
-      + `<button type="button" data-go="fs-acomp"${m.status === 'ativo' ? '' : ' class="off"'}>${IC_OK}Contato</button><button type="button" data-go="fs-contrato">${IC_DOC}Contrato</button><button type="button" data-go="fs-tarefas" data-foco="m-tnova">${IC_MAIS}Tarefa</button>`;
+      + `<button type="button" data-go="fs-acomp"${m.status === 'ativo' ? '' : ' class="off"'}>${IC_OK}Contato</button><button type="button" ${contratosDe(m.id).length ? 'data-go="fs-contrato"' : `data-knovo="${m.id}"`}>${IC_DOC}Contrato</button><button type="button" data-go="fs-tarefas" data-foco="m-tnova">${IC_MAIS}Tarefa</button>`;
     fichaResumo(m, force);
     $('#m-status').innerHTML = Object.entries(STATUS).map(([k, l]) => `<button class="move${m.status === k ? ' cur' : ''}" data-k="status" data-v="${k}">${l}</button>`).join('');
     $('#m-campos').innerHTML = CAMPOS.map(campoHtml(m)).join('');
-    $('#m-mais').innerHTML = CAMPOS_MAIS.map(campoHtml(m)).join('');
+    $('#m-ano').innerHTML = camposAno(m).map(campoHtml(m)).join('');
     $('#m-end').innerHTML = endHtml(m); $('#m-end-st').textContent = '';
     $('#m-anel-tam').innerHTML = `<label class="fld" style="max-width:220px"><span>Tamanho do anel</span><input data-k="anel_tamanho" type="text" value="${esc(m.anel_tamanho ?? '')}" placeholder="Ex.: 22"></label>`;
     // Renovação só aparece quando importa: vence em até 60 dias, já venceu ou já tem uma marcação.
-    $('#m-renov-box').hidden = m.status === 'convidado' || !(m.renovacao || revisaoDe(m) || (atual(m) && diasAte(m.vencimento) !== null && diasAte(m.vencimento) <= 60));
+    $('#m-renov-acao').hidden = m.status === 'convidado' || !(m.renovacao || revisaoDe(m) || (atual(m) && diasAte(m.vencimento) !== null && diasAte(m.vencimento) <= 60));
+    $('#fs-renov-t').textContent = m.status === 'convidado' ? 'Convite de 3 meses' : 'Renovação';
     $('#m-renov-rev').innerHTML = renovRevHtml(m);
     $('#m-renov-msg').innerHTML = renovMsgHtml(m);
-    $('#m-venc').textContent = atual(m) ? venceTxt(m) : '';
     $('#m-renov').innerHTML = Object.entries(RENOV).map(([k, l]) => `<button class="move${m.renovacao === k ? ' cur' : ''}" data-k="renovacao" data-v="${k}">${l}</button>`).join('');
     $('#m-anel').innerHTML = Object.entries(ANEL).map(([k, l]) => `<button class="move${m.anel === k ? ' cur' : ''}" data-k="anel" data-v="${k}">${l}</button>`).join('');
     $('#m-info').value = m.informacoes || '';
-    $('#m-aniv').value = m.aniversario || ''; $('#m-aniv').max = hojeISO();
     renderFichaMembro(m);
     $('#m-pag').value = m.pagamentos || '';
     renderAcompFicha(m);
@@ -2740,28 +2724,17 @@
   function fichaResumo(m, abrindo) {
     const p = proximoContato(m), v = venceTxt(m), d = diasAte(m.vencimento), nT = tarefas.filter(t => t.membro_id === m.id && t.status !== 'feito').length, nC = conexoesDe(m.id).length;
     const anelTxt = temAnel(m) ? (m.anel === 'entregue' ? `entregue${m.anel_tamanho ? ' · tamanho ' + esc(m.anel_tamanho) : ''}` : m.anel === 'em produção' || m.anel === 'enviar para produção' ? `${m.anel}${m.anel_tamanho ? ' · tamanho ' + esc(m.anel_tamanho) : ''}` : 'falta medida') : '';
-    const linhas = [];
-    if (atual(m) && m.vencimento) {
-      const fim = new Date(m.vencimento + 'T12:00:00'), ini = new Date(fim); ini.setMonth(ini.getMonth() - periodo(m));
-      const pct = Math.max(0, Math.min(100, (Date.now() - ini) / (fim - ini) * 100)), cls = d < 0 ? 'late' : d <= 30 ? 'soon' : '';
-      const alvo = m.status !== 'convidado' && (m.renovacao || d <= 60) ? 'fs-renov' : 'fs-dados';
-      linhas.push(`<button type="button" class="rr yr" data-go="${alvo}"><span class="rl"><span>${m.status === 'convidado' ? 'Convite de 3 meses' : 'Ano no grupo'}</span><span class="v ${cls}">${venceTxt(m)}</span></span><span class="ybar ${cls}"><i style="width:${pct.toFixed(1)}%"></i></span><span class="ydates"><span>${MESES[ini.getMonth()]} ${ini.getFullYear()}</span><span>${MESES[fim.getMonth()]} ${fim.getFullYear()}</span></span></button>`);
-    }
-    if (p) linhas.push(`<button type="button" class="rr" data-go="fs-acomp"><span>Próximo contato</span><span class="v${p.dias < 0 ? ' late' : ''}">${prazoTxt(p)}</span></button>`);
-    if (anelTxt) linhas.push(`<button type="button" class="rr" data-go="fs-anel"><span>Anel</span><span class="v">${anelTxt.charAt(0).toUpperCase() + anelTxt.slice(1)}</span></button>`);
-    { const an = anivPerto(m); if (an) linhas.push(`<button type="button" class="rr" data-go="fs-info"><span>Aniversário</span><span class="v">${anivDia(an.data)} · ${anivTxt(an)}</span></button>`); }
-    if (nT) linhas.push(`<button type="button" class="rr" data-go="fs-tarefas"><span>Tarefas</span><span class="v">${nT} ${nT === 1 ? 'aberta' : 'abertas'}</span></button>`);
-    $('#m-resumo').innerHTML = linhas.join('');
     const s = (id, txt, late) => { const el = $('#' + id); el.textContent = txt || ''; el.classList.toggle('late', !!late); };
     s('fsr-renov', v || 'sem data', d !== null && d < 0); s('fsr-acomp', p ? prazoTxt(p) : 'só para ativos', p && p.dias < 0); s('fsr-anel', anelTxt || '—');
     const ks = kSt(m); s('fsr-contrato', ks ? ks.txt : 'sem contrato'); s('fsr-tarefas', nT ? `${nT} ${nT === 1 ? 'aberta' : 'abertas'}` : 'nenhuma'); s('fsr-conex', nC ? String(nC) : 'nenhuma');
-    s('fsr-info', m.aniversario ? 'aniversário ' + anivDia(m.aniversario) : 'sem aniversário'); s('fsr-dados', STATUS[m.status] || '');
+    { const an = anivPerto(m); s('fsr-dados', an ? 'aniversário ' + anivTxt(an) : '', false); }
+    $('#fs-contrato').hidden = !contratosDe(m.id).length; $('#fs-tarefas').hidden = !nT;
     $('#fs-anel').hidden = !temAnel(m);
     if (abrindo) {
       $('#fs-acomp').open = !!(p && p.dias <= 7);
       $('#fs-anel').open = temAnel(m) && m.anel !== 'entregue';
       { const r = revisaoDe(m); $('#fs-renov').open = (d !== null && d <= 60) || !!m.renovacao || !!(r && r.vencimento === m.vencimento); }
-      ['fs-contrato', 'fs-conex', 'fs-info', 'fs-dados'].forEach(x => { $('#' + x).open = false; });
+      ['fs-contrato', 'fs-conex', 'fs-dados'].forEach(x => { $('#' + x).open = false; });
       $('#fs-tarefas').open = nT > 0;
     }
   }
@@ -2770,11 +2743,7 @@
     $('#m-conex').innerHTML = cx.length ? cx.map(x => { const o = byId(x.outro); return `<li>
       <button class="cx-go" data-id="${o.id}"><b>${esc(o.nome)}</b>${o.status === 'removido' ? ' <span class="tag">Ex-membro</span>' : ''}<span>${esc(x.c.motivo || '')}${x.minha ? '' : (x.c.motivo ? ' · ' : '') + 'na ficha de ' + esc(o.nome.split(' ')[0])}</span></button>
       ${x.minha ? `<button class="cx-del" data-cx="${x.c.id}" aria-label="Tirar conexão com ${esc(o.nome)}">×</button>` : ''}</li>`; }).join('') : '<li class="none">Nenhuma conexão ainda.</li>';
-    // Pontos em comum: mesma cidade, entre membros atuais ainda sem conexão.
     const ja = new Set([m.id, ...cx.map(x => x.outro)]);
-    const cid = norm((m.cidade || '').split('/')[0]).trim();
-    const mesma = cid ? membros.filter(o => !ja.has(o.id) && atual(o) && norm((o.cidade || '').split('/')[0]).trim() === cid) : [];
-    $('#m-sug').innerHTML = mesma.length ? `<div class="sec">Também em ${esc(m.cidade.split('/')[0])}</div><div class="moves">${mesma.slice(0, 12).map(o => `<button class="move" data-sug="${o.id}">${esc(o.nome)}</button>`).join('')}</div>` : '';
     $('#m-nomes').innerHTML = membros.filter(o => !ja.has(o.id)).map(o => `<option value="${esc(o.nome)}">`).join('');
   }
 
@@ -2815,7 +2784,6 @@
     if (b && memId) { const m = byId(memId); if (b.dataset.k === 'renovacao' && b.dataset.v === 'pago' && m.vencimento) { renovou(m); return; } const v = b.dataset.k !== 'status' && m[b.dataset.k] === b.dataset.v ? null : b.dataset.v; salvaMembro(memId, b.dataset.k, v).then(() => fillMembro(byId(memId), true)); return; }
     const go = e.target.closest('.cx-go'); if (go) { openMembro(go.dataset.id); return; }
     const del = e.target.closest('.cx-del'); if (del) { tiraConexao(del.dataset.cx); return; }
-    const sg = e.target.closest('[data-sug]'); if (sg) { $('#cx-nome').value = byId(sg.dataset.sug).nome; $('#cx-motivo').value = (byId(memId).cidade || '').split('/')[0]; $('#cx-motivo').focus(); }
   });
   autosave($('#m-info'), $('#m-saved'), () => memId, (id, v) => salvaMembro(id, 'informacoes', v));
   autosave($('#m-pag'), $('#m-saved'), () => memId, (id, v) => salvaMembro(id, 'pagamentos', v));
@@ -3919,13 +3887,11 @@
     $('#fs-convite').hidden = !pode && !l.length;
     const prox = proximoConvite(m), aberto = l.find(c => ['gerado', 'aberto'].includes(c.status));
     let topo = '';
-    if (!pode) topo = '<div class="venc" style="margin:0 0 8px">Só ativos, veteranos e fundador convidam.</div>';
-    else if (m.pode_convidar === false) topo = '<div class="venc" style="margin:0 0 8px">Este membro perdeu o direito de convidar.</div>';
-    else if (prox) topo = `<div class="venc" style="margin:0 0 8px">Próximo convite a partir de ${dataBR(diaBR(prox))}.</div>`;
+    if (!pode || m.pode_convidar === false || prox) topo = '';
     else topo = cmNovo ? cmForm('novo') : `<button class="move" data-cmnovo="${m.id}">${fund && aberto ? 'Gerar outro link' : 'Gerar convite'}</button>`;
-    const resumo = l.length ? `<button class="cmres" type="button" data-cmver><span><b>${l.length} ${l.length === 1 ? 'convite' : 'convites'}</b><small>${cmResumo(l)}</small></span></button>`
-      : pode ? '<div class="venc" style="margin:0 0 8px">Nenhum convite gerado ainda.</div>' : '';
-    const direito = pode && !fund ? `<div class="sec">Pode convidar</div><div class="moves"><button class="move${m.pode_convidar !== false ? ' cur' : ''}" data-cmdir="1">Sim</button><button class="move${m.pode_convidar === false ? ' cur' : ''}" data-cmdir="0">Não</button></div>` : '';
+    const resumo = l.length ? `<button class="cmres" type="button" data-cmver><span><b>${l.length} ${l.length === 1 ? 'convite' : 'convites'}</b><small>${cmResumo(l)}${pode && m.pode_convidar !== false && prox ? ' · próximo a partir de ' + dataBR(diaBR(prox)) : ''}</small></span></button>`
+      : '';
+    const direito = pode && !fund ? `<div class="moves" style="align-items:center;margin-top:8px"><span class="venc" style="margin:0 4px 0 0">Pode convidar</span><button class="move${m.pode_convidar !== false ? ' cur' : ''}" data-cmdir="1">Sim</button><button class="move${m.pode_convidar === false ? ' cur' : ''}" data-cmdir="0">Não</button></div>` : '';
     $('#m-convite').innerHTML = `<datalist id="cm-lugares">${cmLugares().map(o => `<option value="${esc(o)}">`).join('')}</datalist>` + resumo + topo + direito;
     const fc = $('#m-convite [data-cmform] input'); if (fc && cmNovo) fc.focus({ preventScroll: true });
     const el = $('#fsr-convite'), nAb = l.filter(c => ['gerado', 'aberto'].includes(c.status)).length;
@@ -4020,6 +3986,7 @@
     return true;
   }
   $('#mgrid').addEventListener('click', e => { kAcao(e); }, true);
+  $('#m-quick').addEventListener('click', e => { if (e.target.closest('[data-knovo]')) kAcao(e); });
   $('#m-contrato').addEventListener('click', e => { const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); openMembro(o.dataset.open); return; } kAcao(e); });
 
   /* Aplicação -> ficha de membro, com os dados da aplicação e, se houver, do contrato dela. */
