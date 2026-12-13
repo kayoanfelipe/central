@@ -1838,11 +1838,6 @@
     parc_parado: { t: "Parceiro: contrato ou pagamento parado", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nImagino que a rotina esteja corrida por aí.\n\nA cota {cota} está reservada para a {empresa} desde {data da reserva}, e para seguirmos falta só {o que falta}.\n\n{link do contrato ou dados do pagamento}\n\nMe avisa qual o melhor caminho para fecharmos isso esta semana." },
     parc_prazo: { t: "Parceiro: prazo final da reserva", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nA cota {cota} segue reservada para a {empresa}, mas consigo segurar só até {prazo}.\n\nOutros parceiros da nossa carteira estão interessados nessa mesma cota, e depois dessa data ela volta para eles.\n\nSe quiser manter, me responde até lá que fechamos {o contrato ou o pagamento}." },
     parc_liberada: { t: "Parceiro: cota liberada", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nComo não conseguimos fechar até {data do prazo}, liberei a cota {cota} para outro parceiro.\n\nQuando abrirmos o próximo ciclo, você vai estar entre os primeiros a saber." },
-    parc_contato_en: { t: "Parceiro: primeiro contato (inglês)", vars: ["primeiro nome", "período", "empresa", "motivo"], padrao: "Hey {primeiro nome}, how are you?\n\nThis is Kayoan, from The Group, the direct response group.\n\nWe've opened a few partnership slots for {período}, and I thought of {empresa} because {motivo}.\n\nYou can see the available slots here:\nparceiros.ogrupo.com.br/?lang=en\n\nIf one of them fits you, just reply here and we'll set up a call." },
-    parc_pos_call_en: { t: "Parceiro: depois da call, sem retorno (inglês)", vars: ["primeiro nome", "data da call"], padrao: "Hey {primeiro nome}, how are you?\n\nJust checking in on our conversation from {data da call} about the partnership with The Group.\n\nIf you have any questions about the slot, let me know and I'll sort it out here.\n\nLooking forward to moving ahead." },
-    parc_parado_en: { t: "Parceiro: contrato ou pagamento parado (inglês)", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento"], padrao: "Hey {primeiro nome}, how are you?\n\nI imagine things are busy on your side.\n\nThe {cota} slot has been reserved for {empresa} since {data da reserva}, and the only thing left is {o que falta}.\n\n{link do contrato ou dados do pagamento}\n\nLet me know the best way to wrap this up this week." },
-    parc_prazo_en: { t: "Parceiro: prazo final da reserva (inglês)", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Hey {primeiro nome}, how are you?\n\nThe {cota} slot is still reserved for {empresa}, but I can only hold it until {prazo}.\n\nOther partners in our network are interested in the same slot, and after that date it goes back to them.\n\nIf you'd like to keep it, just reply by then and we'll close {o contrato ou o pagamento}." },
-    parc_liberada_en: { t: "Parceiro: cota liberada (inglês)", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Hey {primeiro nome}, how are you?\n\nSince we couldn't close it by {data do prazo}, I've released the {cota} slot to another partner.\n\nWhen we open the next cycle, you'll be among the first to know." },
     ficha_link: { t: 'Ficha: link da ficha', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo bem?\n\nEstou montando uma ficha de cada membro do The Group, para cuidar melhor de você nos jantares, na The House e nas suas datas importantes.\n\nPreenche aqui quando puder: {link}\n\nO que você preencher fica só com a gente.' },
     ficha_link_en: { t: 'Ficha: link da ficha (inglês)', vars: ['primeiro nome', 'link'], padrao: "Hey {primeiro nome}, how are you?\n\nI'm putting together a profile for each member of The Group, so we can take better care of you at our dinners, at The House and on your important dates.\n\nFill it out here whenever you can: {link}\n\nWhatever you share stays with us." },
   };
@@ -2592,31 +2587,20 @@
     ['parc_prazo', '4. Prazo final da reserva', '3 dias úteis depois da mensagem 3. O prazo já vem com mais 3 dias úteis a partir de hoje.'],
     ['parc_liberada', '5. Cota liberada', 'no dia seguinte ao prazo. Depois de enviar, cancele o contrato e mude o status, para a cota voltar a contar como livre.'],
   ];
-  const COTA_EN = { principal: 'Main partner', oficial: 'Official partner', apoiador: 'Supporter' };
   const diasUteis = n => { const d = new Date(hojeISO() + 'T12:00:00'); while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; } return d; };
   function gParceiro(p) {
     const k = contratosDoParc(p.id)[0], ass = !!k && ['enviado', 'preenchido'].includes(k.status), pag = !!k && k.status === 'aceito';
     const cota = (k && k.cota) || p.cota_interesse, pz = diasUteis(3), res = k ? new Date(diaBR(k.criado_em) + 'T12:00:00') : null, b = t => `[${t}]`, l = [];
     const sit = k ? `Com o ${k.numero} (${(KSTATUS[k.status] || k.status).toLowerCase()}).` : 'Esta empresa ainda não tem contrato de patrocínio.';
-    [false, true].forEach(en => {
-      const v = en ? {
-        'primeiro nome': primeiroNome(p.contato_nome) || b('name'), empresa: p.marca, 'período': b('period'), motivo: b('reason'), 'data da call': b('call date'),
-        cota: COTA_EN[cota] || b('slot'), 'data da reserva': res ? res.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : b('date'),
-        'o que falta': ass ? 'signing the contract' : pag ? 'the payment' : b('signing the contract / the payment'),
-        'link do contrato ou dados do pagamento': ass ? CONTRATO_URL_P + k.token : b(pag ? 'payment details' : 'contract link or payment details'),
-        prazo: pz.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }),
-        'o contrato ou o pagamento': ass ? 'the contract' : pag ? 'the payment' : b('the contract / the payment'), 'data do prazo': b('date'),
-      } : {
+    const v = {
         'primeiro nome': primeiroNome(p.contato_nome) || b('nome'), empresa: p.marca, 'período': b('período'), motivo: b('motivo'), 'data da call': b('data da call'),
         cota: (COTA[cota] && COTA[cota].l) || b('cota'), 'data da reserva': res ? diaMes(diaBR(k.criado_em)) : b('data'),
         'o que falta': ass ? 'a assinatura do contrato' : pag ? 'o pagamento' : b('a assinatura do contrato ou o pagamento'),
         'link do contrato ou dados do pagamento': ass ? CONTRATO_URL_P + k.token : b(pag ? 'dados do pagamento' : 'link do contrato ou dados do pagamento'),
         prazo: pz.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }),
         'o contrato ou o pagamento': ass ? 'o contrato' : pag ? 'o pagamento' : b('o contrato ou o pagamento'), 'data do prazo': b('data do prazo'),
-      };
-      PARC_MSGS.forEach(([c, n, q]) => { const ch = en ? c + '_en' : c;
-        l.push([ch, n, msg(ch, v), 'Quando mandar: ' + q + (['parc_parado', 'parc_prazo'].includes(c) ? ' ' + sit : ''), en ? 'Em inglês' : 'Em português', null]); });
-    });
+    };
+    PARC_MSGS.forEach(([c, n, q]) => l.push([c, n, msg(c, v), 'Quando mandar: ' + q + (['parc_parado', 'parc_prazo'].includes(c) ? ' ' + sit : ''), null, null]));
     return l;
   }
   function gLista() {
