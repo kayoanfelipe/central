@@ -128,6 +128,14 @@
   @media (max-width: 960px) { .stats { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
   .stat { background: var(--col); border-radius: 20px; padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
+  .guia { display: grid; gap: 14px; max-width: 760px; }
+  .gsec { background: var(--col); border-radius: 20px; padding: 20px 22px; }
+  .gsec h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; margin: 0 0 12px; }
+  .gsec p { margin: 0 0 10px; color: var(--ink-2); line-height: 1.55; }
+  .gsec p:last-child { margin-bottom: 0; }
+  .gsec ol { margin: 0; padding-left: 22px; display: grid; gap: 9px; line-height: 1.55; }
+  .gsec li::marker { color: var(--muted); }
+  @media (max-width: 700px) { .nav a[data-v="posicionamento"] .nl { letter-spacing: -0.6px; } }
   .stat .k { font-size: 13px; color: var(--ink-2); font-weight: 500; display: flex; justify-content: space-between; gap: 10px; }
   .stat .k a { color: var(--muted); text-decoration: none; font-weight: 400; font-size: 12.5px; white-space: nowrap; }
   .stat .k a:hover { color: var(--ink); }
@@ -863,6 +871,7 @@
       <a href="#membros" data-v="membros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M2.8 16c.6-2.6 2.4-4 4.7-4s4.1 1.4 4.7 4"/><circle cx="14" cy="8" r="2"/><path d="M13 12.2c2.1-.2 3.6 1.1 4.2 3.8"/></svg><span class="nl">Membros</span></a>
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
+      <a href="#posicionamento" data-v="posicionamento"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h4.8a1.7 1.7 0 0 1 1.7 1.7V16a1.4 1.4 0 0 0-1.4-1.4H3.5z"/><path d="M16.5 4.5h-4.8A1.7 1.7 0 0 0 10 6.2V16a1.4 1.4 0 0 1 1.4-1.4h5.1z"/></svg><span class="nl">Posicionamento</span></a>
     </nav>
     <div class="right">
       <button class="link" id="refresh">Atualizar</button>
@@ -968,6 +977,11 @@
       <div class="tmeta"><input id="t-membro" list="t-membros" placeholder="Para qual membro? (opcional)" autocomplete="off"><input id="t-prazo" type="date" title="Prazo (opcional)" aria-label="Prazo (opcional)"></div>
       <datalist id="t-membros"></datalist>
       <div class="ideas" id="tarefas"></div>
+    </section>
+
+    <section id="v-posicionamento" hidden>
+      <h1 class="page">Posicionamento</h1>
+      <div class="guia" id="guia"></div>
     </section>
 
     <section id="v-ideias" hidden>
@@ -1340,7 +1354,7 @@
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const DEMO = LOCAL && new URLSearchParams(location.search).has('demo');
 
-  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], fichasM = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
+  let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], fichasM = [], guia = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
   if (!DEMO) { try { session = JSON.parse(localStorage.getItem(STORE)); } catch {} }
   const save = s => { session = s; try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch {} };
 
@@ -1405,6 +1419,7 @@
     renovRevs: () => api('renovacao_revisoes?select=*&order=criado_em.desc'),
     gerarRenovacao: id => api('rpc/gerar_renovacao', { method: 'POST', body: JSON.stringify({ p_membro: id }) }),
     fichasM: () => api('membro_fichas?select=*&order=criado_em.desc'),
+    guia: () => api('guia?select=slug,ordem,titulo,texto&order=ordem.asc'),
     gerarFicha: id => api('rpc/gerar_ficha', { method: 'POST', body: JSON.stringify({ p_membro: id }) }),
     patchFicha: (id, b) => api(`membro_fichas?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     delMembro: id => api(`membros?id=eq.${id}`, { method: 'DELETE' }),
@@ -1486,12 +1501,13 @@
     atalhos = at || ATALHOS.map(([titulo, sub, url], n) => ({ id: null, titulo, sub, url, ordem: n + 1 }));
     try { modelosEdit = Object.fromEntries((await db.mensagens()).map(x => [x.chave, x])); } catch { modelosEdit = {}; }
     try { fichasM = await db.fichasM(); } catch { fichasM = []; } // sem a 127 rodada, a aba fica vazia
+    try { guia = await db.guia(); } catch { guia = []; } // aba Posicionamento (133)
     loadVagas();
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha']; // Jornada saiu em 13/12/2026
-  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'posicionamento', 'pesquisas', 'renovacao', 'ficha']; // Jornada saiu em 13/12/2026
+  const TITULO = { posicionamento: 'Posicionamento', hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
   function route() {
@@ -1508,7 +1524,16 @@
   const medeTopo = () => { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); };
   window.addEventListener('resize', medeTopo); setTimeout(medeTopo, 0);
 
-  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
+  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderGuia(); renderNav(); }
+  // Posicionamento (133): cada parte é um bloco; linha "1. ..." vira item numerado, o que vem antes do primeiro ":" fica em negrito.
+  function renderGuia() {
+    if ($('#v-posicionamento').hidden) return;
+    // Negrito no rótulo ("Boas-vindas: ...") só quando todos os itens da lista têm rótulo; senão, uma regra solta ficaria em negrito.
+    const rot = t => { const i = t.indexOf(': '); return i > 0 && i <= 24 ? i : -1; };
+    const corpo = texto => { let h = '', ol = []; const fecha = () => { const neg = ol.length && ol.every(x => rot(x) > 0); if (ol.length) h += `<ol>${ol.map(x => `<li>${neg ? `<b>${esc(x.slice(0, rot(x)))}</b>${esc(x.slice(rot(x)))}` : esc(x)}</li>`).join('')}</ol>`; ol = []; };
+      String(texto || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => { const m = l.match(/^\d+\.\s+(.*)$/); if (m) ol.push(m[1]); else { fecha(); h += `<p>${esc(l)}</p>`; } }); fecha(); return h; };
+    $('#guia').innerHTML = guia.length ? guia.map(g => `<section class="gsec"><h2>${esc(g.titulo)}</h2>${corpo(g.texto)}</section>`).join('') : '<div class="empty">Nada por aqui ainda.</div>';
+  }
   function renderNav() {
     const n = apls.filter(r => r.status === 'nova').length;
     const a = document.querySelector('#nav a[data-v="aplicacoes"]');
@@ -4393,6 +4418,7 @@
       patchTarefa: (id, b) => { Object.assign(TF.find(x => x.id === id) || {}, b, { updated_at: new Date().toISOString() }); return wait(null); },
       delTarefa: id => { TF.splice(TF.findIndex(x => x.id === id), 1); return wait(null); },
       atalhos: () => wait(AT.map(x => ({ ...x }))),
+      guia: () => wait([{ slug: 'exemplo', ordem: 1, titulo: 'Exemplo', texto: 'Na prévia o texto é de exemplo; o de verdade fica no banco, só para a equipe.\n1. Primeiro item: como fica um item numerado.\n2. Segundo item.' }]),
       addAtalho: b => { const x = { id: 'at' + k++, created_at: new Date().toISOString(), ...b }; AT.push(x); return wait({ ...x }); },
       patchAtalho: (id, b) => { Object.assign(AT.find(x => x.id === id) || {}, b); return wait(null); },
       delAtalho: id => { AT.splice(AT.findIndex(x => x.id === id), 1); return wait(null); },
