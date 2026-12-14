@@ -212,6 +212,11 @@
   .atp.k-pago { background: var(--dark); border-color: var(--dark); color: var(--on-dark); }
   #m-contrato .krow { background: var(--col); }
   #m-contrato .anm b { font-size: 13px; }
+  /* Botões do contrato quebram linha e não espremem o texto (14/12/2026). Na ficha: texto em cima, botões embaixo. */
+  .krow .aact { flex: 0 1 auto; max-width: 60%; flex-wrap: wrap; justify-content: flex-end; }
+  #m-contrato .krow { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  #m-contrato .krow .aact { max-width: none; justify-content: flex-start; }
+  @media (max-width: 560px) { .krow .aact { max-width: none; } }
 
   .cmbloco { border-top: 1px solid var(--line); padding: 2px 0; }
   .cmbloco > summary { list-style: none; cursor: pointer; display: flex; gap: 8px; align-items: baseline; padding: 11px 2px; font-size: 13.5px; font-weight: 600; }
