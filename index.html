@@ -135,7 +135,6 @@
   .gsec p:last-child { margin-bottom: 0; }
   .gsec ol { margin: 0; padding-left: 22px; display: grid; gap: 9px; line-height: 1.55; }
   .gsec li::marker { color: var(--muted); }
-  @media (max-width: 700px) { .nav a[data-v="posicionamento"] .nl { letter-spacing: -0.6px; } }
   .stat .k { font-size: 13px; color: var(--ink-2); font-weight: 500; display: flex; justify-content: space-between; gap: 10px; }
   .stat .k a { color: var(--muted); text-decoration: none; font-weight: 400; font-size: 12.5px; white-space: nowrap; }
   .stat .k a:hover { color: var(--ink); }
@@ -871,7 +870,7 @@
       <a href="#membros" data-v="membros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.6"/><path d="M2.8 16c.6-2.6 2.4-4 4.7-4s4.1 1.4 4.7 4"/><circle cx="14" cy="8" r="2"/><path d="M13 12.2c2.1-.2 3.6 1.1 4.2 3.8"/></svg><span class="nl">Membros</span></a>
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
-      <a href="#posicionamento" data-v="posicionamento"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 4.5h4.8a1.7 1.7 0 0 1 1.7 1.7V16a1.4 1.4 0 0 0-1.4-1.4H3.5z"/><path d="M16.5 4.5h-4.8A1.7 1.7 0 0 0 10 6.2V16a1.4 1.4 0 0 1 1.4-1.4h5.1z"/></svg><span class="nl">Posicionamento</span></a>
+      <a href="#jornada" data-v="jornada"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="15" r="1.8"/><circle cx="15.5" cy="5" r="1.8"/><path d="M6.3 15H12a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h5.7"/></svg><span class="nl">Jornada</span></a>
     </nav>
     <div class="right">
       <button class="link" id="refresh">Atualizar</button>
@@ -930,10 +929,11 @@
 
     <section id="v-jornada" hidden>
       <h1 class="page" style="margin-bottom:6px" id="j-h1">Jornada do membro</h1>
-      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado de membro</button></div>
+      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado de membro</button><button data-j="posicionamento" aria-pressed="false">Posicionamento</button></div>
       <p class="jsub" id="j-sub">Do momento em que a pessoa aplica até a vida dentro do grupo. Toque numa etapa para editar o que ela é, quem cuida e o que ajustar.</p>
       <div class="jsum" id="jsum"></div>
       <div class="jmap" id="jmap"></div>
+      <div class="guia" id="guia" hidden></div>
     </section>
 
     <section id="v-parceiros" hidden>
@@ -977,11 +977,6 @@
       <div class="tmeta"><input id="t-membro" list="t-membros" placeholder="Para qual membro? (opcional)" autocomplete="off"><input id="t-prazo" type="date" title="Prazo (opcional)" aria-label="Prazo (opcional)"></div>
       <datalist id="t-membros"></datalist>
       <div class="ideas" id="tarefas"></div>
-    </section>
-
-    <section id="v-posicionamento" hidden>
-      <h1 class="page">Posicionamento</h1>
-      <div class="guia" id="guia"></div>
     </section>
 
     <section id="v-ideias" hidden>
@@ -1506,8 +1501,8 @@
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'posicionamento', 'pesquisas', 'renovacao', 'ficha']; // Jornada saiu em 13/12/2026
-  const TITULO = { posicionamento: 'Posicionamento', hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha', 'jornada']; // Jornada saiu e voltou em 13/12/2026, com o Posicionamento dentro
+  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
   function route() {
@@ -1524,10 +1519,9 @@
   const medeTopo = () => { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); };
   window.addEventListener('resize', medeTopo); setTimeout(medeTopo, 0);
 
-  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderGuia(); renderNav(); }
-  // Posicionamento (133): cada parte é um bloco; linha "1. ..." vira item numerado, o que vem antes do primeiro ":" fica em negrito.
+  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
+  // Posicionamento (133), dentro da Jornada: cada parte é um bloco; linha "1. ..." vira item numerado, o que vem antes do primeiro ":" fica em negrito.
   function renderGuia() {
-    if ($('#v-posicionamento').hidden) return;
     // Negrito no rótulo ("Boas-vindas: ...") só quando todos os itens da lista têm rótulo; senão, uma regra solta ficaria em negrito.
     const rot = t => { const i = t.indexOf(': '); return i > 0 && i <= 24 ? i : -1; };
     const corpo = texto => { let h = '', ol = []; const fecha = () => { const neg = ol.length && ol.every(x => rot(x) > 0); if (ol.length) h += `<ol>${ol.map(x => `<li>${neg ? `<b>${esc(x.slice(0, rot(x)))}</b>${esc(x.slice(rot(x)))}` : esc(x)}</li>`).join('')}</ol>`; ol = []; };
@@ -3443,10 +3437,14 @@
   const numeroDe = () => { const map = {}; let n = 0; FASES_J().forEach(([f]) => etapasDa(f).forEach(e => { map[e.id] = ++n; })); return map; };
 
   function renderJornada() {
+    document.querySelectorAll('#jtroca [data-j]').forEach(b => { const on = b.dataset.j === jornadaAtual; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
+    // Posicionamento (13/12/2026): o guia da equipe (tabela guia, 133) aparece no lugar das etapas.
+    const pos = jornadaAtual === 'posicionamento';
+    ['#j-sub', '#jsum', '#jmap'].forEach(x => { $(x).hidden = pos; }); $('#guia').hidden = !pos;
+    if (pos) { $('#j-h1').textContent = 'Posicionamento'; renderGuia(); return; }
     const num = numeroDe();
     const J = JORNADAS[jornadaAtual], cont = s => etapasJ().filter(e => e.status === s).length;
     $('#j-h1').textContent = J.h1; $('#j-sub').textContent = J.sub;
-    document.querySelectorAll('#jtroca [data-j]').forEach(b => { const on = b.dataset.j === jornadaAtual; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
     $('#jsum').innerHTML = `<span class="js-total">${etapasJ().length} etapas</span>` +
       ['ok', 'fazendo', 'ajustar', 'aberto'].map(s => `<span class="js-it"><i class="jdot ${s}"></i>${cont(s)} ${JSTATUS[s].toLowerCase()}</span>`).join('');
     $('#jmap').innerHTML = FASES_J().map(([f, nome, sub], fi) => {
