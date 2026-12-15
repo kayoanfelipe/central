@@ -1467,7 +1467,11 @@
     // Conversa do grupo no WhatsApp para a IA do app (136, da sessão do app). A central só sobe e liga nomes a membros.
     particula: () => api('particula_arquivos?select=*&order=criado_em.desc&limit=1').then(r => r[0] || null),
     particulaApelidos: () => api('particula_apelidos?select=nome,member_id&order=criado_em.desc'),
-    membrosApp: () => api('members?select=id,name,email,wa,active&order=name'), // os inativos só servem para saber quem já passou pelo app
+    // E-mail e telefone dos membros do app não saem por select, nem para o admin (14-dados-privados): o e-mail vem de admin_emails.
+    membrosApp: async () => {
+      const [ms, es] = await Promise.all([api('members?select=id,name,active&order=name'), api('rpc/admin_emails', { method: 'POST', body: '{}' }).catch(() => [])]);
+      const em = new Map(es.map(x => [x.id, x.email])); return ms.map(m => ({ ...m, email: em.get(m.id) || '' }));
+    }, // os inativos só servem para saber quem já passou pelo app
     sobeConversa: async (caminho, arq) => {
       const t = await token();
       const r = await fetch(`${URL_}/storage/v1/object/particula/${caminho}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${t}`, 'Content-Type': arq.type || 'application/octet-stream', 'x-upsert': 'false' }, body: arq });
@@ -1642,10 +1646,10 @@
   const waPendentes = () => particula && particula.status === 'pronto' ? (particula.nomes_pendentes || []).filter(n => !waLig.some(x => x.nome === n)) : [];
   // Nomes desta conversa que já têm membro, do último escolhido para o primeiro.
   const waEscolhidos = () => particula && particula.status === 'pronto' ? waLig.filter(x => (particula.nomes_pendentes || []).includes(x.nome)) : [];
-  const waTel = t => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 8 ? d.slice(-8) : ''; };
-  const waNoApp = m => waMembros.some(a => (m.email && String(a.email || '').toLowerCase() === m.email.toLowerCase()) || norm(a.name).trim() === norm(m.nome).trim() || (waTel(m.telefone) && waTel(a.wa) === waTel(m.telefone)));
+  const waNoApp = m => waMembros.some(a => (m.email && String(a.email || '').toLowerCase() === m.email.toLowerCase()) || norm(a.name).trim() === norm(m.nome).trim());
   function waAchados(q) {
     const ts = norm(q).split(/\s+/).filter(Boolean); if (!ts.length) return '';
+    if (!waMembros.length) return '<div class="none">Não deu para carregar os membros do app. Toque em Atualizar, no alto da página.</div>';
     const bate = n => ts.every(t => norm(n).includes(t));
     const sim = waMembros.filter(m => m.active && bate(m.name)), fora = membros.filter(m => m.status !== 'removido' && bate(m.nome) && !waNoApp(m));
     if (!sim.length && !fora.length) return '<div class="none">Nenhum membro com esse nome.</div>';
@@ -4586,7 +4590,7 @@
       delIdeia: id => { I.splice(I.findIndex(x => x.id === id), 1); return wait(null); },
       particula: () => wait(WPT[0] ? { ...WPT[0] } : null),
       particulaApelidos: () => wait(WPA.map(x => ({ ...x }))),
-      membrosApp: async () => { await carregaCofre(); return M.slice(0, -1).map(m => ({ id: m.id, name: m.nome, email: m.email, wa: m.telefone, active: true })); }, // o último fica fora do app
+      membrosApp: async () => { await carregaCofre(); return M.slice(0, -1).map(m => ({ id: m.id, name: m.nome, email: m.email, active: true })); }, // o último fica fora do app
       sobeConversa: () => wait(null),
       addParticula: b => { const x = { id: 'pt' + k++, criado_em: new Date().toISOString(), status: 'recebido', mensagens: null, erro: null, nomes_pendentes: null, ...b }; WPT.unshift(x);
         setTimeout(() => Object.assign(x, { status: 'lendo' }), 2000); setTimeout(() => Object.assign(x, { status: 'pronto', mensagens: 214, nomes_pendentes: ['Dudu'] }), 7000); return wait({ ...x }); },
