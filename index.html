@@ -2011,6 +2011,7 @@
   const RENOV_TXT = valor => 'Fala, {primeiro nome}, tudo certo?\n\nSua renovação no The Group é dia {data}, faltam {dias} dias.\n\n' + valor + '\n\nAntes de renovar, a gente analisa o momento de cada membro para decidir quem continua no grupo.\n\nPreciso que você responda essas perguntas até {prazo}: {link}\n\nSe não responder até lá, vou entender que você não quer continuar.';
   const MODELOS = {
     apl_contato: { t: 'Aplicação: primeiro contato', vars: ['primeiro nome', 'link do convite'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nAnalisamos sua aplicação e queremos te convidar para o The Group.\n\nSeu convite está aqui: {link do convite}\n\nDepois de ver, é só marcar uma call comigo pelo próprio convite.\n\nQuero conhecer melhor você e a sua operação, e te explico como o grupo funciona.' },
+    apl_call: { t: 'Aplicação: confirmação da call', vars: ['primeiro nome', 'dia', 'hora'], padrao: '{primeiro nome}, a sua conversa com o Kayoan é {dia}, às {hora}.\n\nAté lá, vale conhecer a história da resposta direta, que é o centro do grupo:\nhttps://ogrupo.com.br/respostadireta' },
     apl_retorno: { t: 'Aplicação: sem retorno', vars: ['primeiro nome', 'data'], padrao: 'Fala, {primeiro nome}, tudo certo?\n\nVocê deve estar na correria, mas ainda estou sem o seu retorno sobre o convite do The Group.\n\nVou esperar sua resposta até dia {data}, e depois disso encerro o nosso contato.\n\nAssim que puder, me responde por aqui que a gente prossegue.' },
     apl_fim: { t: 'Aplicação: encerramento', vars: ['primeiro nome'], padrao: 'Fala, {primeiro nome}, você deve estar na correria, mas como não tive o seu retorno, estou encerrando o nosso contato.\n\nSe quiser participar do The Group depois, vai precisar passar pela aplicação de novo: https://aplicar.ogrupo.com.br\n\nSó não consigo garantir que as aplicações vão estar abertas quando você voltar.' },
     convite_membro: { t: 'Membro: convite de membro (para ele repassar)', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}. Aqui é o Kayoan.\n\nVocê tem um convite para trazer uma pessoa do mercado para fazer parte do The Group. Este é o link, que já leva o seu nome:\n\n{link}\n\nMande para a pessoa que você quer convidar. Ela abre, faz a aplicação e eu cuido da curadoria. O link vale para uma pessoa só.' },
@@ -2731,9 +2732,16 @@
      Um botão na ficha abre esta janela com os modelos que valem para a pessoa. O botão só copia: quem ajusta e envia é a equipe.
      Para um modelo novo: entra em MODELOS e na lista abaixo. */
   let gAlvo = null, gAberta = '', gCampos = {}; // gCampos: o que foi preenchido nesta janela (Ex: código de rastreio)
-  const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
+  const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_call', 'Confirmação da call'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
   const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-  const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
+  // Dia e hora da call marcada pelo convite, no horário de Brasília: "hoje", "amanhã" ou "quinta-feira, 18 de dezembro".
+  function callQuando(r) {
+    const d = r.call_em && r.call_situacao === 'marcada' ? new Date(r.call_em) : null; if (!d || d < new Date()) return null;
+    const iso = diaBR(d), n = Math.round((new Date(iso + 'T12:00:00') - new Date(diaBR(new Date()) + 'T12:00:00')) / 864e5);
+    const [h, min] = d.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).split(':');
+    return { dia: n === 0 ? 'hoje' : n === 1 ? 'amanhã' : new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }), hora: `${+h}h${min === '00' ? '' : min}` };
+  }
+  const aplTexto = (k, r, link) => msg(k, { ...(callQuando(r) || { dia: '[dia]', hora: '[hora]' }), 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
   // O que aparece na janela: [chave, nome, texto, dica, assunto, gera]. gera: cria o link na hora de copiar e devolve o texto pronto.
   const SEC_RENOV = 'Renovação';
   function gMembro(m) {
@@ -2818,6 +2826,7 @@
         const kt = k;
         const gera = k === 'apl_contato' && !linkDe(r) ? async () => aplTexto(kt, r, CONVITE_URL + (await db.criarConvite(r.id)).token) : null;
         return [kt, n, aplTexto(kt, r, linkDe(r)), gera ? 'O link do convite é criado quando você copiar.'
+          : k === 'apl_call' ? (!callQuando(r) ? 'Nenhuma call marcada pelo convite. Troque o dia e a hora antes de enviar.' : r.pais && r.pais !== 'br' ? 'A pessoa mora fora do Brasil, e a hora é a de Brasília.' : 'O dia e a hora são os da call marcada.')
           : k === 'apl_fim' && r.status !== 'recusado' ? 'Depois de enviar, mova a pessoa para Não selecionado. Sem isso, o convite continua aberto e uma nova aplicação dela não chega.' : '', '', gera];
       });
     }
@@ -3264,7 +3273,7 @@
   }
   const pqPct = (n, d) => d ? Math.round(n / d * 100) : 0;
   /* ---------- Editor das mensagens prontas ---------- */
-  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem convidou': 'Ana', data: '12 de janeiro', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12', dias: '30', prazo: '5 de janeiro',
+  const MSG_EXEMPLO = { 'primeiro nome': 'Rafael', dia: 'amanhã', hora: '15h', 'link do convite': 'https://convite.ogrupo.com.br/acesso/?c=exemplo', link: 'https://contrato.ogrupo.com.br/?c=exemplo', 'quem convidou': 'Ana', data: '12 de janeiro', contrato: 'contrato', parcela: '2ª', valor: 'R$ 2.500,00', vencimento: '10/12', dias: '30', prazo: '5 de janeiro',
     empresa: 'Payflow', 'período': '2027', motivo: 'o trabalho de vocês com afiliados', 'data da call': '10 de dezembro', cota: 'Parceiro oficial', 'data da reserva': '9 de dezembro',
     'o que falta': 'a assinatura do contrato', 'link do contrato ou dados do pagamento': 'https://contrato.ogrupo.com.br/parceiros/?c=exemplo', 'o contrato ou o pagamento': 'o contrato', 'data do prazo': '18 de dezembro' };
   function abrirMensagens(chave) {
