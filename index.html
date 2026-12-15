@@ -129,6 +129,17 @@
   @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
   .stat { background: var(--col); border-radius: 20px; padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
   .guia { display: grid; gap: 14px; max-width: 760px; }
+  .jmsgs { max-width: 760px; }
+  .jmsgs .mhead { align-items: flex-start; margin-bottom: 6px; }
+  .jmsgs .mhead p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.55; text-wrap: balance; }
+  .jmsgs .mhead .btn { flex: none; }
+  .jmsgs .sec { margin-top: 26px; }
+  .gm > summary small { flex: none; padding-right: 5px; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .gcampos { display: grid; gap: 10px; margin: 2px 0 14px; }
+  .gcampos input { background: var(--card); }
+  .nins { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  #nsheet .since { text-wrap: balance; }
+  @media (max-width: 560px) { #jtroca button { flex: 1 0 auto; } }
   .gsec { background: var(--col); border-radius: 20px; padding: 20px 22px; }
   .gsec h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.2px; margin: 0 0 12px; }
   .gsec p { margin: 0 0 10px; color: var(--ink-2); line-height: 1.55; }
@@ -954,11 +965,12 @@
 
     <section id="v-jornada" hidden>
       <h1 class="page" style="margin-bottom:6px" id="j-h1">Jornada do membro</h1>
-      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado de membro</button><button data-j="posicionamento" aria-pressed="false">Posicionamento</button></div>
+      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado</button><button data-j="posicionamento" aria-pressed="false">Posicionamento</button><button data-j="mensagens" aria-pressed="false">Mensagens</button></div>
       <p class="jsub" id="j-sub">Do momento em que a pessoa aplica até a vida dentro do grupo. Toque numa etapa para editar o que ela é, quem cuida e o que ajustar.</p>
       <div class="jsum" id="jsum"></div>
       <div class="jmap" id="jmap"></div>
       <div class="guia" id="guia" hidden></div>
+      <div class="jmsgs" id="jmsgs" hidden></div>
     </section>
 
     <section id="v-parceiros" hidden>
@@ -1293,6 +1305,22 @@
     <div class="lk-txt" id="x-previa" style="white-space:pre-wrap"></div>
   </div>
 </aside>
+<aside class="sheet" id="nsheet" aria-hidden="true">
+  <div class="head">
+    <div><h3 id="n-tit">Nova mensagem</h3><div class="since">Aparece na ficha de todos os membros, em Mensagens.</div></div>
+    <button class="x" id="n-fechar" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body">
+    <label class="fld" style="margin-top:6px"><span>Nome</span><input id="n-nome" type="text" maxlength="60" autocomplete="off" placeholder="Ex: Medidor do anel a caminho"></label>
+    <label class="fld" style="margin-top:14px"><span>Mensagem</span><textarea id="n-texto" maxlength="4000" style="min-height:240px;width:100%"></textarea></label>
+    <div class="nins"><button class="move" type="button" data-nins="primeiro nome">+ Primeiro nome</button><button class="move" type="button" data-nins="">+ Campo para preencher</button></div>
+    <div class="venc">O primeiro nome entra sozinho. Use um campo para o que muda de pessoa para pessoa. Ex: {código de rastreio}. Você preenche na ficha, antes de copiar.</div>
+    <div class="msg" id="n-erro"></div>
+    <div class="lk-acts" style="margin-top:12px"><button class="btn sm" type="button" id="n-salvar">Salvar</button><button class="btn sm ghost-b" type="button" id="n-apagar">Apagar</button></div>
+    <div class="lk-k" style="margin-top:20px">Como fica, com um exemplo</div>
+    <div class="lk-txt" id="n-previa" style="white-space:pre-wrap"></div>
+  </div>
+</aside>
 <aside class="sheet" id="asheet" aria-hidden="true">
   <div class="head">
     <div><h3 id="a-tit">Novo atalho</h3></div>
@@ -1460,6 +1488,7 @@
     pesquisas: () => api('pesquisas?select=id,slug,titulo,sub,perguntas,aberta,criada_em,fechada_em&order=criada_em.desc'),
     mensagens: () => api('mensagens_modelo?select=*'),
     salvaMensagem: (chave, texto) => api('mensagens_modelo', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ chave, texto }) }),
+    salvaMinha: (chave, titulo, texto) => api('mensagens_modelo', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ chave, titulo, texto }) }), // 145
     apagaMensagem: chave => api(`mensagens_modelo?chave=eq.${chave}`, { method: 'DELETE' }),
     respostasPesquisa: id => api(`pesquisa_respostas?select=criado_em,respostas&pesquisa_id=eq.${id}&order=criado_em.asc`).then(l => l.map(r => ({ criado_em: r.criado_em, ...r.respostas }))),
     addParceiro: b => api('parceiros', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
@@ -2006,6 +2035,12 @@
   let modelosEdit = {};
   const msg = (chave, v) => { let t = (modelosEdit[chave] && modelosEdit[chave].texto) || MODELOS[chave].padrao; for (const [k, x] of Object.entries(v || {})) t = t.split('{' + k + '}').join(x == null ? '' : String(x)); return t; };
   const primeiroNome = n => String(n || '').trim().split(/\s+/)[0];
+  // Mensagens criadas na Jornada (145): têm titulo. O primeiro nome entra sozinho; os outros campos entre chaves são preenchidos antes de copiar.
+  const ehMinha = k => !!(modelosEdit[k] && modelosEdit[k].titulo);
+  const minhasMsgs = () => Object.values(modelosEdit).filter(x => x.titulo).sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt-BR'));
+  const CAMPO_RE = /\{([^{}\n]{1,60})\}/g, ehNome = c => ['primeiro nome', 'nome'].includes(norm(c).trim());
+  const camposDe = t => [...new Set([...String(t || '').matchAll(CAMPO_RE)].map(x => x[1].trim()))].filter(c => c && !ehNome(c));
+  const montaMinha = (t, nome, v) => String(t || '').replace(CAMPO_RE, (a, c) => ehNome(c) ? primeiroNome(nome) : (v && v[c.trim()]) || `[${c.trim()}]`);
   async function copia(texto, aviso = 'Link copiado') {
     try { await navigator.clipboard.writeText(texto); }
     catch {
@@ -2695,7 +2730,7 @@
   /* ---------- Mensagens da pessoa ----------
      Um botão na ficha abre esta janela com os modelos que valem para a pessoa. O botão só copia: quem ajusta e envia é a equipe.
      Para um modelo novo: entra em MODELOS e na lista abaixo. */
-  let gAlvo = null, gAberta = '';
+  let gAlvo = null, gAberta = '', gCampos = {}; // gCampos: o que foi preenchido nesta janela (Ex: código de rastreio)
   const APL_MSGS = [['apl_contato', 'Primeiro contato'], ['apl_retorno', 'Sem retorno'], ['apl_fim', 'Encerramento']];
   const daquiA = n => { const d = new Date(hojeISO() + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const aplTexto = (k, r, link) => msg(k, { 'primeiro nome': primeiroNome(r.nome), 'link do convite': link || '[link do convite]', data: diaMes(daquiA(7)) });
@@ -2703,6 +2738,7 @@
   const SEC_RENOV = 'Renovação';
   function gMembro(m) {
     const l = [], pn = primeiroNome(m.nome), add = (sec, k, n, txt, dica, gera) => l.push([k, n, txt, dica || '', sec, gera || null]);
+    minhasMsgs().forEach(x => l.push([x.chave, esc(x.titulo), montaMinha(x.texto, m.nome, gCampos), '', 'Suas mensagens', null, camposDe(x.texto)]));
     if (podeRevisar(m)) {
       const x = renovSit(m), d = diasAte(m.vencimento);
       const q = x.pronta ? x.a : { vencimento: m.vencimento, prazo: m.vencimento ? (d < RENOV_PRAZO ? daquiA(RENOV_PRAZO) : menosDias(m.vencimento, RENOV_PRAZO)) : null };
@@ -2793,25 +2829,37 @@
     const x = gAlvo.tipo === 'membro' && podeRevisar(p) ? renovSit(p) : {}, campo = $('#g-data'), data = campo ? campo.value : '';
     $('#g-quem').textContent = gAlvo.tipo === 'parceiro' ? [p.contato_nome, p.marca].filter(Boolean).join(' · ') : p.nome;
     let sec = '';
-    $('#g-lista').innerHTML = gLista().map(([k, n, txt, dica, s]) => {
+    $('#g-lista').innerHTML = gLista().map(([k, n, txt, dica, s, , campos]) => {
       let h = '';
       if (s && s !== sec) {
         sec = s; h = `<div class="sec">${s}</div>`;
         if (s === SEC_RENOV) h += (x.aviso ? `<div class="venc">${esc(x.aviso)}</div>` : '') + (!p.vencimento ? '<label class="fld"><span>Data da renovação</span><input id="g-data" type="date"></label>' : '');
       }
       return h + `<details class="gm" data-k="${k}"${gAberta === k ? ' open' : ''}><summary><span>${n}</span><button class="lk-btn lk-btn2" type="button" data-gcopia="${k}">Copiar</button></summary>
-        <div><div class="lk-txt">${esc(txt)}</div>${dica ? `<div class="venc">${dica}</div>` : ''}<button class="move" type="button" data-medit="${k}">Editar</button></div></details>`;
+        <div>${campos && campos.length ? `<div class="gcampos">${campos.map(c => `<label class="fld"><span>${esc(c.charAt(0).toUpperCase() + c.slice(1))}</span><input type="text" autocomplete="off" data-gcampo="${esc(c)}" value="${esc(gCampos[c] || '')}"></label>`).join('')}</div>` : ''}<div class="lk-txt">${esc(txt)}</div>${dica ? `<div class="venc">${dica}</div>` : ''}<button class="move" type="button" data-medit="${k}">Editar</button></div></details>`;
     }).join('');
     if (data && $('#g-data')) $('#g-data').value = data;
   }
-  function abrirMsgs(tipo, id) { gAlvo = { tipo, id }; gAberta = ''; sheetOn($('#gsheet')); gMostra(); $('#g-lista').scrollTop = 0; }
+  function abrirMsgs(tipo, id) { gAlvo = { tipo, id }; gAberta = ''; gCampos = {}; sheetOn($('#gsheet')); gMostra(); $('#g-lista').scrollTop = 0; }
   document.addEventListener('click', e => { const b = e.target.closest('[data-msgs]'); if (!b) return; e.preventDefault(); abrirMsgs(b.dataset.msgs, b.dataset.msgs === 'apl' ? openId : b.dataset.msgs === 'parceiro' ? parcId : memId); });
   $('#g-fechar').addEventListener('click', () => { const x = $('#gsheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); });
   $('#g-lista').addEventListener('toggle', e => { const d = e.target.closest('.gm'); if (!d) return; if (d.open) { gAberta = d.dataset.k; document.querySelectorAll('#g-lista .gm[open]').forEach(o => { if (o !== d) o.open = false; }); } else if (gAberta === d.dataset.k) gAberta = ''; }, true);
+  $('#g-lista').addEventListener('input', e => {
+    const c = e.target.dataset.gcampo; if (!c) return; gCampos[c] = e.target.value.trim();
+    // O mesmo campo pode estar em mais de uma mensagem.
+    document.querySelectorAll('#g-lista [data-gcampo]').forEach(i => { if (i !== e.target && i.dataset.gcampo === c) i.value = e.target.value; });
+    gLista().forEach(([k, , txt, , , , campos]) => { if (campos && campos.includes(c)) $(`#g-lista .gm[data-k="${k}"] .lk-txt`).textContent = txt; });
+  });
   $('#g-lista').addEventListener('click', async e => {
     const b = e.target.closest('[data-gcopia]'); if (!b || !gAlvo) return; e.preventDefault();
     const k = b.dataset.gcopia, alvo = gAlvo, r = alvo.tipo === 'apl' ? apls.find(x => x.id === alvo.id) : null, m = r ? null : byId(alvo.id);
     const it = gLista().find(x => x[0] === k); if (!it) return;
+    const falta = (it[6] || []).filter(c => !gCampos[c]);
+    if (falta.length) {
+      const d = b.closest('.gm'); d.open = true;
+      [...d.querySelectorAll('[data-gcampo]')].find(i => i.dataset.gcampo === falta[0]).focus();
+      return toast(`Preencha antes de copiar: ${falta.join(', ')}`);
+    }
     // O que está entre colchetes ([valor], [link]) a equipe troca antes de enviar.
     const aviso = t => { const c = [...new Set(String(t || '').match(/\[[^\]]+\]/g) || [])]; return c.length ? `Mensagem copiada. Troque ${c.length > 1 ? c.slice(0, -1).join(', ') + ' e ' + c[c.length - 1] : 'o ' + c[0]}` : k.startsWith('apl_fim') && r.status !== 'recusado' ? 'Copiada. Depois de enviar, mova para Não selecionado' : 'Mensagem copiada'; };
     if (!it[5]) { copia(it[2], aviso(it[2])); return; }
@@ -3252,7 +3300,55 @@
     catch (e) { fail(e, 'Não foi possível voltar ao padrão'); }
   });
   // Qualquer botão com data-medit abre o editor naquela mensagem.
-  document.addEventListener('click', e => { const b = e.target.closest('[data-medit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); abrirMensagens(b.dataset.medit); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest('[data-medit]'); if (!b) return; e.preventDefault(); e.stopPropagation(); (ehMinha(b.dataset.medit) ? abrirMinha : abrirMensagens)(b.dataset.medit); }, true);
+  /* ---------- Jornada › Mensagens: as criadas pelo Kayoan (145) e todos os modelos da central ---------- */
+  let jmAberta = '', nChave = '';
+  const JM_GRUPO = { Membro: 'Convite de membro', Convidado: 'Termos do convidado', Parceiro: 'Parceiros', 'Aplicação': 'Aplicações' };
+  function renderMinhas() {
+    const item = (k, n, txt, ed) => `<details class="gm" data-k="${k}"${jmAberta === k ? ' open' : ''}><summary><span>${esc(n)}</span>${ed ? '<small>editada</small>' : ''}</summary><div><div class="lk-txt">${esc(txt)}</div><button class="move" type="button" data-medit="${k}">Editar</button></div></details>`;
+    const minhas = minhasMsgs(), grupos = new Map();
+    Object.entries(MODELOS).forEach(([k, m]) => {
+      const i = m.t.indexOf(': '), g = JM_GRUPO[m.t.slice(0, i)] || m.t.slice(0, i), n = m.t.slice(i + 2);
+      if (!grupos.has(g)) grupos.set(g, []);
+      grupos.get(g).push(item(k, n.charAt(0).toUpperCase() + n.slice(1), (modelosEdit[k] || {}).texto || m.padrao, !!modelosEdit[k]));
+    });
+    $('#jmsgs').innerHTML = `<div class="mhead"><p>As suas mensagens aparecem na ficha de cada membro, em Mensagens, já com o nome da pessoa.</p><button class="btn sm" type="button" id="jm-nova">Nova mensagem</button></div>
+      <div class="sec">Suas mensagens</div>${minhas.map(x => item(x.chave, x.titulo, x.texto)).join('') || '<div class="venc">Nenhuma ainda. Toque em Nova mensagem para criar a primeira.</div>'}
+      ${[...grupos].map(([g, l]) => `<div class="sec">${esc(g)}</div>${l.join('')}`).join('')}`;
+  }
+  $('#jmsgs').addEventListener('toggle', e => { const d = e.target.closest('.gm'); if (!d) return; if (d.open) { jmAberta = d.dataset.k; document.querySelectorAll('#jmsgs .gm[open]').forEach(o => { if (o !== d) o.open = false; }); } else if (jmAberta === d.dataset.k) jmAberta = ''; }, true);
+  $('#jmsgs').addEventListener('click', e => { if (e.target.closest('#jm-nova')) abrirMinha(''); });
+  function abrirMinha(chave) {
+    const x = modelosEdit[chave]; nChave = x ? chave : '';
+    $('#n-tit').textContent = x ? 'Editar mensagem' : 'Nova mensagem'; $('#n-nome').value = x ? x.titulo : ''; $('#n-texto').value = x ? x.texto : '';
+    $('#n-apagar').hidden = !x; $('#n-erro').textContent = ''; nPrevia(); sheetOn($('#nsheet')); $('#nsheet .body').scrollTop = 0;
+  }
+  function nFecha() { const x = $('#nsheet'); x.classList.remove('on'); x.setAttribute('aria-hidden', 'true'); if (!document.querySelector('.sheet.on')) $('#scrim').classList.remove('on'); }
+  function nPrevia() { $('#n-previa').textContent = montaMinha($('#n-texto').value, 'Rafael'); }
+  $('#n-fechar').addEventListener('click', nFecha);
+  $('#n-texto').addEventListener('input', nPrevia);
+  // "Campo para preencher" entra com a palavra marcada: é só escrever o nome do campo por cima.
+  $('#nsheet .nins').addEventListener('click', e => {
+    const b = e.target.closest('[data-nins]'); if (!b) return;
+    const t = $('#n-texto'), c = b.dataset.nins || 'nome do campo', i = t.selectionStart;
+    t.focus(); t.setRangeText(`{${c}}`, i, t.selectionEnd, 'end'); if (!b.dataset.nins) t.setSelectionRange(i + 1, i + 1 + c.length); nPrevia();
+  });
+  $('#n-salvar').addEventListener('click', async () => {
+    const titulo = $('#n-nome').value.trim(), texto = $('#n-texto').value.trim(), err = $('#n-erro'), b = $('#n-salvar'); err.textContent = '';
+    if (!titulo) { err.textContent = 'Dê um nome para a mensagem.'; return $('#n-nome').focus(); }
+    if (!texto) { err.textContent = 'Escreva a mensagem.'; return $('#n-texto').focus(); }
+    if (/[{}]/.test(texto.replace(CAMPO_RE, ''))) { err.textContent = 'Um campo ficou com a chave aberta. Ex: {código de rastreio}'; return $('#n-texto').focus(); }
+    const k = nChave || 'm_' + Array.from(crypto.getRandomValues(new Uint8Array(10)), x => (x % 36).toString(36)).join('');
+    b.disabled = true;
+    try { const r = await db.salvaMinha(k, titulo, texto); modelosEdit[k] = (r && r[0]) || { chave: k, titulo, texto }; jmAberta = k; nFecha(); xAtualiza(); toast('Mensagem salva'); }
+    catch (e) { fail(e, 'Não foi possível salvar'); }
+    b.disabled = false;
+  });
+  $('#n-apagar').addEventListener('click', async () => {
+    const x = modelosEdit[nChave]; if (!x || !confirm(`Apagar a mensagem "${x.titulo}"?`)) return;
+    try { await db.apagaMensagem(nChave); delete modelosEdit[nChave]; nFecha(); xAtualiza(); toast('Mensagem apagada'); }
+    catch (e) { fail(e, 'Não foi possível apagar'); }
+  });
   function renderPesquisas() {
     if ($('#v-pesquisas').hidden) return;
     if (!pqCarregou) { carregaListaPesquisas(); return; }
@@ -3591,8 +3687,9 @@
   function renderJornada() {
     document.querySelectorAll('#jtroca [data-j]').forEach(b => { const on = b.dataset.j === jornadaAtual; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
     // Posicionamento (13/12/2026): o guia da equipe (tabela guia, 133) aparece no lugar das etapas.
-    const pos = jornadaAtual === 'posicionamento';
-    ['#j-sub', '#jsum', '#jmap'].forEach(x => { $(x).hidden = pos; }); $('#guia').hidden = !pos;
+    const pos = jornadaAtual === 'posicionamento', men = jornadaAtual === 'mensagens';
+    ['#j-sub', '#jsum', '#jmap'].forEach(x => { $(x).hidden = pos || men; }); $('#guia').hidden = !pos; $('#jmsgs').hidden = !men;
+    if (men) { $('#j-h1').textContent = 'Mensagens'; renderMinhas(); return; }
     if (pos) { $('#j-h1').textContent = 'Posicionamento'; renderGuia(); return; }
     const num = numeroDe();
     const J = JORNADAS[jornadaAtual], cont = s => etapasJ().filter(e => e.status === s).length;
@@ -4513,7 +4610,7 @@
       ['Lista de convidados da The House', 'feito', 20],
     ].map(([texto, status, d], n) => ({ id: 'i' + n, created_at: ago(d), updated_at: ago(Math.max(0, d - 2)), texto, status, nota: null }));
     const wait = v => new Promise(r => setTimeout(() => r(v), 120));
-    let k = 100, M = [], C = [], CT = [], K = [], RR = [], cofre = null, ME = {};
+    let k = 100, M = [], C = [], CT = [], K = [], RR = [], cofre = null, ME = { m_anel: { chave: 'm_anel', titulo: 'Medidor do anel a caminho', atualizado_em: new Date().toISOString(), texto: '{primeiro nome}, o medidor de aliança já está a caminho.\n\nCódigo de rastreio: {código de rastreio}\nhttps://www.melhorrastreio.com.br/rastreio/{código de rastreio}\n\nQuando ele chegar, meça o dedo em que você prefere usar o anel de prata do The Group e me envie o tamanho.\n\nCom a sua medida, o anel entra em produção.' } };
     const WPT = [{ id: 'pt0', criado_em: ago(9), caminho: 'whatsapp/exemplo.zip', nome: 'Conversa do WhatsApp com The Group.zip', status: 'pronto', mensagens: 1832, erro: null, nomes_pendentes: ['Rafa', '+55 48 99999-0000', 'Zé <Zap>'] }], WPA = [], WPD = [];
     // Prévia: três fichas (uma esperando resposta, uma recebida sem a medida do anel, uma já passada para a ficha).
     const FI = [
@@ -4590,6 +4687,7 @@
         if (!r) { r = { id: 'rr' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, vencimento: m.vencimento, prazo: pz, respondido_em: null, respostas: null }; RR.unshift(r); } return wait({ ...r }); },
       mensagens: () => wait(Object.values(ME).map(x => ({ ...x }))),
       salvaMensagem: (chave, texto) => { ME[chave] = { chave, texto, atualizado_em: new Date().toISOString(), atualizado_por: 'previa@exemplo.com' }; return wait([{ ...ME[chave] }]); },
+      salvaMinha: (chave, titulo, texto) => { ME[chave] = { chave, titulo, texto, atualizado_em: new Date().toISOString() }; return wait([{ ...ME[chave] }]); },
       apagaMensagem: chave => { delete ME[chave]; return wait(null); },
       gerarConviteMembro: id => { const m = M.find(x => x.id === id); if (m.status !== 'fundador' && CM.some(c => c.membro_id === id && !['cancelado', 'recusado'].includes(c.status) && Date.now() - new Date(c.criado_em) < 90 * 864e5)) return Promise.reject(new Error('Este membro já tem um convite.')); const c = { id: 'cm' + k++, token: Math.random().toString(36).slice(2, 14).padEnd(12, '0'), membro_id: id, membro_nome: m.nome, status: 'gerado', criado_em: new Date().toISOString(), aberturas: 0, inicio: null, fim: null }; CM.unshift(c); return wait({ token: c.token, membro: m.nome }); },
       cancelarConviteMembro: id => { const c = CM.find(x => x.id === id); if (c) c.status = 'cancelado'; return wait({ cancelado: !!c }); },
