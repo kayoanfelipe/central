@@ -152,6 +152,12 @@
   .stat .cash b { color: var(--ink); font-weight: 500; white-space: nowrap; }
   .stat .none { color: var(--empty); font-size: 12.5px; padding: 6px 0; }
   .stat .foot { color: var(--muted); font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  .stat .k button.lk { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--muted); font-weight: 400; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+  .stat .k button.lk:hover { color: var(--ink); }
+  .stat .k button.lk:disabled { cursor: default; color: var(--muted); }
+  .stat .wapn { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .stat .wapn label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--ink-2); min-width: 0; }
+  .stat .wapn .sel { padding: 8px 10px; font-size: 13px; }
 
   .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .links a { text-decoration: none; border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--ink); transition: border-color .15s; }
@@ -890,6 +896,7 @@
       <div class="pano" id="pano"></div>
       <div class="sec">Para fazer</div>
       <div class="stats" id="stats"></div>
+      <input type="file" id="wa-arq" accept=".zip,.txt,application/zip,text/plain" hidden>
       <div class="ptip" id="ptip" role="status"></div>
       <div class="sec row"><span>Atalhos</span><button class="link" id="a-edit">Editar</button></div>
       <div class="links" id="links"></div>
@@ -1355,6 +1362,8 @@
   const DEMO = LOCAL && new URLSearchParams(location.search).has('demo');
 
   let session = null, apls = [], ideias = [], membros = [], conexoes = [], etapas = [], contatos = [], contratos = [], contratosP = [], convitesM = [], renovRevs = [], fichasM = [], guia = [], parceiros = [], tarefas = [], tarefaId = null, atalhos = [], atalhoId = null, editAt = false, vagas = null, openId = null, ideaId = null, filtro = '';
+  // Conversa do grupo (136): última linha de particula_arquivos (false = tabela ainda não existe), nomes já ligados e membros do app.
+  let particula = false, waNomes = [], waMembros = [], waEnviando = false, waTimer = null;
   if (!DEMO) { try { session = JSON.parse(localStorage.getItem(STORE)); } catch {} }
   const save = s => { session = s; try { s ? localStorage.setItem(STORE, JSON.stringify(s)) : localStorage.removeItem(STORE); } catch {} };
 
@@ -1445,6 +1454,18 @@
     patchContrato: (id, b) => api(`contratos?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
     addContato: b => api('membro_contatos', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
     delContato: id => api(`membro_contatos?id=eq.${id}`, { method: 'DELETE' }),
+    // Conversa do grupo no WhatsApp para a IA do app (136, da sessão do app). A central só sobe e liga nomes a membros.
+    particula: () => api('particula_arquivos?select=*&order=criado_em.desc&limit=1').then(r => r[0] || null),
+    particulaApelidos: () => api('particula_apelidos?select=nome'),
+    membrosApp: () => api('members?select=id,name&active=eq.true&order=name'),
+    sobeConversa: async (caminho, arq) => {
+      const t = await token();
+      const r = await fetch(`${URL_}/storage/v1/object/particula/${caminho}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${t}`, 'Content-Type': arq.type || 'application/octet-stream', 'x-upsert': 'false' }, body: arq });
+      if (r.status === 401) { save(null); throw new Error('auth'); }
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || 'Erro');
+    },
+    addParticula: b => api('particula_arquivos', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
+    addApelido: b => api('particula_apelidos', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify(b) }), // nome é a chave: ligar de novo troca o membro
   };
 
   /* ---------------- Entrada ---------------- */
@@ -1502,6 +1523,8 @@
     try { modelosEdit = Object.fromEntries((await db.mensagens()).map(x => [x.chave, x])); } catch { modelosEdit = {}; }
     try { fichasM = await db.fichasM(); } catch { fichasM = []; } // sem a 127 rodada, a aba fica vazia
     try { guia = await db.guia(); } catch { guia = []; } // aba Posicionamento (133)
+    try { particula = await db.particula(); waNomes = (await db.particulaApelidos()).map(x => x.nome); } catch { particula = false; } // sem a 136, o cartão não aparece
+    await waPrepara();
     loadVagas();
   }
 
@@ -1604,6 +1627,32 @@
   }
   $('#pano').addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), tip = $('#ptip'); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; tip.classList.add('on'); });
   $('#pano').addEventListener('mouseleave', () => $('#ptip').classList.remove('on'));
+  // Conversa do grupo (136): uma vez por semana, a conversa exportada do WhatsApp alimenta a IA do app.
+  const waPendentes = () => particula && particula.status === 'pronto' ? (particula.nomes_pendentes || []).filter(n => !waNomes.includes(n)) : [];
+  function cartaoConversa() {
+    const p = particula, dias = p ? Math.max(0, Math.floor((Date.now() - new Date(p.criado_em)) / 864e5)) : null, pend = waPendentes();
+    // Em 'erro', a função já manda uma frase pronta em português (sessão do app, 14/12).
+    const st = !p ? '' : p.status === 'erro' ? (p.erro ? esc(p.erro) : 'não deu para ler o arquivo.') : p.status === 'pronto' ? (!p.mensagens ? 'nenhuma mensagem nova' : `${p.mensagens} ${p.mensagens === 1 ? 'mensagem nova' : 'mensagens novas'}`) : 'lendo…';
+    return `<div class="stat"><div class="k">Conversa do grupo <button class="lk" id="wa-subir"${waEnviando ? ' disabled' : ''}>${waEnviando ? 'Enviando…' : 'Subir conversa'}</button></div>
+      ${p ? `<div class="v${dias >= 7 || p.status === 'erro' || pend.length ? ' hl' : ''}">${dias === 0 ? 'Hoje' : `${dias}<small>${dias === 1 ? 'dia' : 'dias'} desde a última</small>`}</div>
+        <div class="foot" style="margin-top:0">Enviada em ${dataHora(p.criado_em)} · ${st}</div>`
+        : `<div class="v">–</div><div class="none">Nenhuma conversa enviada ainda. No WhatsApp do grupo: Exportar conversa, Sem mídia.</div>`}
+      ${pend.length ? `<div class="wapn"><div class="foot" style="margin-top:0">Estes nomes do WhatsApp não bateram com nenhum membro. Escolha quem é cada um:</div>
+        ${pend.map(n => `<label>${esc(n)}<select class="sel" data-wanome="${esc(n)}"><option value="">Escolher membro</option>${waMembros.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}</select></label>`).join('')}</div>` : ''}
+    </div>`;
+  }
+  // Depois da carga ou do envio: membros do app só quando há nome para ligar; acompanha a leitura enquanto ela roda.
+  async function waPrepara() {
+    if (waPendentes().length && !waMembros.length) { try { waMembros = await db.membrosApp(); } catch { waMembros = []; } }
+    clearTimeout(waTimer);
+    if (particula && ['recebido', 'lendo'].includes(particula.status)) waTimer = setTimeout(waAcompanha, 5000);
+  }
+  async function waAcompanha() {
+    try { particula = await db.particula(); } catch { return; }
+    await waPrepara();
+    if (!$('#v-hoje').hidden) renderHoje();
+  }
+
   function renderHoje() {
     renderPanorama();
     const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1666,13 +1715,14 @@
       ${kCobrancas().some(x => x.px) ? `<div class="stat"><div class="k">Parcelas para cobrar <a href="#membros" data-mf="cobrar">Ver todas</a></div>
         <div class="v${cobrar.some(x => x.px.dias < 0) ? ' hl' : ''}">${cobrar.length}<small>${cobrar.some(x => x.px.dias < 0) ? cobrar.filter(x => x.px.dias < 0).length + (cobrar.filter(x => x.px.dias < 0).length === 1 ? ' atrasada' : ' atrasadas') : 'em dia'}</small></div>
         ${list(cobrar, x => `<li><button class="two" data-kmem="${x.k.id}"><span class="nm" style="max-width:100%">${esc(x.k.nome)}</span><span class="meta">${x.px.n}ª de ${x.s.total} · ${rsM(x.s.valor, x.k.moeda)} · ${x.px.dias < 0 ? `atrasada há ${-x.px.dias} ${-x.px.dias === 1 ? 'dia' : 'dias'}` : x.px.dias === 0 ? 'vence hoje' : 'vence ' + dataCurta(x.px.data)}</span></button></li>`, 'Nada para cobrar nos próximos 7 dias.', 4, 'href="#membros" data-mf="cobrar"')}</div>` : ''}
+      ${particula !== false ? cartaoConversa() : ''}
       ${abertas.length ? `<div class="stat"><div class="k">Tarefas <a href="#tarefas">Ver todas</a></div>
         <div class="v${abertas.some(t => t.prazo && diasAte(t.prazo) < 0) ? ' hl' : ''}">${abertas.length}<small>para fazer</small></div>
         ${list(tOrdena(abertas), t => `<li><button class="two" data-tarefa="${t.id}"><span class="nm" style="max-width:100%">${esc(t.texto)}</span><span class="meta">${[t.membro_id && byId(t.membro_id) ? esc(byId(t.membro_id).nome) : '', tPrazoTxt(t)].filter(Boolean).join(' · ')}</span></button></li>`, 'Nada pendente.', 4, 'href="#tarefas"')}</div>` : ''}
 `;
 
     // Primeiro o que pede ação, depois os números.
-    const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Aniversários', 'Acompanhamento', 'Tarefas'];
+    const ORDEM_HOJE = ['Assinaram, sem ficha', 'Aplicações novas', 'Aceitaram o convite', 'Calls marcadas', 'Parcelas para cobrar', 'Renovações', 'Aniversários', 'Acompanhamento', 'Tarefas', 'Conversa do grupo'];
     const pos = el => { const t = (el.querySelector('.k')?.textContent || ''); const i = ORDEM_HOJE.findIndex(x => t.startsWith(x)); return i < 0 ? 99 : i; };
     [...$('#stats').children].sort((a, b) => pos(a) - pos(b)).forEach(el => $('#stats').appendChild(el));
     if (!$('#stats').children.length) $('#stats').innerHTML = '<div class="none" style="padding:4px 0">Nada pendente hoje.</div>';
@@ -1729,6 +1779,30 @@
     if (!confirm(`Apagar o atalho "${a.titulo}"?`)) return;
     try { await db.delAtalho(a.id); atalhos = atalhos.filter(x => x.id !== a.id); close(); renderLinks(); toast('Atalho apagado'); }
     catch (e2) { fail(e2, 'Não foi possível apagar'); }
+  });
+  $('#stats').addEventListener('click', e => { if (e.target.closest('#wa-subir') && !waEnviando) $('#wa-arq').click(); });
+  $('#wa-arq').addEventListener('change', async e => {
+    const arq = e.target.files[0]; e.target.value = '';
+    if (!arq) return;
+    if (!/\.(zip|txt)$/i.test(arq.name)) return toast('Escolha o .zip ou o .txt exportado do WhatsApp.');
+    if (arq.size > 50 * 1024 * 1024) return toast('Arquivo grande demais. Exporte sem mídia.');
+    waEnviando = true; renderHoje();
+    try {
+      const d = new Date(), p2 = n => String(n).padStart(2, '0');
+      const limpo = arq.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/-+/g, '-').replace(/-\./g, '.').replace(/^-|-$/g, '') || 'conversa';
+      const caminho = `whatsapp/${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}-${limpo}`;
+      await db.sobeConversa(caminho, arq);
+      particula = await db.addParticula({ caminho, nome: arq.name });
+      toast('Conversa enviada. A leitura leva alguns minutos.');
+      await waPrepara();
+    } catch (err) { fail(err, 'Não foi possível enviar. Tente de novo.'); }
+    waEnviando = false; renderHoje();
+  });
+  $('#stats').addEventListener('change', async e => {
+    const s = e.target.closest('[data-wanome]'); if (!s || !s.value) return;
+    s.disabled = true;
+    try { await db.addApelido({ nome: s.dataset.wanome, member_id: s.value }); waNomes.push(s.dataset.wanome); toast('Salvo. A IA passa a reconhecer esse nome.'); renderHoje(); }
+    catch (err) { s.disabled = false; s.value = ''; fail(err, 'Não foi possível salvar.'); }
   });
   $('#stats').addEventListener('click', e => {
     const hf = e.target.closest('[data-hficha]'); if (hf) { const k = contratos.find(x => x.id === hf.dataset.hficha); if (k && confirm(`Criar a ficha de ${k.nome} com os dados do contrato ${k.numero}?`)) fichaDoContrato(k); return; }
@@ -4367,6 +4441,7 @@
     ].map(([texto, status, d], n) => ({ id: 'i' + n, created_at: ago(d), updated_at: ago(Math.max(0, d - 2)), texto, status, nota: null }));
     const wait = v => new Promise(r => setTimeout(() => r(v), 120));
     let k = 100, M = [], C = [], CT = [], K = [], RR = [], cofre = null, ME = {};
+    const WPT = [{ id: 'pt0', criado_em: ago(9), caminho: 'whatsapp/exemplo.zip', nome: 'Conversa do WhatsApp com The Group.zip', status: 'pronto', mensagens: 1832, erro: null, nomes_pendentes: ['Rafa', '+55 48 99999-0000'] }], WPA = [];
     // Prévia: três fichas (uma esperando resposta, uma recebida sem a medida do anel, uma já passada para a ficha).
     const FI = [
       { id: 'fi1', criado_em: ago(3), token: 'previa00000fi001', membro_id: 'm2', respondido_em: null, idioma: null, respostas: null, passada_em: null },
@@ -4478,6 +4553,13 @@
       addIdeia: texto => { const i = { id: 'i' + k++, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), texto, status: 'fazer', nota: null }; I.unshift(i); return wait({ ...i }); },
       patchIdeia: (id, b) => { Object.assign(I.find(x => x.id === id) || {}, b, { updated_at: new Date().toISOString() }); return wait(null); },
       delIdeia: id => { I.splice(I.findIndex(x => x.id === id), 1); return wait(null); },
+      particula: () => wait(WPT[0] ? { ...WPT[0] } : null),
+      particulaApelidos: () => wait(WPA.map(x => ({ ...x }))),
+      membrosApp: async () => { await carregaCofre(); return M.map(m => ({ id: m.id, name: m.nome })); },
+      sobeConversa: () => wait(null),
+      addParticula: b => { const x = { id: 'pt' + k++, criado_em: new Date().toISOString(), status: 'recebido', mensagens: null, erro: null, nomes_pendentes: null, ...b }; WPT.unshift(x);
+        setTimeout(() => Object.assign(x, { status: 'lendo' }), 2000); setTimeout(() => Object.assign(x, { status: 'pronto', mensagens: 214, nomes_pendentes: ['Dudu'] }), 7000); return wait({ ...x }); },
+      addApelido: b => { WPA.push(b); return wait(null); },
     };
   }
 
