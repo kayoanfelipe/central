@@ -2028,7 +2028,7 @@
     // Patrocinadores (13/12/2026): aparecem na janela Mensagens da ficha do parceiro, em português e em inglês.
     parc_contato: { t: "Parceiro: primeiro contato", vars: ["primeiro nome", "período", "empresa", "motivo"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nAqui é o Kayoan, do The Group, o grupo da resposta direta.\n\nAbrimos algumas cotas de parceria para {período}, e pensei na {empresa} por {motivo}.\n\nAs cotas disponíveis estão aqui:\nparceiros.ogrupo.com.br\n\nSe alguma combinar com vocês, me responde aqui e marcamos uma conversa." },
     parc_pos_call: { t: "Parceiro: depois da call, sem retorno", vars: ["primeiro nome", "data da call"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nPassando para saber como ficou a nossa conversa do dia {data da call} sobre a parceria com o The Group.\n\nSe ficou alguma dúvida sobre a cota, me fala que eu resolvo por aqui.\n\nFico no aguardo para seguirmos." },
-    parc_parado: { t: "Parceiro: contrato ou pagamento parado", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nImagino que a rotina esteja corrida por aí.\n\nA cota {cota} está reservada para a {empresa} desde {data da reserva}, e para seguirmos falta só {o que falta}.\n\n{link do contrato ou dados do pagamento}\n\nMe avisa qual o melhor caminho para fecharmos isso esta semana." },
+    parc_parado: { t: "Parceiro: contrato ou pagamento parado", vars: ["primeiro nome", "cota", "empresa", "data da reserva", "o que falta", "link do contrato ou dados do pagamento", "data"], padrao: "Olá, {primeiro nome}, tudo bem?\n\nA cota de {cota} do The Group está reservada para a {empresa} desde {data da reserva}, e falta só {o que falta}:\n{link do contrato ou dados do pagamento}\n\nFicou algum ponto em aberto por aí?\n\nSe estiver tudo certo, conseguimos concluir até {data}?" },
     parc_prazo: { t: "Parceiro: prazo final da reserva", vars: ["primeiro nome", "cota", "empresa", "prazo", "o contrato ou o pagamento"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nA cota {cota} segue reservada para a {empresa}, mas consigo segurar só até {prazo}.\n\nOutros parceiros da nossa carteira estão interessados nessa mesma cota, e depois dessa data ela volta para eles.\n\nSe quiser manter, me responde até lá que fechamos {o contrato ou o pagamento}." },
     parc_liberada: { t: "Parceiro: cota liberada", vars: ["primeiro nome", "data do prazo", "cota"], padrao: "Fala, {primeiro nome}, tudo bem?\n\nComo não conseguimos fechar até {data do prazo}, liberei a cota {cota} para outro parceiro.\n\nQuando abrirmos o próximo ciclo, você vai estar entre os primeiros a saber." },
     ficha_link: { t: 'Ficha: link da ficha', vars: ['primeiro nome', 'link'], padrao: 'Fala, {primeiro nome}, tudo bem?\n\nEstou montando uma ficha de cada membro do The Group, para cuidar melhor de você nos jantares, na The House e nas suas datas importantes.\n\nPreenche aqui quando puder: {link}\n\nO que você preencher fica só com a gente.' },
@@ -2812,10 +2812,11 @@
         cota: (COTA[cota] && COTA[cota].l) || b('cota'), 'data da reserva': res ? diaMes(diaBR(k.criado_em)) : b('data'),
         'o que falta': ass ? 'a assinatura do contrato' : pag ? 'o pagamento' : b('a assinatura do contrato ou o pagamento'),
         'link do contrato ou dados do pagamento': ass ? CONTRATO_URL_P + k.token : b(pag ? 'dados do pagamento' : 'link do contrato ou dados do pagamento'),
+        data: diaMes(daquiA(5)), // mensagem 3: cinco dias a partir de hoje
         prazo: pz.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }),
         'o contrato ou o pagamento': ass ? 'o contrato' : pag ? 'o pagamento' : b('o contrato ou o pagamento'), 'data do prazo': b('data do prazo'),
     };
-    PARC_MSGS.forEach(([c, n, q]) => l.push([c, n, msg(c, v), 'Quando mandar: ' + q + (['parc_parado', 'parc_prazo'].includes(c) ? ' ' + sit : ''), null, null]));
+    PARC_MSGS.forEach(([c, n, q]) => l.push([c, n, msg(c, c === 'parc_parado' ? { ...v, cota: v.cota.charAt(0).toLowerCase() + v.cota.slice(1) } : v), 'Quando mandar: ' + q + (['parc_parado', 'parc_prazo'].includes(c) ? ' ' + sit : ''), null, null]));
     return l;
   }
   function gLista() {
