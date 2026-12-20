@@ -123,6 +123,33 @@
   .ptip { position: fixed; pointer-events: none; background: var(--dark); color: var(--on-dark); font-size: 12px; padding: 6px 10px; border-radius: 8px; z-index: 30; opacity: 0; transition: opacity .1s; white-space: nowrap; }
   .ptip.on { opacity: 1; }
   @media (max-width: 960px) { .pano { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pwide { grid-column: 1 / -1; } }
+  .mhd { display: flex; justify-content: flex-end; margin: 12px 0; }
+  #hmet .mhd { margin-top: 0; }
+  .pano.m3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #mpano .pk { cursor: pointer; transition: background .15s; }
+  #mpano .pk:hover { background: var(--hover); }
+  #hmet .sec:first-of-type { margin-top: 4px; }
+  #hmet .pano + .pano { margin-top: 12px; }
+  .pfun .r.q { grid-template-columns: minmax(0, 170px) 1fr 44px 48px; }
+  .pfun .r .sai { text-align: right; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .pfun .r b { font-variant-numeric: tabular-nums; }
+  .pnotas { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12px; color: var(--muted); margin-top: 10px; text-wrap: balance; }
+  .pnotas b { color: var(--ink); font-weight: 600; }
+  .ptab { margin-top: 10px; font-size: 12.5px; }
+  .ptab .r { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 84px); gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); align-items: center; }
+  .ptab .r.h { color: var(--muted); font-size: 12px; border-top: 0; padding-top: 2px; }
+  .ptab .r span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  .ptab .r b { font-weight: 600; }
+  .pbars.mdias { height: 120px; }
+  .mappd { grid-column: span 3; }
+  @media (max-width: 960px) { .mapp, .mappd { grid-column: 1 / -1; } }
+  @media (max-width: 960px) { .pano.m3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 700px) {
+    .pano.m3 { grid-template-columns: 1fr 1fr; } .pano.m3 .mk3 { grid-column: 1 / -1; }
+    .pfun .r.q { grid-template-columns: minmax(0, 152px) 1fr 30px 38px; gap: 8px; }
+    .ptab .r { grid-template-columns: minmax(0, 1fr) 50px 40px 74px; gap: 8px; } .ptab .r .c4 { display: none; }
+    .pbars.mdias .b span { font-size: 10px; }
+  }
   @media (max-width: 640px) { .pcard { grid-column: 1 / -1; } }
   @media (max-width: 520px) { .pk .n { font-size: 28px; } .pk { padding: 14px 14px; } .pbars { height: 120px; gap: 4px; } .pcard .t { flex-wrap: wrap; } }
   @media (max-width: 960px) { .stats { grid-template-columns: repeat(2, 1fr); } }
@@ -916,14 +943,23 @@
   <main>
     <section id="v-hoje" hidden>
       <div class="date" id="today"></div>
-      <h1 class="page">Hoje</h1>
+      <h1 class="page" style="margin-bottom:6px">Hoje</h1>
+      <div class="seg" id="htroca" role="group" aria-label="O que ver" style="margin-bottom:18px"><button class="cur" data-h="resumo" aria-pressed="true">Resumo</button><button data-h="metricas" aria-pressed="false">Métricas</button></div>
+      <div id="hres">
       <div class="pano" id="pano"></div>
+      <div class="mhd"><div class="seg mper" role="group" aria-label="Período"><button type="button" data-p="1">Hoje</button><button type="button" data-p="7" class="cur">7 dias</button><button type="button" data-p="30">30 dias</button></div></div>
+      <div class="pano m3" id="mpano"></div>
       <div class="sec">Para fazer</div>
       <div class="stats" id="stats"></div>
       <input type="file" id="wa-arq" accept=".zip,.txt,application/zip,text/plain" hidden>
-      <div class="ptip" id="ptip" role="status"></div>
       <div class="sec row"><span>Atalhos</span><button class="link" id="a-edit">Editar</button></div>
       <div class="links" id="links"></div>
+      </div>
+      <div id="hmet" hidden>
+      <div class="mhd"><div class="seg mper" role="group" aria-label="Período"><button type="button" data-p="1">Hoje</button><button type="button" data-p="7" class="cur">7 dias</button><button type="button" data-p="30">30 dias</button></div></div>
+      <div id="mdet"></div>
+      </div>
+      <div class="ptip" id="ptip" role="status"></div>
     </section>
 
     <section id="v-aplicacoes" hidden>
@@ -1440,6 +1476,7 @@
   // Camada de dados: Supabase de verdade, ou memória na prévia (?demo, só no computador).
   const db = DEMO ? demoDb() : {
     acesso: () => api('rpc/central_acesso', { method: 'POST', body: '{}' }),
+    metricas: p => api('rpc/metricas_central', { method: 'POST', body: JSON.stringify({ p_dias: p }) }),
     apls: () => api('aplicacoes?select=*,convites(token,criado_em,expira_em,aberto_em,ultima_abertura,aberturas,aceito_em)&order=created_at.desc&convites.order=criado_em.desc'),
     criarConvite: id => api('rpc/criar_convite', { method: 'POST', body: JSON.stringify({ p_aplicacao: id }) }),
     patchApl: (id, b) => api(`aplicacoes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
@@ -1680,6 +1717,76 @@
   }
   $('#pano').addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), tip = $('#ptip'); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; tip.classList.add('on'); });
   $('#pano').addEventListener('mouseleave', () => $('#ptip').classList.remove('on'));
+  // Métricas (pedido do Kayoan, 20/12/2026): app, site, quiz e origem, por período. O banco guarda só contagens por dia.
+  let mPer = 7, hAba = 'resumo'; const mCache = {};
+  const QUIZ_ETAPAS = [['entrou', 'Entraram no quiz'], ['comecou', '1 · Mercado'], ['anuncios', '2 · Onde anuncia'], ['papel', '3 · Papel'], ['fat', '4 · Faturamento por mês'],
+    ['total', '5 · Faturamento total'], ['opera', '6 · Operação e funil'], ['agrega', '7 · O que agrega'], ['canal', '8 · Como chegou'], ['pais', '9 · País'],
+    ['contato', '10 · Contato'], ['enviar', 'Clicaram em Enviar'], ['gravada', 'Aplicação gravada']];
+  const ORIGEM_NOME = { 'meta-anuncio': 'Anúncio (Meta)', 'instagram-bio': 'Instagram · bio', 'instagram-story': 'Instagram · story', 'instagram': 'Instagram', 'facebook': 'Facebook', 'meta': 'Instagram ou Facebook', 'google': 'Google', 'convite': 'Convite de membro', 'app': 'App The Group', 'site': 'Site (sem origem)', 'direto': 'Direto', 'outro': 'Outros' };
+  function carregaMetricas(p = mPer) {
+    mPer = p; document.querySelectorAll('.mper button').forEach(b => b.classList.toggle('cur', +b.dataset.p === p));
+    if (!mCache[p] || Date.now() - mCache[p].t > 300000) mCache[p] = { t: Date.now(), pr: db.metricas(p).catch(() => null) };
+    mCache[p].pr.then(m => { if (mPer === p) renderMetricas(m); });
+  }
+  function hojeAba(a) {
+    hAba = a; $('#hres').hidden = a !== 'resumo'; $('#hmet').hidden = a !== 'metricas';
+    document.querySelectorAll('#htroca button').forEach(b => { b.classList.toggle('cur', b.dataset.h === a); b.setAttribute('aria-pressed', b.dataset.h === a ? 'true' : 'false'); });
+  }
+  function renderMetricas(m) {
+    const nf = n => Number(n || 0).toLocaleString('pt-BR'), pc = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+    const kpi = (l, n, s, cls = '', tip = '') => `<div class="pk ${cls}"${tip ? ` data-tip="${tip}"` : ''}><div class="l">${l}</div><div class="n">${n}</div><div class="s">${s}</div></div>`;
+    if (!m) { const e = '<div class="pk" style="grid-column:1/-1"><div class="s">Não foi possível carregar os números agora.</div></div>'; $('#mpano').innerHTML = e; $('#mdet').innerHTML = `<div class="pano">${e}</div>`; return; }
+    const desde = m.desde ? ` · contando desde ${new Date(m.desde + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}` : '';
+    const q = m.quiz || {}, st = m.site || {}, ap = m.app || {};
+    // Resumo: três números; um toque abre a aba Métricas.
+    $('#mpano').innerHTML =
+      kpi('Abriram o app', nf(ap.abriram), `de ${nf(ap.membros)} membros com o app`) +
+      kpi('Visitas no site', nf(st.visitas), `${pc(st.aplicar, st.visitas)} clicaram em aplicar${desde}`) +
+      kpi('Aplicações pelo quiz', nf(q.gravada), q.entrou ? `${nf(q.entrou)} entraram no quiz · ${pc(q.gravada, q.entrou)} enviaram` : `ninguém entrou no quiz${desde}`, 'mk3');
+    // Barras: rótulo, número e uma coluna à direita (perda ou parte do total).
+    const barras = (rows, dir, hl = -1) => { const max = Math.max(1, ...rows.map(r => r[1])); return `<div class="pfun">${rows.map((r, i) => `<div class="r q${i === hl ? ' hl' : ''}"${r[2] ? ` data-tip="${r[2]}"` : ''}><span class="lb">${r[0]}</span><span class="tr"><i style="width:${Math.round(r[1] / max * 100)}%"></i></span><b>${nf(r[1])}</b><span class="sai">${dir(r, i)}</span></div>`).join('')}</div>`; };
+    // Quiz: quem chegou em cada etapa e quanto saiu dali.
+    const et = QUIZ_ETAPAS.map(([k, l]) => [l, +q[k] || 0]);
+    const sai = et.map((e, i) => i < et.length - 1 && e[1] ? Math.max(0, e[1] - et[i + 1][1]) / e[1] : 0);
+    et.forEach((e, i) => { if (i < et.length - 1) e[2] = `${nf(Math.max(0, e[1] - et[i + 1][1]))} saíram nesta etapa`; });
+    const pior = q.entrou ? sai.indexOf(Math.max(...sai)) : -1;
+    // App: um traço por dia.
+    const dias = ap.dias || [], maxD = Math.max(1, ...dias.map(d => d.n)), passo = dias.length > 10 ? 5 : 1;
+    const ddmm = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+    const pbars = dias.length ? `<div class="pbars mdias">${dias.map((d, i) => `<div class="b${i === dias.length - 1 ? ' cur' : ''}" data-tip="${ddmm(d.dia)}: ${d.n} ${d.n === 1 ? 'membro' : 'membros'}"><em>${dias.length <= 10 ? d.n : ''}</em><i style="height:${Math.round(d.n / maxD * 100)}%"></i><span>${(dias.length - 1 - i) % passo === 0 ? ddmm(d.dia) : ''}</span></div>`).join('')}</div>` : '<div class="pnotas">Escolha 7 ou 30 dias para ver dia a dia.</div>';
+    // Origem: de onde vieram as visitas, as entradas no quiz e as aplicações.
+    const og = (m.origem || []).filter(o => o.visitas || o.quiz || o.aplicacoes);
+    const tab = `<div class="ptab"><div class="r h"><span>Origem</span><span>Visitas</span><span>Quiz</span><span>Aplicações</span><span class="c4">Conversão</span></div>${og.map(o => `<div class="r"><span>${ORIGEM_NOME[o.origem] || o.origem}</span><span>${o.visitas ? nf(o.visitas) : '—'}</span><span>${nf(o.quiz)}</span><span><b>${nf(o.aplicacoes)}</b></span><span class="c4">${pc(o.aplicacoes, o.visitas || o.quiz)}</span></div>`).join('')}</div>`;
+    const rol = st.rolagem || {}, bot = (st.botoes || []).map(b => [b.nome, +b.n || 0]);
+    $('#mdet').innerHTML =
+      `<div class="sec">Site ogrupo.com.br</div><div class="pano">` +
+        kpi('Visitas', nf(st.visitas), `pessoas que abriram o site${desde}`) +
+        kpi('Páginas vistas', nf(st.paginas), st.visitas ? `${(st.paginas / st.visitas).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por visita` : '—') +
+        kpi('Clicaram em aplicar', nf(st.aplicar), `${pc(st.aplicar, st.visitas)} das visitas`) +
+        kpi('Taxa de saída', pc(Math.max(0, (st.visitas || 0) - (st.aplicar || 0)), st.visitas), 'saíram sem clicar em aplicar') +
+      `</div><div class="pano">` +
+        `<div class="pcard pwide"><div class="t">Onde clicam para aplicar</div>${bot.length ? barras(bot, r => pc(r[1], st.aplicar)) : '<div class="pnotas">Ninguém clicou ainda.</div>'}</div>` +
+        `<div class="pcard pwide"><div class="t">Até onde rolam a página</div>${barras([['Um quarto', +rol[25] || 0], ['Metade', +rol[50] || 0], ['Três quartos', +rol[75] || 0], ['Até o fim', +rol[100] || 0]], r => pc(r[1], st.visitas))}</div>` +
+      `</div>` +
+      `<div class="sec">Quiz aplicar.ogrupo.com.br</div><div class="pano m3">` +
+        kpi('Entraram no quiz', nf(q.entrou), `${pc(q.comecou, q.entrou)} começaram a responder`) +
+        kpi('Aplicações gravadas', nf(q.gravada), `${pc(q.gravada, q.entrou)} de quem entrou`) +
+        kpi('Recusados', nf(q.recusado_fat), 'faturamento abaixo de R$ 100 mil', 'mk3') +
+      `</div><div class="pano"><div class="pcard pfull"><div class="t">Etapa por etapa</div>${barras(et, (r, i) => i < et.length - 1 && sai[i] ? '−' + Math.round(sai[i] * 100) + '%' : '', pior)}` +
+        `<div class="pnotas"><span>Tocaram em Enviar com campo errado: <b>${nf(q.campos_erro)}</b></span><span>Falha no envio: <b>${nf(q.falha)}</b></span><span>Recusados no faturamento: <b>${nf(q.recusado_fat)}</b></span></div></div></div>` +
+      `<div class="sec">App</div><div class="pano">` +
+        kpi('Abriram o app', nf(ap.abriram), `de ${nf(ap.membros)} membros com o app`, 'mapp') +
+        `<div class="pcard mappd"><div class="t">Membros por dia</div>${pbars}</div>` +
+      `</div>` +
+      `<div class="sec">Origem</div><div class="pano"><div class="pcard pfull"><div class="t">De onde as pessoas vieram</div>${og.length ? tab : '<div class="pnotas">Sem visitas no período.</div>'}</div></div>`;
+  }
+  document.querySelectorAll('.mper').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) carregaMetricas(+b.dataset.p); }));
+  $('#htroca').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b && b.dataset.h !== hAba) hojeAba(b.dataset.h); });
+  $('#mpano').addEventListener('click', e => { if (e.target.closest('.pk')) { hojeAba('metricas'); window.scrollTo({ top: 0 }); } });
+  ['#mpano', '#mdet'].forEach(id => {
+    $(id).addEventListener('mousemove', e => { const t = e.target.closest('[data-tip]'), tip = $('#ptip'); if (!t) { tip.classList.remove('on'); return; } tip.textContent = t.dataset.tip; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; tip.classList.add('on'); });
+    $(id).addEventListener('mouseleave', () => $('#ptip').classList.remove('on'));
+  });
   // Conversa do grupo (136): uma vez por semana, a conversa exportada do WhatsApp alimenta a IA do app.
   const waNomesDaConversa = () => particula && particula.status === 'pronto' ? [...new Set([...waVoltou, ...(particula.nomes_pendentes || [])])] : [];
   const waDescartados = () => (waDesc || []).filter(d => !waLig.some(x => x.nome === d.nome));
@@ -1740,7 +1847,7 @@
   }
 
   function renderHoje() {
-    renderPanorama();
+    renderPanorama(); carregaMetricas();
     const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $('#today').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
     const novas = apls.filter(r => r.status === 'nova');
@@ -4696,6 +4803,26 @@
         if (r && r.prazo < hj) r.prazo = pz;
         if (!r) { r = { id: 'rr' + k++, criado_em: new Date().toISOString(), token: 'previa' + String(k).padStart(10, '0'), membro_id: id, vencimento: m.vencimento, prazo: pz, respondido_em: null, respostas: null }; RR.unshift(r); } return wait({ ...r }); },
       mensagens: () => wait(Object.values(ME).map(x => ({ ...x }))),
+      // Números de exemplo da prévia.
+      metricas: p => {
+        const k = { 1: 1 / 7, 7: 1, 30: 4.2 }[p], r = x => Math.round(x * k);
+        const hoje = new Date(), dias = p === 1 ? [] : Array.from({ length: p }, (_, i) => { const d = new Date(hoje); d.setDate(d.getDate() - p + 1 + i); return { dia: d.toISOString().slice(0, 10), n: 4 + ((i * 7 + 3) % 9) + (d.getDay() === 1 ? 5 : 0) }; });
+        return wait({
+          desde: null,
+          app: { abriram: { 1: 7, 7: 24, 30: 55 }[p], membros: 78, dias },
+          site: { visitas: r(380), paginas: r(610), aplicar: r(71), rolagem: { 25: r(300), 50: r(205), 75: r(132), 100: r(84) },
+            botoes: [{ nome: 'Aplicar (topo)', n: r(38) }, { nome: 'Quero aplicar (fim da página)', n: r(24) }, { nome: 'Menu', n: r(9) }] },
+          quiz: { entrou: r(92), comecou: r(81), anuncios: r(70), papel: r(64), fat: r(57), recusado_fat: r(9), total: r(46), opera: r(41), agrega: r(36), canal: r(33), pais: r(31), contato: r(28), campos_erro: r(4), enviar: r(19), falha: r(1), gravada: r(18) },
+          origem: [
+            { origem: 'meta-anuncio', visitas: r(205), quiz: r(41), aplicacoes: r(8) },
+            { origem: 'instagram-bio', visitas: r(88), quiz: r(19), aplicacoes: r(4) },
+            { origem: 'instagram-story', visitas: r(36), quiz: r(9), aplicacoes: r(2) },
+            { origem: 'convite', visitas: 0, quiz: r(11), aplicacoes: r(3) },
+            { origem: 'direto', visitas: r(43), quiz: r(10), aplicacoes: r(1) },
+            { origem: 'outro', visitas: r(8), quiz: r(2), aplicacoes: 0 },
+          ],
+        });
+      },
       salvaMensagem: (chave, texto) => { ME[chave] = { chave, texto, atualizado_em: new Date().toISOString(), atualizado_por: 'previa@exemplo.com' }; return wait([{ ...ME[chave] }]); },
       salvaMinha: (chave, titulo, texto) => { ME[chave] = { chave, titulo, texto, atualizado_em: new Date().toISOString() }; return wait([{ ...ME[chave] }]); },
       apagaMensagem: chave => { delete ME[chave]; return wait(null); },
