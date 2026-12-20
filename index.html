@@ -141,8 +141,15 @@
   .ptab .r span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
   .ptab .r b { font-weight: 600; }
   .pbars.mdias { height: 120px; }
+  .pano .muso { grid-column: span 2; }
+  #hmet #muso .sec { margin-top: 34px; }
+  .ubar { height: 8px; background: var(--card); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+  .ubar i { display: block; height: 100%; min-width: 3px; background: var(--ink-2); opacity: .7; border-radius: 4px; }
+  .muso.alto .n, .muso.alto .s, #maviso .s { color: var(--error); }
+  .muso.alto .ubar i { background: var(--error); opacity: 1; }
+  #maviso .pk { margin-top: 12px; cursor: pointer; }
   .mappd { grid-column: span 3; }
-  @media (max-width: 960px) { .mapp, .mappd { grid-column: 1 / -1; } }
+  @media (max-width: 960px) { .mapp, .mappd { grid-column: 1 / -1; } .pano .muso { grid-column: span 1; } }
   @media (max-width: 960px) { .pano.m3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 700px) {
     .pano.m3 { grid-template-columns: 1fr 1fr; } .pano.m3 .mk3 { grid-column: 1 / -1; }
@@ -949,6 +956,7 @@
       <div class="pano" id="pano"></div>
       <div class="mhd"><div class="seg mper" role="group" aria-label="Período"><button type="button" data-p="1">Hoje</button><button type="button" data-p="7" class="cur">7 dias</button><button type="button" data-p="30">30 dias</button></div></div>
       <div class="pano m3" id="mpano"></div>
+      <div id="maviso"></div>
       <div class="sec">Para fazer</div>
       <div class="stats" id="stats"></div>
       <input type="file" id="wa-arq" accept=".zip,.txt,application/zip,text/plain" hidden>
@@ -958,6 +966,7 @@
       <div id="hmet" hidden>
       <div class="mhd"><div class="seg mper" role="group" aria-label="Período"><button type="button" data-p="1">Hoje</button><button type="button" data-p="7" class="cur">7 dias</button><button type="button" data-p="30">30 dias</button></div></div>
       <div id="mdet"></div>
+      <div id="muso"></div>
       </div>
       <div class="ptip" id="ptip" role="status"></div>
     </section>
@@ -1477,6 +1486,7 @@
   const db = DEMO ? demoDb() : {
     acesso: () => api('rpc/central_acesso', { method: 'POST', body: '{}' }),
     metricas: p => api('rpc/metricas_central', { method: 'POST', body: JSON.stringify({ p_dias: p }) }),
+    uso: () => api('rpc/uso_banco', { method: 'POST', body: '{}' }),
     apls: () => api('aplicacoes?select=*,convites(token,criado_em,expira_em,aberto_em,ultima_abertura,aberturas,aceito_em)&order=created_at.desc&convites.order=criado_em.desc'),
     criarConvite: id => api('rpc/criar_convite', { method: 'POST', body: JSON.stringify({ p_aplicacao: id }) }),
     patchApl: (id, b) => api(`aplicacoes?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
@@ -1780,6 +1790,25 @@
       `</div>` +
       `<div class="sec">Origem</div><div class="pano"><div class="pcard pfull"><div class="t">De onde as pessoas vieram</div>${og.length ? tab : '<div class="pnotas">Sem visitas no período.</div>'}</div></div>`;
   }
+  // Uso do banco (pedido do Kayoan, 20/12/2026, 158): dados e arquivos contra o limite do plano grátis do Supabase.
+  // O download (egress) só aparece no painel do Supabase. Se o plano mudar, trocar os limites aqui.
+  const USO_LIMITE = [['banco', 'Dados', 500 * 1048576, '500 MB'], ['arquivos', 'Arquivos', 1073741824, '1 GB']];
+  let usoCache = null;
+  function carregaUso() {
+    if (!usoCache || Date.now() - usoCache.t > 300000) usoCache = { t: Date.now(), pr: db.uso().catch(() => null) };
+    usoCache.pr.then(renderUso);
+  }
+  function renderUso(u) {
+    if (!u) { $('#muso').innerHTML = ''; $('#maviso').innerHTML = ''; return; }
+    const mb = b => { const v = b / 1048576; return v >= 1024 ? (v / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' GB' : v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB'; };
+    const pt = p => p < 1 ? 'menos de 1%' : Math.round(p) + '%';
+    const it = USO_LIMITE.map(([k, l, lim, txt]) => { const v = +u[k] || 0, p = v / lim * 100; return { l, v, p, txt, alto: p >= 80 }; });
+    $('#muso').innerHTML = `<div class="sec">Banco de dados</div><div class="pano">${it.map(x => `<div class="pk muso${x.alto ? ' alto' : ''}"><div class="l">${x.l}</div><div class="n">${mb(x.v)}</div><div class="s">de ${x.txt} · ${pt(x.p)}${x.alto ? ', perto do limite' : ''}</div><div class="ubar"><i style="width:${Math.min(100, x.p).toFixed(1)}%"></i></div></div>`).join('')}</div>`;
+    // No Resumo, só aparece quando algum passa de 80%.
+    const a = it.filter(x => x.alto);
+    $('#maviso').innerHTML = a.length ? `<div class="pk"><div class="l">Banco de dados perto do limite</div><div class="s">${a.map(x => `${x.l}: ${mb(x.v)} de ${x.txt} (${pt(x.p)})`).join(' · ')}</div></div>` : '';
+  }
+  $('#maviso').addEventListener('click', () => { hojeAba('metricas'); $('#muso').scrollIntoView(); });
   document.querySelectorAll('.mper').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) carregaMetricas(+b.dataset.p); }));
   $('#htroca').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b && b.dataset.h !== hAba) hojeAba(b.dataset.h); });
   $('#mpano').addEventListener('click', e => { if (e.target.closest('.pk')) { hojeAba('metricas'); window.scrollTo({ top: 0 }); } });
@@ -1847,7 +1876,7 @@
   }
 
   function renderHoje() {
-    renderPanorama(); carregaMetricas();
+    renderPanorama(); carregaMetricas(); carregaUso();
     const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
     $('#today').textContent = hoje.charAt(0).toUpperCase() + hoje.slice(1);
     const novas = apls.filter(r => r.status === 'nova');
@@ -4823,6 +4852,7 @@
           ],
         });
       },
+      uso: () => wait({ banco: 78262133, arquivos: 3809462, arquivos_n: 50 }),
       salvaMensagem: (chave, texto) => { ME[chave] = { chave, texto, atualizado_em: new Date().toISOString(), atualizado_por: 'previa@exemplo.com' }; return wait([{ ...ME[chave] }]); },
       salvaMinha: (chave, titulo, texto) => { ME[chave] = { chave, titulo, texto, atualizado_em: new Date().toISOString() }; return wait([{ ...ME[chave] }]); },
       apagaMensagem: chave => { delete ME[chave]; return wait(null); },
