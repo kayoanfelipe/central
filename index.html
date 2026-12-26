@@ -341,7 +341,7 @@
   .aact { display: flex; gap: 6px; flex: none; }
   .abtn { appearance: none; cursor: pointer; text-decoration: none; border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 30px; padding: 8px 13px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
   .abtn.pri { background: var(--dark); border-color: var(--dark); color: var(--on-dark); }
-  @media (max-width: 560px) { .arow { flex-direction: column; align-items: stretch; } .aact { justify-content: flex-end; } }
+  @media (max-width: 560px) { .arow { flex-direction: column; align-items: stretch; } .aact { justify-content: flex-end; flex-wrap: wrap; } }
   .aprox { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
   .aprox .late { color: var(--error); font-weight: 500; }
   .areg { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; margin-top: 10px; }
@@ -1257,6 +1257,31 @@
       <div class="kconf" id="k-conf" hidden></div>
     </form>
     <div id="k-res" style="margin-top:14px"></div>
+  </div>
+</aside>
+
+<aside class="sheet" id="nmsheet" aria-hidden="true">
+  <div class="head">
+    <div><h3>Novo membro</h3><div class="since" id="nm-sub"></div></div>
+    <button class="x close" aria-label="Fechar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="body">
+    <form id="nmform" novalidate autocomplete="off">
+      <div class="kseg" style="margin-top:6px"><label><input type="radio" name="quem" value="membro" checked> Membro</label><label><input type="radio" name="quem" value="convidado"> Convidado (3 meses)</label></div>
+      <div class="fields" style="margin-top:14px">
+        <label class="fld" style="grid-column:1/-1"><span>Nome</span><input name="nome" maxlength="120"></label>
+        <label class="fld"><span>WhatsApp (opcional)</span><input name="tel" inputmode="tel" maxlength="40"></label>
+        <label class="fld"><span>E-mail (opcional)</span><input name="email" type="email" maxlength="160"></label>
+      </div>
+      <div class="fields" id="nm-conv" hidden style="margin-top:10px">
+        <label class="fld"><span>Quem convidou</span><select name="por" class="sel"></select></label>
+        <label class="fld"><span>Início dos 3 meses</span><input name="inicio" type="date"></label>
+      </div>
+      <div class="venc" id="nm-txt" style="text-wrap:balance"></div>
+      <div class="msg" id="nm-erro"></div>
+      <button class="btn" id="nm-ok" style="width:100%;margin-top:8px"></button>
+    </form>
+    <div id="nm-res"></div>
   </div>
 </aside>
 
@@ -2643,7 +2668,8 @@
   const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), aniv: IC('<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3.5 10h17M12 10v10M12 10C10 6 6 5.5 6.5 8c.3 1.5 3 2 5.5 2zM12 10c2-4 6-4.5 5.5-2-.3 1.5-3 2-5.5 2z"/>'), contratos: IC_DOC };
   function marcaSel() { document.querySelectorAll('#mgrid .mrow').forEach(r => r.classList.toggle('sel', r.dataset.id === memId)); }
   function renderMembros() {
-    $('#mfilter').innerHTML = MQUEM.map(([k, l]) => `<button class="${mfiltro === k ? 'cur' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}">${k === 'ex' ? 'Ex-membros' : l}${k === 'convidado' && convitesM.some(c => c.status === 'ativo') ? ` <span class="n">${convitesM.filter(c => c.status === 'ativo').length}</span>` : ''}</button>`).join('');
+    const nConv = convitesM.filter(c => c.status === 'ativo').length + fichasSemConvite().length;
+    $('#mfilter').innerHTML = MQUEM.map(([k, l]) => `<button class="${mfiltro === k ? 'cur' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}">${k === 'ex' ? 'Ex-membros' : l}${k === 'convidado' && nConv ? ` <span class="n">${nConv}</span>` : ''}</button>`).join('');
     $('#mfazer').innerHTML = MFAZER.filter(([k]) => contaFiltro(k) > 0 || mfiltro === k).map(([k, l]) => `<button class="mlist${mfiltro === k ? ' cur' : ''}${filaAtrasada(k) ? ' warn' : ''}" data-f="${k}" aria-pressed="${mfiltro === k}"${filaAtrasada(k) ? ` aria-label="${l}: ${contaFiltro(k)}, com atraso" title="Tem item atrasado"` : ''}><span class="ic">${MICONE[k]}</span><span class="n">${contaFiltro(k)}</span><span class="l">${l}</span></button>`).join('');
     $('#mgrid').classList.remove('mlv');
     const termos = norm(mbusca).split(/\s+/).filter(Boolean);
@@ -3185,10 +3211,74 @@
     try { await db.delConexao(id); conexoes = conexoes.filter(x => x.id !== id); renderConexoes(byId(memId)); renderMembros(); }
     catch (e) { fail(e, 'Não foi possível tirar'); }
   }
-  $('#m-novo').addEventListener('click', async () => {
-    const nome = (prompt('Nome do novo membro') || '').trim(); if (nome.length < 2) return;
-    try { const m = await db.addMembro({ nome, status: 'ativo', ...PLANO_NOVO, entrada: hojeISO(), vencimento: somaMeses(hojeISO(), 12) }); membros.push(m); renderAll(); openMembro(m.id); }
-    catch (e) { fail(e, 'Não foi possível criar'); }
+  /* Novo membro (26/12/2026): membro de um ano ou convidado de 3 meses. A curadoria agora é no app, então o convidado
+     é cadastrado à mão: sai com a ficha, os 3 meses contando e o link dos termos, ligado à ficha. */
+  const mesmoNome = (a, b) => { const x = n => norm(n).replace(/\s+/g, ' ').trim(); return !!x(a) && x(a) === x(b); };
+  const termosOk = k => ['aceito', 'pago'].includes(k.status);
+  // O que toda ficha de convidado tem: 3 meses a partir do início, sem renovação e sem direito de convidar.
+  const camposConvidado = (ini, quem, k) => {
+    const fim = somaMeses(ini, 3);
+    return { status: 'convidado', plano: `Convidado (3 meses) · convite de ${quem}${k ? ` (termos ${k.numero})` : ''}`.slice(0, 120), entrada: ini, vencimento: fim, valor_renovacao: null, ltv: null, pode_convidar: false,
+      pagamentos: `- ${dataBR(ini)} · ${k ? `termos de convidado ${k.numero} ${termosOk(k) ? 'aceitos' : 'enviados'}` : 'convidado'} · sem pagamento · até ${dataBR(fim)}` };
+  };
+  async function criarFichaConvidado(k, x = {}) {
+    const d = k.dados || {};
+    const m = await db.addMembro({ nome: k.nome, email: x.email || (d.email || '').toLowerCase() || null, telefone: x.telefone || d.tel || k.telefone || null, ...camposConvidado(k.inicio || hojeISO(), k.convidado_por_nome || 'membro', k) });
+    membros.push(m);
+    await db.patchContrato(k.id, { membro_id: m.id }); k.membro_id = m.id;
+    return m;
+  }
+  function nmMostra() {
+    const f = $('#nmform'), cv = f.quem.value === 'convidado';
+    $('#nm-conv').hidden = !cv; $('#nm-ok').textContent = cv ? 'Cadastrar e gerar os termos' : 'Cadastrar';
+    $('#nm-txt').textContent = !cv ? `Um ano no grupo, até ${dataBR(somaMeses(hojeISO(), 12))}. A renovação sai com o valor padrão, e dá para mudar na ficha.`
+      : f.inicio.value ? `Fica no grupo até ${dataBR(somaMeses(f.inicio.value, 3))}, sem pagamento. Em seguida, você copia o link dos termos.` : '';
+  }
+  $('#m-novo').addEventListener('click', () => {
+    close(); const f = $('#nmform'); f.reset(); f.hidden = false; $('#nm-ok').disabled = false; $('#nm-erro').textContent = ''; $('#nm-res').innerHTML = ''; $('#nm-sub').textContent = '';
+    document.querySelectorAll('#nmform .bad').forEach(x => x.classList.remove('bad'));
+    const l = membros.filter(m => ['ativo', 'veterano', 'fundador'].includes(m.status)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), fund = l.find(m => m.status === 'fundador' && /^kayoan/i.test(m.nome)) || l.find(m => m.status === 'fundador');
+    f.por.innerHTML = '<option value="">Escolha</option>' + l.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('');
+    f.por.value = fund ? fund.id : ''; f.inicio.value = hojeISO(); f.quem.value = mfiltro === 'convidado' ? 'convidado' : 'membro';
+    nmMostra(); sheetOn($('#nmsheet')); $('#nmsheet .body').scrollTop = 0; setTimeout(() => f.nome.focus(), 60);
+  });
+  $('#nmform').addEventListener('input', nmMostra);
+  $('#nmform').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = $('#nmform'), cv = f.quem.value === 'convidado', b = $('#nm-ok'), erro = $('#nm-erro'); if (b.disabled) return;
+    const nome = f.nome.value.trim().replace(/\s+/g, ' '), telefone = f.tel.value.trim() || null, email = f.email.value.trim().toLowerCase() || null;
+    erro.textContent = ''; document.querySelectorAll('#nmform .bad').forEach(x => x.classList.remove('bad'));
+    const falta = [nome.length < 2 && 'nome', cv && !f.por.value && 'por', cv && !f.inicio.value && 'inicio'].filter(Boolean);
+    if (falta.length) { falta.forEach(k => f[k].classList.add('bad')); f[falta[0]].focus(); erro.textContent = 'Preencha os campos marcados.'; return; }
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) { f.email.classList.add('bad'); f.email.focus(); erro.textContent = 'Confira o e-mail.'; return; }
+    const ja = membros.find(m => mesmoNome(m.nome, nome));
+    if (ja) { erro.innerHTML = `${esc(ja.nome)} já tem ficha (${esc(STATUS[ja.status] || '')}). <a href="#" data-nmabrir="${ja.id}">Abrir a ficha</a>`; return; }
+    b.disabled = true;
+    try {
+      if (!cv) {
+        const m = await db.addMembro({ nome, telefone, email, status: 'ativo', ...PLANO_NOVO, entrada: hojeISO(), vencimento: somaMeses(hojeISO(), 12) });
+        membros.push(m); renderAll(); openMembro(m.id); toast('Membro cadastrado'); return;
+      }
+      // Termos já gerados com esse nome e sem ficha: a ficha fica ligada a eles, sem gerar outro link.
+      let k = contratos.find(x => x.publico === 'convidado' && x.status !== 'cancelado' && !(x.membro_id && byId(x.membro_id)) && mesmoNome(x.nome, nome));
+      const antes = !!k;
+      if (!k) {
+        const quem = byId(f.por.value), p = { publico: 'convidado', tipo: 'convidado', modo: 'membro', convidado_por: f.por.value, convidado_por_nome: quem ? quem.nome : '', inicio: f.inicio.value, nome, telefone: telefone || '' };
+        const r = await db.criarContrato(p); await recarregaContratos();
+        k = contratos.find(x => x.id === r.id) || { ...p, ...r };
+      }
+      const m = await criarFichaConvidado(k, { telefone, email });
+      renderAll(); f.hidden = true; $('#nm-sub').textContent = `${m.nome} fica no grupo até ${dataBR(m.vencimento)}.`;
+      $('#nm-res').innerHTML = `<div class="lk-msg" style="margin-top:6px"><div class="lk-k">${antes ? 'Termos que já existiam' : 'Link dos termos'} (${esc(k.numero)}${termosOk(k) ? ', aceitos' : ''})</div><div class="lk-txt">${esc(CONTRATO_URL + k.token)}</div>
+        <div class="lk-acts">${termosOk(k) ? '' : `<button class="lk-btn lk-btn2" type="button" data-nmlink="${k.id}">Copiar link</button><button class="abtn" type="button" data-nmmsg="${k.id}">Copiar mensagem</button>`}<button class="abtn" type="button" data-nmabrir="${m.id}">Abrir a ficha</button></div></div>`;
+      toast('Convidado cadastrado');
+    } catch (err) { erro.textContent = err.message === 'auth' ? 'Entre de novo.' : msgErro(err); b.disabled = false; }
+  });
+  $('#nmsheet').addEventListener('click', e => {
+    const t = e.target.closest('[data-nmabrir],[data-nmlink],[data-nmmsg]'); if (!t) return; e.preventDefault();
+    if (t.dataset.nmabrir) { openMembro(t.dataset.nmabrir); return; }
+    const k = contratos.find(x => x.id === (t.dataset.nmlink || t.dataset.nmmsg)); if (!k) return;
+    if (t.dataset.nmlink) copia(CONTRATO_URL + k.token); else copia(msgContrato(k), 'Mensagem copiada');
   });
   $('#m-del').addEventListener('click', async () => {
     const m = byId(memId); if (!m) return;
@@ -4139,7 +4229,7 @@
         ${(() => { const s = kSchedule(k); return !comFicha && s && !s.vista && !s.plano && (s.semFech || s.pagas <= 1) ? `<button class="abtn" data-kprim="${k.id}" title="${s.semFech ? 'Volta a contar a 1ª parcela como paga no aceite' : 'Para quem deu uma entrada à parte: as 12 parcelas começam no próximo pagamento'}">${s.semFech ? '1ª parcela foi no fechamento' : '1ª parcela não foi no fechamento'}</button>` : ''; })()}
         ${k.status === 'aceito' && k.publico !== 'convidado' ? `<button class="abtn pri" data-kpago="${k.id}">Marcar pago</button>` : ''}
         ${['aceito', 'pago'].includes(k.status) ? `<a class="abtn" href="${(k.publico === 'patrocinio' ? CONTRATO_URL_P : CONTRATO_URL) + k.token}" target="_blank" rel="noopener" title="Abre o contrato aceito, com o botão Baixar PDF">Ver e baixar PDF</a>` : ''}
-        ${['aceito', 'pago'].includes(k.status) && !k.membro_id && !['patrocinio', 'convidado'].includes(k.publico) ? `<button class="abtn" data-kficha="${k.id}">Criar ficha</button>` : ''}
+        ${!k.membro_id && (k.publico === 'convidado' ? k.status !== 'cancelado' : ['aceito', 'pago'].includes(k.status) && k.publico !== 'patrocinio') ? `<button class="abtn" data-kficha="${k.id}">Criar ficha</button>` : ''}
         ${['enviado', 'preenchido'].includes(k.status) ? `<button class="abtn" data-kcancel="${k.id}" title="Cancela o link">Cancelar</button>` : ''}
       </span></div>`;
   }
@@ -4179,6 +4269,11 @@
     const m = membros.find(x => x.status === 'convidado' && norm(x.nome).replace(/\s+/g, ' ').trim() === nm);
     return m ? m.id : null;
   }
+  // Fichas de convidado sem convite ativo ligado: quem foi cadastrado à mão, em Novo membro.
+  function fichasSemConvite() {
+    const comConvite = new Set(convitesM.filter(c => c.status === 'ativo').map(fichaDoConvidado).filter(Boolean));
+    return membros.filter(m => m.status === 'convidado' && !comConvite.has(m.id));
+  }
   const somaMeses = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); };
   // Ações depois da curadoria: liberar os 3 meses, encerrar e dar +3 meses para quem convidou (convite_membro_bonus).
   const cmBotoes = c => (c.status === 'aprovado' ? `<button class="abtn pri" data-cmlib="${c.id}">Liberar acesso</button>` : '')
@@ -4213,20 +4308,25 @@
     // e encerrados ficam na aplicação e na janela Convites da ficha de quem convidou.
     const l = convitesM.filter(c => c.status === 'ativo' && bate(c)).sort((a, b) => (a.fim || '9') < (b.fim || '9') ? -1 : 1);
     const dFim = c => diasAte(c.fim);
-    const comConvite = new Set(convitesM.filter(c => c.status === 'ativo').map(fichaDoConvidado).filter(Boolean));
-    const antigos = membros.filter(m => m.status === 'convidado' && !comConvite.has(m.id) && (!termos.length || termos.every(t => norm(m.nome).includes(t))));
+    const antigos = fichasSemConvite().filter(m => (!termos.length || termos.every(t => norm(m.nome).includes(t))));
     const n = l.length + antigos.length;
     $('#mcount').textContent = `${n} ${n === 1 ? 'convidado no grupo' : 'convidados no grupo'}`;
+    const prazo = (d, ini, fim) => `<span class="${d < 0 ? 'late' : ''}">${d < 0 ? `Terminou há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'Termina hoje' : `Termina em ${d} ${d === 1 ? 'dia' : 'dias'}`}</span> · ${ini ? `de ${dataBR(ini)} a` : 'até'} ${dataBR(fim)}`;
+    const linhaFicha = m => {
+      const k = contratosDe(m.id).find(y => y.publico === 'convidado'), wa = waLink(m.telefone), ok = k && termosOk(k);
+      const quem = (k && k.convidado_por_nome) || (/convite de (.+?)(?: \(termos|$)/.exec(m.plano || '') || [])[1] || '';
+      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${[quem ? 'Convidado por ' + esc(quem) : '', m.vencimento ? prazo(diasAte(m.vencimento), m.entrada, m.vencimento) : '', ok ? 'termos aceitos' : k ? 'falta aceitar os termos' : 'sem termos'].filter(Boolean).join(' · ')}</span></button>
+        <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${k && !ok ? `<button class="abtn" data-kcopy="${k.id}">Copiar mensagem</button>` : ''}</span></div>`;
+    };
     const linha = c => {
       const a = aplDoConvite(c), wa = a ? waLink(a.whatsapp) : '', d = dFim(c);
-      const sit = c.status === 'ativo' && c.fim ? `<span class="${d < 0 ? 'late' : ''}">${d < 0 ? `Terminou há ${-d} ${-d === 1 ? 'dia' : 'dias'}` : d === 0 ? 'Termina hoje' : `Termina em ${d} ${d === 1 ? 'dia' : 'dias'}`}</span> · de ${dataBR(c.inicio)} a ${dataBR(c.fim)}` : (CMST[c.status] || c.status) + (c.aberturas && ['gerado', 'aberto'].includes(c.status) ? ` · aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}` : '');
+      const sit = c.status === 'ativo' && c.fim ? prazo(d, c.inicio, c.fim) : (CMST[c.status] || c.status) + (c.aberturas && ['gerado', 'aberto'].includes(c.status) ? ` · aberto ${c.aberturas} ${c.aberturas === 1 ? 'vez' : 'vezes'}` : '');
       // Clicar no nome abre a ficha do convidado (28/11/2026). Sem ficha ainda, abre a aplicação dele; sem aplicação, a ficha de quem convidou (onde está o link).
       const fid = fichaDoConvidado(c), alvo = fid ? `data-open="${fid}"` : a ? `data-apl="${a.id}"` : `data-open="${c.membro_id}"`;
       return `<div class="arow"><button class="anm" ${alvo}><b>${esc(convidadoNome(c) || c.para || 'Convite ainda sem convidado')}</b><span>Convidado por ${esc(c.membro_nome)}${c.onde ? ' · ' + esc(c.onde) : ''} · ${sit}${c.bonus_em ? ' · +3 meses já dados' : ''}</span></button>
         <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${cmBotoes(c)}</span></div>`;
     };
-    $('#mgrid').innerHTML = n ? l.map(linha).join('')
-      + antigos.map(m => `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${esc(venceTxt(m) || 'Convidado')}</span></button></div>`).join('')
+    $('#mgrid').innerHTML = n ? [...l.map(c => [c.fim, linha(c)]), ...antigos.map(m => [m.vencimento, linhaFicha(m)])].sort((a, b) => (a[0] || '9') < (b[0] || '9') ? -1 : 1).map(x => x[1]).join('')
       : '<div class="empty" style="grid-column:1/-1">Nenhum convidado no grupo agora.</div>';
   }
   // Etapa de cada link, para organizar os links do fundador (que gera muitos, em eventos) em blocos.
@@ -4449,9 +4549,7 @@
       const cvm = ehConvidado(r) ? convitesM.find(c => c.id === r.convite_membro_id) : null;
       if (ehConvidado(r)) {
         const ini = (k && k.publico === 'convidado' && k.inicio) || hojeISO(), fim = somaMeses(ini, 3);
-        Object.assign(b, { status: 'convidado', plano: `Convidado (3 meses) · convite de ${quemConvidou(r)}${k && k.publico === 'convidado' ? ` (termos ${k.numero})` : ''}`,
-          entrada: ini, vencimento: fim, valor_renovacao: null, ltv: null, pode_convidar: false,
-          pagamentos: `- ${dataBR(ini)} · ${k && k.publico === 'convidado' ? `termos de convidado ${k.numero} ${['aceito', 'pago'].includes(k.status) ? 'aceitos' : 'enviados'}` : 'convidado'} · sem pagamento · até ${dataBR(fim)}` });
+        Object.assign(b, camposConvidado(ini, quemConvidou(r), k && k.publico === 'convidado' ? k : null));
         if (cvm && ['aplicado', 'aprovado'].includes(cvm.status)) { await db.patchConvite(cvm.id, { status: 'ativo', inicio: ini, fim }); Object.assign(cvm, { status: 'ativo', inicio: ini, fim }); }
       } else if (k) {
         Object.assign(b, { plano: kPlano(k), valor_renovacao: k.moeda === 'USD' ? null : Number(k.renovacao), vencimento: kVenc(k), entrada: kDiaPago(k),
@@ -4472,7 +4570,13 @@
   async function fichaDoContrato(k) {
     const r = apls.find(a => !(a.membro_id && byId(a.membro_id)) && contratoDaApl(a) === k);
     if (r) return cadastrarMembroDaApl(r);
-    try { await criarFichaDoContrato(k); } catch (e) { fail(e, 'Não foi possível criar a ficha'); }
+    try {
+      if (k.publico === 'convidado') {
+        const ja = membros.find(m => mesmoNome(m.nome, k.nome));
+        if (ja) { if (!confirm(`Já existe a ficha de ${ja.nome}. Ligar os termos ${k.numero} a ela?`)) return; await db.patchContrato(k.id, { membro_id: ja.id }); k.membro_id = ja.id; toast('Termos ligados à ficha'); openMembro(ja.id); }
+        else { const m = await criarFichaConvidado(k); toast(`Ficha de convidado criada, até ${dataBR(m.vencimento)}`); openMembro(m.id); }
+      } else await criarFichaDoContrato(k);
+    } catch (e) { fail(e, 'Não foi possível criar a ficha'); }
     renderAll();
   }
   async function criarFichaDoContrato(k) {
@@ -4705,6 +4809,7 @@
       for (const a of ant) { try { await db.patchContrato(a.id, { status: 'cancelado' }); } catch (e2) { toast(`Não deu para cancelar o ${a.numero}. Cancele na lista.`); } }
       await recarregaContratos();
       const k = contratos.find(x => x.id === r.id) || { ...r, nome: adm ? p.dados.nome : p.nome, modo: p.modo };
+      if (p.publico === 'convidado' && p.membro_id) { await db.patchContrato(k.id, { membro_id: p.membro_id }); k.membro_id = p.membro_id; }
       $('#k-res').innerHTML = `<div class="lk-msg"><div class="lk-k">Mensagem para ${esc(String(k.nome).split(' ')[0])} (${k.publico === 'convidado' ? 'termos' : 'contrato'} ${esc(r.numero)})</div><div class="lk-txt">${esc(msgContrato(k))}</div>
         <button class="lk-btn lk-btn2" type="button" data-kmsg="${k.id}">Copiar mensagem</button> <a class="abtn" style="margin-left:6px" href="${CONTRATO_URL + r.token}" target="_blank" rel="noopener">Abrir como o membro vê</a></div>`;
       $('#k-res').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4781,7 +4886,7 @@
       { id: 'pa2', created_at: ago(12), updated_at: ago(3), marca: 'Charutaria Norte', razao_social: null, cnpj: null, contato_nome: 'Paulo', contato_whats: '(48) 97777-2222', contato_email: null, cota_interesse: 'apoiador', segmento: 'Bebida e charuto', status: 'negociando', inicio: null, nota: null },
       { id: 'pa3', created_at: ago(5), updated_at: ago(5), marca: 'CloudFunil', razao_social: null, cnpj: null, contato_nome: 'Marcos', contato_whats: null, contato_email: 'marcos@exemplo.com', cota_interesse: 'principal', segmento: 'SaaS', status: 'prospeccao', inicio: null, nota: 'Viu o site de parceiros. Retomar em dezembro.' },
     ];
-    const J = [{"fase": "antes", "ordem": 1, "titulo": "Aplicação", "descricao": "Quiz em aplicar.ogrupo.com.br. Recusa faturamento abaixo de 6 dígitos. O lead entra no painel.", "responsavel": "Automático", "ferramentas": "Quiz, Painel", "status": "ok", "contador": "apl_nova"}, {"fase": "antes", "ordem": 2, "titulo": "Curadoria", "descricao": "O Kayoan avalia o perfil e confirma com membros que a pessoa é confiável. Para entrar, precisa conhecer alguém lá dentro.", "responsavel": "Kayoan", "ferramentas": "Painel, WhatsApp", "status": "aberto", "contador": "apl_conversa"}, {"fase": "antes", "ordem": 3, "titulo": "Convite", "descricao": "Arte do convite e link da página de apresentação pelo WhatsApp. A página mostra tudo o que o grupo entrega. O valor, R$ 12 mil por ano, e o pagamento são combinados na call.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Página de apresentação", "status": "fazendo", "contador": null}, {"fase": "antes", "ordem": 4, "titulo": "Call", "descricao": "A pessoa marca 30 minutos no Cal.com pela própria página. A call serve para validar.", "responsavel": "Kayoan", "ferramentas": "Cal.com", "status": "ok", "contador": "apl_call"}, {"fase": "antes", "ordem": 5, "titulo": "Contrato e pagamento", "descricao": "Contrato pelo link (contrato.ogrupo.com.br), com o meio e as condições combinados na call: Pix, link de pagamento, cripto, Payoneer ou LootRush. Arrependimento em 7 dias.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Central, Contrato", "status": "aberto", "contador": "apl_aprovado"}, {"fase": "durante", "ordem": 6, "titulo": "Primeiro dia", "descricao": "Acesso ao app e apresentação no grupo como membro novo. Já começa a ativação: marcar um encontro com ele na região e conectar com alguns membros da cidade.", "responsavel": "Kayoan", "ferramentas": "App", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 7, "titulo": "Primeiro mês", "descricao": "Um encontro com quem faz sentido para o novo membro.", "responsavel": "Kayoan", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 8, "titulo": "Rotina", "descricao": "Encontros mensais regionais (mesa de até 6 pessoas), The House 2 vezes por ano, podcast, acompanhamento a cada 3 meses. Na The House, o ingresso é à parte.", "responsavel": "Kayoan e Amanda", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": "membros_ativos"}, {"fase": "durante", "ordem": 9, "titulo": "Cobrança", "descricao": "Só o que foi combinado na call: à vista ou parcelado. A Amanda acompanha quem atrasa e marca pago na central.", "responsavel": "Amanda", "ferramentas": "Central", "status": "aberto", "contador": null}, {"fase": "depois", "ordem": 10, "titulo": "Seu ano no The Group", "descricao": "Envio 60 dias antes do fim do contrato. Formato em aberto.", "responsavel": "Kayoan", "ferramentas": "WhatsApp", "status": "aberto", "contador": "vence_60"}, {"fase": "depois", "ordem": 11, "titulo": "Renovação", "descricao": "R$ 12 mil por ano, com o pagamento combinado na conversa. Aviso de saída 30 dias antes.", "responsavel": "Kayoan e Amanda", "ferramentas": "WhatsApp, Contrato", "status": "aberto", "contador": "renovar"}, {"fase": "depois", "ordem": 12, "titulo": "Saída", "descricao": "Vira ex-membro na central e é desativado no app.", "responsavel": "Kayoan", "ferramentas": "Central, App", "status": "ok", "contador": "ex_membros"}].concat([['antes', 'Gerar o convite', 'O Kayoan gera o convite no card do membro, a cada 3 meses por membro.', 'Kayoan', 'Central, WhatsApp'], ['antes', 'Aplicação do convidado', 'Aplica pelo quiz com o token; chega marcada "Convidado por Fulano".', 'Automático', 'Quiz, Central'], ['durante', 'Os 3 meses', 'Até 3 encontros regionais, um por mês.', 'Kayoan e Amanda', 'App, WhatsApp'], ['depois', 'Conversa e cobrança para virar membro', 'Uns 15 dias antes do fim, proposta de R$ 12 mil por ano com pagamento combinado na call.', 'Kayoan', 'WhatsApp, Contrato'], ['depois', 'Fim dos 3 meses', 'Vira membro (quem convidou ganha +3 meses) ou sai.', 'Kayoan', 'Central, App']].map(([fase, titulo, descricao, responsavel, ferramentas], n) => ({ jornada: 'convidado', fase, ordem: 101 + n, titulo, descricao, responsavel, ferramentas, status: 'aberto', contador: null }))).map((e, n) => ({ id: 'j' + n, created_at: ago(30), updated_at: ago(30), ajustar: null, atualizado_por: null, ...e }));
+    const J = [{"fase": "antes", "ordem": 1, "titulo": "Aplicação", "descricao": "Quiz em aplicar.ogrupo.com.br. Recusa faturamento abaixo de 6 dígitos. O lead entra no painel.", "responsavel": "Automático", "ferramentas": "Quiz, Painel", "status": "ok", "contador": "apl_nova"}, {"fase": "antes", "ordem": 2, "titulo": "Curadoria", "descricao": "O Kayoan avalia o perfil e confirma com membros que a pessoa é confiável. Para entrar, precisa conhecer alguém lá dentro.", "responsavel": "Kayoan", "ferramentas": "Painel, WhatsApp", "status": "aberto", "contador": "apl_conversa"}, {"fase": "antes", "ordem": 3, "titulo": "Convite", "descricao": "Arte do convite e link da página de apresentação pelo WhatsApp. A página mostra tudo o que o grupo entrega. O valor, R$ 12 mil por ano, e o pagamento são combinados na call.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Página de apresentação", "status": "fazendo", "contador": null}, {"fase": "antes", "ordem": 4, "titulo": "Call", "descricao": "A pessoa marca 30 minutos no Cal.com pela própria página. A call serve para validar.", "responsavel": "Kayoan", "ferramentas": "Cal.com", "status": "ok", "contador": "apl_call"}, {"fase": "antes", "ordem": 5, "titulo": "Contrato e pagamento", "descricao": "Contrato pelo link (contrato.ogrupo.com.br), com o meio e as condições combinados na call: Pix, link de pagamento, cripto, Payoneer ou LootRush. Arrependimento em 7 dias.", "responsavel": "Kayoan", "ferramentas": "WhatsApp, Central, Contrato", "status": "aberto", "contador": "apl_aprovado"}, {"fase": "durante", "ordem": 6, "titulo": "Primeiro dia", "descricao": "Acesso ao app. A chegada não é anunciada. Já começa a ativação: marcar um encontro com ele na região e conectar com alguns membros da cidade.", "responsavel": "Kayoan", "ferramentas": "App", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 7, "titulo": "Primeiro mês", "descricao": "Um encontro com quem faz sentido para o novo membro.", "responsavel": "Kayoan", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": null}, {"fase": "durante", "ordem": 8, "titulo": "Rotina", "descricao": "Encontros mensais regionais (mesa de até 6 pessoas), The House 2 vezes por ano, podcast, acompanhamento a cada 3 meses. Na The House, o ingresso é à parte.", "responsavel": "Kayoan e Amanda", "ferramentas": "App, WhatsApp", "status": "aberto", "contador": "membros_ativos"}, {"fase": "durante", "ordem": 9, "titulo": "Cobrança", "descricao": "Só o que foi combinado na call: à vista ou parcelado. A Amanda acompanha quem atrasa e marca pago na central.", "responsavel": "Amanda", "ferramentas": "Central", "status": "aberto", "contador": null}, {"fase": "depois", "ordem": 11, "titulo": "Renovação", "descricao": "R$ 12 mil por ano, com o pagamento combinado na conversa. Aviso de saída 30 dias antes.", "responsavel": "Kayoan e Amanda", "ferramentas": "WhatsApp, Contrato", "status": "aberto", "contador": "renovar"}, {"fase": "depois", "ordem": 12, "titulo": "Saída", "descricao": "Vira ex-membro na central e é desativado no app.", "responsavel": "Kayoan", "ferramentas": "Central, App", "status": "ok", "contador": "ex_membros"}].concat([['antes', 'Gerar o convite', 'O Kayoan gera o convite no card do membro, a cada 3 meses por membro.', 'Kayoan', 'Central, WhatsApp'], ['antes', 'Aplicação do convidado', 'Aplica pelo quiz com o token; chega marcada "Convidado por Fulano".', 'Automático', 'Quiz, Central'], ['durante', 'Os 3 meses', 'Até 3 encontros regionais, um por mês.', 'Kayoan e Amanda', 'App, WhatsApp'], ['depois', 'Conversa e cobrança para virar membro', 'Uns 15 dias antes do fim, proposta de R$ 12 mil por ano com pagamento combinado na call.', 'Kayoan', 'WhatsApp, Contrato'], ['depois', 'Fim dos 3 meses', 'Vira membro (quem convidou ganha +3 meses) ou sai.', 'Kayoan', 'Central, App']].map(([fase, titulo, descricao, responsavel, ferramentas], n) => ({ jornada: 'convidado', fase, ordem: 101 + n, titulo, descricao, responsavel, ferramentas, status: 'aberto', contador: null }))).map((e, n) => ({ id: 'j' + n, created_at: ago(30), updated_at: ago(30), ajustar: null, atualizado_por: null, ...e }));
     const carregaCofre = () => cofre || (cofre = fetch('/membros.json').then(r => r.ok ? r.json() : { membros: [] }).catch(() => ({ membros: [] })).then(d => {
       M = d.membros.map(({ conexoes, ...m }) => m); RR = d.revisoes || [];
       // Na prévia: mesmas regras da migração 35 (entrada tirada dos pagamentos e começo espalhado em 30 dias).
