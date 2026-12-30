@@ -3893,10 +3893,10 @@
   const fichaFaltam = () => fichaL.map(f => ({ f, m: byId(f.membro_id) })).filter(x => x.m && atual(x.m) && !fichaDe(x.m));
   function renderFichasFaltam(termos) {
     const todos = fichaFaltam().sort((a, b) => a.m.nome.localeCompare(b.m.nome, 'pt-BR')), l = todos.filter(x => !termos.length || termos.every(t => norm(x.m.nome).includes(t)));
-    const lig = emailsL.includes('email-ficha'), fora = x => !(x.m.email || '').trim() || x.f.recusado;
+    const lig = emailsL.includes('email-ficha'), fora = x => !x.f.proximo;
     $('#mcount').textContent = `Quem ainda não preencheu a ficha · ${lig ? 'o e-mail sai sozinho às 15h, a cada 7 dias, até a pessoa preencher' : 'o e-mail que lembra a cada 7 dias está desligado'}`;
     const linha = ({ f, m }) => { const wa = waLink(m.telefone), env = f.enviados ? `${f.enviados} ${f.enviados === 1 ? 'e-mail' : 'e-mails'}, o último em ${anivDia(f.ultimo)}` : lig ? 'nenhum e-mail ainda' : '';
-      const falta = faltaTxt(m) || 'faltam só as preferências', txt = [falta[0].toUpperCase() + falta.slice(1), f.recusado ? 'o endereço de e-mail foi recusado' : env].filter(Boolean).join(' · ');
+      const falta = faltaTxt(m) || 'faltam só as preferências', txt = [falta[0].toUpperCase() + falta.slice(1), f.recusado ? 'o endereço de e-mail foi recusado' : !f.proximo && (m.email || '').trim() ? 'o e-mail está escrito errado na ficha' : env].filter(Boolean).join(' · ');
       return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${esc(txt)}</span></button>
         <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="abtn pri" data-flinkm="${m.id}">Copiar link</button></span></div>`; };
     const g = [['Sem e-mail que funcione', l.filter(fora)], ['Já receberam quatro e-mails ou mais', l.filter(x => !fora(x) && x.f.enviados >= 4)], ['Ainda não preencheram', l.filter(x => !fora(x) && x.f.enviados < 4)]].filter(x => x[1].length);
@@ -4705,7 +4705,7 @@
       emailsFila: () => wait([{ nome: 'Carla Exemplo', estado: 'enviado', criado_em: ago(2), enviado_em: ago(2) }]),
       emailsLigados: () => wait(['lembrete-mensagens', ...(new URLSearchParams(location.search).has('ligado') ? ['email-ficha', 'email-aniversario'] : [])]),
       fichaLembretes: async () => { await carregaCofre(); const h = hojeISO(), l = new URLSearchParams(location.search).has('ligado');
-        return M.filter(m => m.status !== 'removido' && !(m.status === 'convidado' && m.vencimento && m.vencimento < h) && !FI.some(f => f.membro_id === m.id && f.respondido_em)).map((m, i) => { const n = l ? [1, 2, 2, 3, 4, 5, 1][i % 7] : 0, u = n ? maisDias(h, -(i % 7)) : null; return { membro_id: m.id, enviados: n, ultimo: u, recusado: l && i === 9, proximo: m.email ? (u ? maisDias(u, 7) : h) : null }; }); },
+        return M.filter(m => m.status !== 'removido' && !(m.status === 'convidado' && m.vencimento && m.vencimento < h) && !FI.some(f => f.membro_id === m.id && f.respondido_em)).map((m, i) => { const n = l ? [1, 2, 2, 3, 4, 5, 1][i % 7] : 0, u = n ? maisDias(h, -(i % 7)) : null; return { membro_id: m.id, enviados: n, ultimo: u, recusado: l && i === 9, proximo: m.email && !(l && i === 9) && i !== 12 ? (u ? maisDias(u, 7) : h) : null }; }); },
       // Números de exemplo da prévia.
       metricas: p => {
         const k = { 1: 1 / 7, 7: 1, 30: 4.2 }[p], r = x => Math.round(x * k);
