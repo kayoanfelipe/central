@@ -3322,7 +3322,8 @@
   }
   // Lembrete da ficha: quantos faltam e quando sai o próximo. Os nomes ficam em Membros › Fichas.
   function emFicha() {
-    const l = fichaFaltam(), prox = l.filter(x => x.f.proximo).sort((a, b) => a.f.proximo < b.f.proximo ? -1 : 1), n = prox.length ? prox.filter(x => x.f.proximo === prox[0].f.proximo).length : 0, fora = l.filter(x => !x.f.proximo).length;
+    // Depois das 15h20 os envios de hoje já acabaram: o que ainda aparece para hoje sai amanhã.
+    const h = hojeISO(), passou = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false }).slice(0, 5) > '15:20', l = fichaFaltam().map(x => passou && x.f.proximo && x.f.proximo <= h ? { ...x, f: { ...x.f, proximo: maisDias(h, 1) } } : x), prox = l.filter(x => x.f.proximo).sort((a, b) => a.f.proximo < b.f.proximo ? -1 : 1), n = prox.length ? prox.filter(x => x.f.proximo === prox[0].f.proximo).length : 0, fora = l.filter(x => !x.f.proximo).length;
     return [['Sequência', 'Quatro e-mails. Depois do quarto, volta ao segundo, até a pessoa preencher. Quem já tem o endereço no cadastro não recebe o segundo'], ['Faltam preencher', `${l.length} ${l.length === 1 ? 'pessoa' : 'pessoas'}`],
       n && emLigado(emAberto) ? ['Próximo envio', `${anivDia(prox[0].f.proximo)} às 15h, para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}`] : null,
       fora ? ['Não recebem', `${fora}, sem e-mail que funcione na ficha`] : null].filter(Boolean);
