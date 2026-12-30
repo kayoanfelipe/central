@@ -164,8 +164,13 @@
   @media (max-width: 520px) { .stats { grid-template-columns: 1fr; } }
   .stat { background: var(--col); border-radius: 20px; padding: 18px 18px 14px; display: flex; flex-direction: column; min-width: 0; }
   .guia { display: grid; gap: 14px; max-width: 760px; }
-  .jemails { max-width: 760px; }
-  .jemails > p { margin: 0 0 16px; color: var(--ink-2); font-size: 14px; line-height: 1.55; text-wrap: balance; }
+  .jemails { max-width: 760px; margin-top: 16px; }
+  .jemails .agrp > p { margin: -6px 4px 12px; color: var(--muted); font-size: 13px; line-height: 1.5; text-wrap: balance; }
+  .jemails .anm { min-width: 0; flex: 1; }
+  .emsel { flex: none; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .emsel .tag { margin: 0; } .emsel .tag.on { background: var(--dark); color: var(--on-dark); }
+  #e-serie { margin-top: 10px; } #e-ir { margin: 4px 0 16px; }
+  @media (max-width: 560px) { .emsel { flex-direction: column; align-items: flex-end; gap: 4px; } #e-serie button { padding-left: 10px; padding-right: 10px; } }
   .jemails .anm > span { text-wrap: balance; }
   #esheet .seg { margin: 4px 0 14px; }
   .emv { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 14px; background: #111; }
@@ -701,7 +706,7 @@
   #v-membros .search { border: 0; background: var(--col); border-radius: 12px; max-width: none; margin-bottom: 16px; }
   #v-membros .search input { padding: 11px 14px 11px 40px; font-size: 15px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 20 20'/%3E%3C/svg%3E") 14px 50% / 16px no-repeat; }
   #v-membros .search:focus-within { box-shadow: 0 0 0 2px var(--line); }
-  .mlists { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 0 0 26px; }
+  .mlists { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 10px; margin: 0 0 26px; }
   .mlist { appearance: none; border: 0; cursor: pointer; text-align: left; background: var(--col); border-radius: 14px; padding: 12px 14px; color: var(--ink); display: grid; grid-template-columns: auto 1fr; gap: 10px 8px; min-width: 0; transition: transform .12s, background-color .15s; font: inherit; }
   .mlist:hover { background: var(--hover-col); }
   .mlist:active { transform: scale(.98); }
@@ -716,8 +721,7 @@
   .mlist.cur .l { color: var(--on-dark); opacity: .75; }
   .mlist.cur .ic { background: var(--on-dark); color: var(--dark); }
   .mlist.cur.warn .ic { background: var(--error); color: #fff; }
-  @media (max-width: 960px) { .mlists { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .mlists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; } .mlists .mlist:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .mlists { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 22px; } .mlists .mlist:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .mlhead { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
   .mlhead .mcount { margin: 0 0 0 2px; }
   .seg { display: inline-flex; background: var(--col); border-radius: 10px; padding: 2px; gap: 2px; max-width: 100%; }
@@ -753,7 +757,9 @@
   .kmini { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); }
   .kmini i { width: 7px; height: 7px; border-radius: 50%; background: var(--error); display: inline-block; }
   .kmini.ok i { background: #2f9e5f; }
-  @media (max-width: 560px) { .mrow .rt .kmini { display: none; } }
+  .mrow .sb .cel, .mrow .sb .cel + i { display: none; } .mrow .sb i { font-style: normal; }
+  .mrow .mt { min-height: 61px; box-sizing: border-box; }
+  @media (max-width: 560px) { .mrow .rt > span:not(.chev) { display: none; } .mrow .sb .cel, .mrow .sb .cel + i { display: inline; } .mrow .sb .late { color: var(--error); } .mrow .sb .soon { color: var(--ink); } }
   .mav { flex: none; width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(180deg, #a6a6ab, #86868b); color: #fff; display: grid; place-items: center; font-size: 15px; font-weight: 500; letter-spacing: .3px; user-select: none; }
   .mav.fund { background: linear-gradient(180deg, #2E2E2E, #111111); }
   .mav.ex { opacity: .45; }
@@ -826,7 +832,6 @@
     body.msplit #scrim { opacity: 0; pointer-events: none; }
     body.msplit main { max-width: none; margin: 0; padding-right: 564px; }
     body.msplit #msheet { top: var(--toph, 60px); box-shadow: none; border-left: 1px solid var(--line); }
-    body.msplit .mlists { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
 
   /* ===== Kanbans e Hoje no estilo Apple ===== */
@@ -922,6 +927,7 @@
       <a href="#parceiros" data-v="parceiros"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5h13v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M7.5 7.5V5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/><path d="M3.5 11.5h13"/></svg><span class="nl">Parceiros</span></a>
       <a href="#tarefas" data-v="tarefas"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.8 10.2l2.2 2.2 4.4-4.6"/></svg><span class="nl">Tarefas</span><span class="dot" hidden></span></a>
       <a href="#jornada" data-v="jornada"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="15" r="1.8"/><circle cx="15.5" cy="5" r="1.8"/><path d="M6.3 15H12a2.5 2.5 0 0 0 0-5H8a2.5 2.5 0 0 1 0-5h5.7"/></svg><span class="nl">Jornada</span></a>
+      <a href="#emails" data-v="emails"><svg class="ni" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4.5" width="14.4" height="11" rx="2"/><path d="m3.5 6 6.5 5 6.5-5"/></svg><span class="nl">E-mails</span></a>
     </nav>
     <div class="right">
       <button class="link" id="refresh">Atualizar</button>
@@ -963,7 +969,7 @@
 
     <section id="v-membros" hidden>
       <div class="mhead"><h1 class="page">Membros</h1><span style="display:flex;gap:8px"><button class="btn sm ghost-b" id="k-novo">Novo contrato</button><button class="btn sm" id="m-novo">Novo membro</button></span></div>
-      <div class="input search"><input id="mbusca" type="search" placeholder="Buscar por nome, cidade, mercado, plataforma…" autocomplete="off"></div>
+      <div class="input search"><input id="mbusca" type="search" placeholder="Nome, cidade, mercado ou plataforma" autocomplete="off"></div>
       <div class="mlists" id="mfazer" aria-label="Para fazer"></div>
       <div class="mlhead"><div class="seg" id="mfilter" role="group" aria-label="Quem aparece"></div><div class="mcount" id="mcount"></div></div>
       <div class="mgrid" id="mgrid"></div>
@@ -992,12 +998,17 @@
 
     <section id="v-jornada" hidden>
       <h1 class="page" style="margin-bottom:6px" id="j-h1">Jornada do membro</h1>
-      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado</button><button data-j="posicionamento" aria-pressed="false">Posicionamento</button><button data-j="emails" aria-pressed="false">E-mails</button></div>
+      <div class="seg" id="jtroca" role="group" aria-label="Qual jornada" style="margin-bottom:14px"><button class="cur" data-j="membro" aria-pressed="true">Membro</button><button data-j="convidado" aria-pressed="false">Convidado</button><button data-j="posicionamento" aria-pressed="false">Posicionamento</button></div>
       <p class="jsub" id="j-sub">Do momento em que a pessoa aplica até a vida dentro do grupo. Toque numa etapa para editar o que ela é, quem cuida e o que ajustar.</p>
       <div class="jsum" id="jsum"></div>
       <div class="jmap" id="jmap"></div>
       <div class="guia" id="guia" hidden></div>
-      <div class="jemails" id="jemails" hidden></div>
+    </section>
+
+    <section id="v-emails" hidden>
+      <h1 class="page">E-mails</h1>
+      <div class="seg" id="emfiltro" role="group" aria-label="Quem envia"></div>
+      <div class="jemails" id="jemails"></div>
     </section>
 
     <section id="v-parceiros" hidden>
@@ -1341,7 +1352,9 @@
   </div>
   <div class="body">
     <div class="seg" id="e-lang" role="group" aria-label="Idioma do e-mail"><button data-l="pt" aria-pressed="true">Português</button><button data-l="en" aria-pressed="false">Inglês</button></div>
+    <div class="seg" id="e-serie" role="group" aria-label="Qual e-mail da sequência" hidden></div>
     <dl class="list" id="e-list"></dl>
+    <button class="btn sm ghost-b" type="button" id="e-ir" hidden>Ver quem falta</button>
     <div class="emv"><iframe id="e-ver" title="Como o e-mail chega" sandbox="allow-same-origin"></iframe></div>
   </div>
 </aside>
@@ -1513,9 +1526,11 @@
     raioX: () => api('pesquisa_raio_x?select=criado_em,trafego,plataformas,pagamento,conta_dolar,vende_fora&order=criado_em.asc'),
     pesquisas: () => api('pesquisas?select=id,slug,titulo,sub,perguntas,aberta,criada_em,fechada_em&order=criada_em.desc'),
     // Modelos dos e-mails (201-emails-e-aniversario.sql): a lista vem sem o corpo, que só é lido ao abrir.
-    emails: () => api('emails_modelo?select=chave,origem,nome,quando,assunto,assunto_en,atualizado_em&order=origem.desc,ordem.asc'),
+    emails: () => api('emails_modelo?select=chave,origem,tipo,serie,agenda,nome,quando,nota,assunto,assunto_en&order=ordem.asc'),
     emailCorpo: chave => api(`emails_modelo?chave=eq.${chave}&select=html,html_en`),
     emailsFila: () => api('emails_fila?chave=eq.aniversario&select=nome,estado,criado_em,enviado_em&order=id.desc&limit=30'),
+    emailsLigados: () => api('rpc/emails_ligados', { method: 'POST', body: '{}' }),
+    fichaLembretes: () => api('rpc/ficha_lembretes', { method: 'POST', body: '{}' }),
     respostasPesquisa: id => api(`pesquisa_respostas?select=criado_em,respostas&pesquisa_id=eq.${id}&order=criado_em.asc`).then(l => l.map(r => ({ criado_em: r.criado_em, ...r.respostas }))),
     addParceiro: b => api('parceiros', { method: 'POST', body: JSON.stringify(b) }).then(r => r[0]),
     patchParceiro: (id, b) => api(`parceiros?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(b) }),
@@ -1597,7 +1612,7 @@
     apls = a; ideias = i; membros = m; conexoes = c; etapas = j; contatos = ct; contratos = k.filter(x => x.publico !== 'patrocinio'); contratosP = k.filter(x => x.publico === 'patrocinio'); tarefas = tf; parceiros = pa; convitesM = cm; renovRevs = rr;
     // Sem a tabela (migração 37 não rodada), mostra os atalhos fixos, sem edição.
     atalhos = at || ATALHOS.map(([titulo, sub, url], n) => ({ id: null, titulo, sub, url, ordem: n + 1 }));
-    try { [emailsM, emailsF] = await Promise.all([db.emails(), db.emailsFila()]); } catch { emailsM = []; emailsF = []; } // sem a 201 rodada, a parte fica vazia
+    try { [emailsM, emailsF, emailsL, fichaL] = await Promise.all([db.emails(), db.emailsFila(), db.emailsLigados(), db.fichaLembretes()]); } catch { emailsM = []; emailsF = []; emailsL = []; fichaL = []; } // sem a 203 rodada, a parte fica vazia
     try { fichasM = await db.fichasM(); } catch { fichasM = []; } // sem a 127 rodada, a aba fica vazia
     try { guia = await db.guia(); } catch { guia = []; } // aba Posicionamento (133)
     try { particula = await db.particula(); waLig = await db.particulaApelidos(); } catch { particula = false; } // sem a 136, o cartão não aparece
@@ -1608,8 +1623,8 @@
   }
 
   /* ---------------- Navegação ---------------- */
-  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha', 'jornada']; // Jornada saiu e voltou em 13/12/2026, com o Posicionamento dentro
-  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', ideias: 'Ideias' };
+  const VIEWS = ['hoje', 'aplicacoes', 'membros', 'parceiros', 'tarefas', 'pesquisas', 'renovacao', 'ficha', 'jornada', 'emails']; // Jornada saiu e voltou em 13/12/2026, com o Posicionamento dentro
+  const TITULO = { hoje: 'Central', aplicacoes: 'Aplicações', membros: 'Membros', parceiros: 'Parceiros', tarefas: 'Tarefas', pesquisas: 'Pesquisas', renovacao: 'Renovação', ficha: 'Ficha', receber: 'Receber', jornada: 'Jornada do membro', emails: 'E-mails', ideias: 'Ideias' };
   // #convidados: mesmo quadro de Aplicações, só com quem aplicou pelo convite de um membro (convite_membro_id, migração 55).
   let aplModo = 'membro';
   function route() {
@@ -1626,7 +1641,7 @@
   const medeTopo = () => { const t = $('.top'); if (t) document.documentElement.style.setProperty('--toph', t.offsetHeight + 'px'); };
   window.addEventListener('resize', medeTopo); setTimeout(medeTopo, 0);
 
-  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderIdeias(); renderTarefas(); renderNav(); }
+  function renderAll() { renderHoje(); renderBoard(); renderMembros(); renderParceiros(); renderPesquisas(); renderRenovacao(); renderFichas(); renderJornada(); renderEmails(); renderIdeias(); renderTarefas(); renderNav(); }
   // Posicionamento (133), dentro da Jornada: cada parte é um bloco; linha "1. ..." vira item numerado, o que vem antes do primeiro ":" fica em negrito.
   function renderGuia() {
     // Negrito no rótulo ("Boas-vindas: ...") só quando todos os itens da lista têm rótulo; senão, uma regra solta ficaria em negrito.
@@ -2477,7 +2492,7 @@
   // Quem aparece (status) e o que a equipe tem para fazer (filas de trabalho).
   // Veteranos: quem está desde o começo, sem pagar (58-veteranos.sql). Convidados: quem entra pelo convite de membro, por 3 meses.
   const MQUEM = [['atuais', 'Ativos'], ['veterano', 'Veteranos'], ['convidado', 'Convidados'], ['ex', 'Ex-membros'], ['todos', 'Todos']];
-  const MFAZER = [['chamar', 'Acompanhamento'], ['renov', 'Renovações'], ['cobrar', 'Cobranças'], ['aneis', 'Anéis'], ['aniv', 'Aniversários'], ['contratos', 'Contratos']];
+  const MFAZER = [['chamar', 'Acompanhamento'], ['renov', 'Renovações'], ['cobrar', 'Cobranças'], ['aneis', 'Anéis'], ['aniv', 'Aniversários'], ['fichas', 'Fichas'], ['contratos', 'Contratos']];
   const MFILTROS = [...MQUEM, ...MFAZER];
   let mfiltro = 'atuais', mbusca = '', memId = null;
   const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -2557,6 +2572,7 @@
     if (k === 'aneis') return membros.filter(anelPendente).length;
     if (k === 'aniv') return membros.filter(anivPerto).length;
     if (k === 'renov') return membros.filter(precisaRenovar).length;
+    if (k === 'fichas') return fichaFaltam().length;
     if (k === 'cobrar') return kCobrancas().filter(x => x.px && x.px.dias <= 7).length;
     if (k === 'contratos') return contratos.filter(x => ['enviado', 'preenchido', 'aceito'].includes(x.status)).length;
     const s = mfiltro, b = mbusca; mfiltro = k; mbusca = ''; const n = filtrarMembros().length; mfiltro = s; mbusca = b; return n; }
@@ -2584,7 +2600,7 @@
   const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const IC_MSG = IC('<path d="M4 5.5h16v10.5H9.5L5 20v-4H4z"/>'), IC_DOC = IC('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>');
   const IC_OK = IC('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.3l2.4 2.4 4.6-5"/>'), IC_MAIS = IC('<path d="M12 5v14M5 12h14"/>');
-  const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), aniv: IC('<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3.5 10h17M12 10v10M12 10C10 6 6 5.5 6.5 8c.3 1.5 3 2 5.5 2zM12 10c2-4 6-4.5 5.5-2-.3 1.5-3 2-5.5 2z"/>'), contratos: IC_DOC };
+  const MICONE = { chamar: IC_MSG, renov: IC('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/>'), cobrar: IC('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>'), aneis: IC('<circle cx="12" cy="14.5" r="5.5"/><path d="M9.5 4.5h5L13 8.5h-2z"/>'), aniv: IC('<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3.5 10h17M12 10v10M12 10C10 6 6 5.5 6.5 8c.3 1.5 3 2 5.5 2zM12 10c2-4 6-4.5 5.5-2-.3 1.5-3 2-5.5 2z"/>'), fichas: IC('<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M5.8 16c.5-1.7 1.7-2.5 3.2-2.5s2.7.8 3.2 2.5M14.5 10h3.5M14.5 13.5h3.5"/>'), contratos: IC_DOC };
   function marcaSel() { document.querySelectorAll('#mgrid .mrow').forEach(r => r.classList.toggle('sel', r.dataset.id === memId)); }
   function renderMembros() {
     const nConv = convitesM.filter(c => c.status === 'ativo').length + fichasSemConvite().length;
@@ -2597,6 +2613,7 @@
     if (mfiltro === 'renov') { $('#mgrid').classList.add('alist'); renderRenovacoes(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'convidado') { $('#mgrid').classList.add('alist'); renderConvidados(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'aniv') { $('#mgrid').classList.add('alist'); renderAniversarios(termos); if (memId) fillMembro(byId(memId)); return; }
+    if (mfiltro === 'fichas') { $('#mgrid').classList.add('alist'); renderFichasFaltam(termos); if (memId) fillMembro(byId(memId)); return; }
     if (mfiltro === 'chamar' || mfiltro === 'aneis') { $('#mgrid').classList.add('alist'); renderAcompanhamento(termos); if (memId) fillMembro(byId(memId)); return; }
     $('#mgrid').classList.remove('alist'); $('#mgrid').classList.add('mlv');
     const list = filtrarMembros();
@@ -2606,8 +2623,8 @@
       const d = diasAte(m.vencimento), v = venceTxt(m), ks = kSt(m);
       const tr = termos.length && !list.porNome ? trecho(m, termos) : '';
       const l0 = norm(m.nome).trim().charAt(0).toUpperCase(), cab = !termos.length && l0 !== letra ? `<div class="mletter">${esc(l0)}</div>` : ''; letra = l0;
-      const sub = [m.status !== 'ativo' ? STATUS[m.status] : '', m.cidade].filter(Boolean).map(esc).join(' · ');
-      return `${cab}<button class="mrow${m.id === memId ? ' sel' : ''}" data-id="${m.id}">${avatar(m)}<span class="mt"><span class="tx"><div class="nm">${esc(m.nome)}</div><div class="sb">${sub}</div>${tr ? `<div class="snip">${esc(tr)}</div>` : ''}</span>
+      const sub = [v && atual(m) ? `<span class="cel ${d < 0 ? 'late' : d <= 30 ? 'soon' : ''}">${v}</span>` : '', ...[m.status !== 'ativo' ? STATUS[m.status] : '', m.cidade].filter(Boolean).map(esc)];
+      return `${cab}<button class="mrow${m.id === memId ? ' sel' : ''}" data-id="${m.id}">${avatar(m)}<span class="mt"><span class="tx"><div class="nm">${esc(m.nome)}</div><div class="sb">${sub.filter(Boolean).join('<i> · </i>')}</div>${tr ? `<div class="snip">${esc(tr)}</div>` : ''}</span>
         <span class="rt">${v && atual(m) ? `<span class="${d < 0 ? 'late' : d <= 30 ? 'soon' : ''}">${v}</span>` : ''}${ks ? `<span class="kmini${ks.ok ? ' ok' : ''}" title="${ks.txt}"><i></i>${ks.ok ? 'Assinado' : 'Não assinado'}</span>` : ''}</span><span class="chev" aria-hidden="true"></span></span></button>`;
     }).join('') : '<div class="empty">Ninguém encontrado</div>';
     if (memId) fillMembro(byId(memId));
@@ -2815,11 +2832,12 @@
     if (atual(m)) h += `<div class="moves"${h ? ' style="margin-top:10px"' : ''}><button class="move" type="button" data-flink="1">Copiar link da ficha</button></div>`;
     $('#m-ficha').innerHTML = h ? `<div class="sec">Da ficha</div><div class="rrev" style="margin-bottom:4px">${h}</div>` : '';
   }
-  $('#m-ficha').addEventListener('click', e => {
-    const b = e.target.closest('[data-flink]'), m = byId(memId); if (!b || !m) return;
+  $('#m-ficha').addEventListener('click', e => { const b = e.target.closest('[data-flink]'); if (b) copiaFicha(b, byId(memId)); });
+  function copiaFicha(b, m) {
+    if (!m) return;
     const ab = fichaAberta(m); if (ab) return copia(FICHA_URL + ab.token);
     copiaLinkNovo(b, m, async () => { const v = await db.gerarFicha(m.id); fichasM = [v, ...fichasM.filter(y => y.id !== v.id)]; return FICHA_URL + v.token; });
-  });
+  }
   $('#fi-board').addEventListener('click', e => { const c = e.target.closest('[data-fi]'); if (!c) return; close(); rvId = null; fiId = c.dataset.fi; fillFicha(fichasM.find(f => f.id === fiId)); sheetOn($('#rsheet')); });
   $('#rsheet').addEventListener('click', e => { if (e.target.closest('[data-rvmem]')) { fiId = null; return; } const p = e.target.closest('[data-fipass]'); if (p) { e.preventDefault(); passaFicha(p.dataset.fipass); } });
   $('#fi-colnav').addEventListener('click', e => { const b = e.target.closest('[data-ci]'); if (!b) return; const c = $('#fi-board').children[+b.dataset.ci]; $('#fi-board').scrollTo({ left: c.offsetLeft - $('#fi-board').children[0].offsetLeft, behavior: 'smooth' }); });
@@ -2908,7 +2926,7 @@
     const s = (id, txt, late) => { const el = $('#' + id); el.textContent = txt || ''; el.classList.toggle('late', !!late); };
     s('fsr-renov', v || 'sem data', d !== null && d < 0); s('fsr-acomp', p ? prazoTxt(p) : 'só para ativos', p && p.dias < 0); s('fsr-anel', anelTxt || '—');
     const ks = kSt(m); s('fsr-contrato', ks ? ks.txt : 'sem contrato'); s('fsr-tarefas', nT ? `${nT} ${nT === 1 ? 'aberta' : 'abertas'}` : 'nenhuma'); s('fsr-conex', nC ? String(nC) : 'nenhuma');
-    { const an = anivPerto(m); s('fsr-dados', an ? 'aniversário ' + anivTxt(an) : '', false); }
+    { const an = anivPerto(m); s('fsr-dados', an ? 'aniversário ' + anivTxt(an) : atual(m) ? faltaTxt(m) : '', false); }
     $('#fs-contrato').hidden = !contratosDe(m.id).length; $('#fs-tarefas').hidden = !nT;
     $('#fs-anel').hidden = !temAnel(m);
     if (abrindo) {
@@ -2941,7 +2959,7 @@
     if (campo === 'anel') m.anel_desde = hojeISO();
     const antes = m[campo]; m[campo] = valor; m.ultima_atualizacao = hojeISO();
     try { await db.patchMembro(id, { [campo]: valor }); if (campo.startsWith('end_') && cidadeDoEnd(m)) m.cidade = cidadeDoEnd(m); $('#m-saved').textContent = 'Salvo'; renderMembros(); renderHoje();
-      if (campo === 'aniversario' && memId === id) fichaResumo(m);
+      if ((['aniversario', 'email', 'telefone'].includes(campo) || campo.startsWith('end_')) && memId === id) fichaResumo(m);
       // Com a medida em mãos, o anel fica em "Enviar para produção" até o Kayoan mandar fazer.
       if (campo === 'anel_tamanho' && valor && (!m.anel || m.anel === 'falta medida')) { await salvaMembro(id, 'anel', 'enviar para produção'); if (memId === id) fillMembro(m, true); toast('Medida anotada. Falta enviar para produção.'); } }
     catch (e) { m[campo] = antes; fillMembro(m, true); fail(e, 'Não foi possível salvar'); }
@@ -3273,17 +3291,23 @@
     renderPesquisas();
   }
   const pqPct = (n, d) => d ? Math.round(n / d * 100) : 0;
-  /* ---------- Jornada › E-mails (201-emails-e-aniversario.sql, 29/12/2026) ----------
-     Os modelos de e-mail do The Group, só para ver, separados por quem envia: a central e o aplicativo.
-     Os do aplicativo são da sessão Dev · App iOS, que grava as linhas com origem = 'app'. */
-  let emailsM = [], emailsF = [], emAberto = null, emCorpo = null, emLang = 'pt';
-  const EM_GRUPOS = [['central', 'Da central'], ['app', 'Do aplicativo']];
-  const emExemplo = t => String(t || '').split('{{primeiro_nome}}').join('Marcelo');
+  /* ---------- E-mails (201 e 203, 29/12/2026) ----------
+     Todos os e-mails do The Group, só para ver, separados pelo que faz cada um sair. Os do aplicativo são da sessão Dev · App iOS.
+     Ninguém envia por aqui: os programados são do agendamento do banco e os de "Quando você pedir" saem quando o Kayoan pede. */
+  let emailsM = [], emailsF = [], emailsL = [], fichaL = [], emFiltro = 'todos', emAberto = null, emCorpo = null, emLang = 'pt';
+  const EM_QUEM = [['todos', 'Todos'], ['central', 'Da central'], ['app', 'Do aplicativo']];
+  const EM_TIPOS = [['programado', 'Programados', 'Saem sozinhos, na hora marcada.'], ['pedido', 'Quando você pedir', 'Já estão prontos. Nada sai sem você pedir.'], ['evento', 'Quando a pessoa faz algo', 'Saem sozinhos na mesma hora.']];
+  const emExemplo = t => String(t || '').split('{{primeiro_nome}}').join('Marcelo').split('{{link}}').join('https://aplicar.ogrupo.com.br/ficha');
+  const emLigado = x => !x.agenda || emailsL.includes(x.agenda);
+  const emSerie = x => x.serie ? emailsM.filter(y => y.serie === x.serie) : [x];
+  const emSelo = x => (x.origem === 'app' && emFiltro === 'todos' ? '<span class="tag">Aplicativo</span>' : '') + (x.tipo === 'programado' ? `<span class="tag${emLigado(x) ? ' on' : ''}">${emLigado(x) ? 'Ligado' : 'Desligado'}</span>` : '');
   function renderEmails() {
-    const linha = x => `<button class="arow prow" type="button" data-em="${x.chave}"><span class="anm"><b>${esc(x.nome)}</b><span>${esc(x.quando)}</span></span></button>`;
-    $('#jemails').innerHTML = `<p>Os e-mails que o The Group envia, do jeito que a pessoa recebe. Toque em um para ver.</p>`
-      + EM_GRUPOS.map(([k, n]) => { const l = emailsM.filter(x => x.origem === k); return `<section class="agrp"><h3>${n} <span>${l.length}</span></h3>${l.map(linha).join('') || '<div class="venc" style="margin:0 0 8px">Nenhum e-mail aqui ainda.</div>'}</section>`; }).join('');
+    if ($('#v-emails').hidden) return;
+    $('#emfiltro').innerHTML = EM_QUEM.map(([k, l]) => `<button class="${emFiltro === k ? 'cur' : ''}" data-f="${k}" aria-pressed="${emFiltro === k}">${l}</button>`).join('');
+    const vis = emailsM.filter(x => (emFiltro === 'todos' || x.origem === emFiltro) && emSerie(x)[0] === x);
+    $('#jemails').innerHTML = EM_TIPOS.map(([k, n, sub]) => { const l = vis.filter(x => x.tipo === k); return l.length ? `<section class="agrp"><h3>${n} <span>${l.length}</span></h3><p>${sub}</p>${l.map(x => `<button class="arow prow" type="button" data-em="${x.chave}"><span class="anm"><b>${esc(x.nome)}</b><span>${esc(x.quando)}</span></span><span class="emsel">${emSelo(x)}</span></button>`).join('')}</section>` : ''; }).join('') || '<div class="empty">Nenhum e-mail aqui ainda.</div>';
   }
+  $('#emfiltro').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { emFiltro = b.dataset.f; renderEmails(); } });
   $('#jemails').addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (b) abrirEmail(b.dataset.em); });
   // Aniversário: quem recebe a seguir, quem recebeu por último e quem fica de fora por falta de data ou de e-mail.
   function emAniversario() {
@@ -3296,21 +3320,34 @@
       semMail.length ? ['Sem e-mail na ficha', semMail.map(x => x.m.nome).join(', ')] : null,
       sem ? ['Sem data na ficha', `${sem} ${sem === 1 ? 'membro não recebe' : 'membros não recebem'}`] : null].filter(Boolean);
   }
+  // Lembrete da ficha: quantos faltam e quando sai o próximo. Os nomes ficam em Membros › Fichas.
+  function emFicha() {
+    const l = fichaFaltam(), prox = l.filter(x => x.f.proximo).sort((a, b) => a.f.proximo < b.f.proximo ? -1 : 1), n = prox.length ? prox.filter(x => x.f.proximo === prox[0].f.proximo).length : 0, fora = l.filter(x => !x.f.proximo).length;
+    return [['Sequência', 'Quatro e-mails. Depois do quarto, volta ao segundo, até a pessoa preencher. Quem já tem o endereço no cadastro não recebe o segundo'], ['Faltam preencher', `${l.length} ${l.length === 1 ? 'pessoa' : 'pessoas'}`],
+      n && emLigado(emAberto) ? ['Próximo envio', `${anivDia(prox[0].f.proximo)} às 15h, para ${n} ${n === 1 ? 'pessoa' : 'pessoas'}`] : null,
+      fora ? ['Não recebem', `${fora}, sem e-mail que funcione na ficha`] : null].filter(Boolean);
+  }
   async function abrirEmail(chave) {
     const x = emailsM.find(y => y.chave === chave); if (!x) return;
-    close(); emAberto = x; emCorpo = null; emLang = 'pt'; mostraEmail(); sheetOn($('#esheet')); $('#esheet .body').scrollTop = 0;
+    if (!emAberto || emAberto.serie !== x.serie || !x.serie) { close(); emLang = 'pt'; }
+    emAberto = x; emCorpo = null; mostraEmail(); sheetOn($('#esheet')); $('#esheet .body').scrollTop = 0;
     try { const r = await db.emailCorpo(chave); if (emAberto === x) { emCorpo = r && r[0]; mostraEmail(); } }
     catch (err) { fail(err, 'Não foi possível abrir o e-mail'); }
   }
   function mostraEmail() {
-    const x = emAberto, en = emLang === 'en';
+    const x = emAberto, en = emLang === 'en', s = emSerie(x);
     $('#e-nome').textContent = x.nome; $('#e-origem').textContent = x.origem === 'app' ? 'E-mail do aplicativo' : 'E-mail da central';
+    $('#e-serie').hidden = s.length < 2; $('#e-serie').innerHTML = s.length < 2 ? '' : s.map((y, i) => `<button class="${y === x ? 'cur' : ''}" data-em="${y.chave}" aria-pressed="${y === x}">${i + 1}º e-mail</button>`).join('');
     $('#e-lang').hidden = !x.assunto_en;
     $('#e-lang').querySelectorAll('button').forEach(b => { const on = b.dataset.l === emLang; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
-    const l = [['Quando sai', x.quando], ['Assunto', emExemplo(en ? x.assunto_en : x.assunto)], ...(x.chave === 'aniversario' ? emAniversario() : [])];
+    const l = [[x.tipo === 'pedido' ? 'Envio' : 'Quando sai', x.quando], x.tipo === 'programado' ? ['Situação', emLigado(x) ? 'Ligado' : 'Desligado, não sai para ninguém'] : null, x.nota ? ['Observação', x.nota] : null,
+      ['Assunto', emExemplo(en ? x.assunto_en : x.assunto)], ...(x.chave === 'aniversario' ? emAniversario() : x.serie === 'ficha' ? emFicha() : [])].filter(Boolean);
     $('#e-list').innerHTML = l.map(([k, v]) => `<div class="row"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('#e-ir').hidden = x.serie !== 'ficha';
     $('#e-ver').srcdoc = emCorpo ? emExemplo((en && emCorpo.html_en) || emCorpo.html) : '<body style="margin:0;background:#111"></body>';
   }
+  $('#e-serie').addEventListener('click', e => { const b = e.target.closest('[data-em]'); if (b && b.dataset.em !== emAberto.chave) abrirEmail(b.dataset.em); });
+  $('#e-ir').addEventListener('click', () => { close(); mfiltro = 'fichas'; mbusca = ''; $('#mbusca').value = ''; location.hash = 'membros'; });
   $('#e-ver').addEventListener('load', () => { const f = $('#e-ver'), d = f.contentDocument; if (emCorpo && d && d.body) f.style.height = Math.max(320, d.body.firstElementChild ? d.body.scrollHeight : 0) + 'px'; });
   $('#e-lang').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === emLang) return; emLang = b.dataset.l; mostraEmail(); });
   $('#e-fechar').addEventListener('click', close);
@@ -3651,9 +3688,8 @@
   function renderJornada() {
     document.querySelectorAll('#jtroca [data-j]').forEach(b => { const on = b.dataset.j === jornadaAtual; b.classList.toggle('cur', on); b.setAttribute('aria-pressed', on); });
     // Posicionamento (13/12/2026): o guia da equipe (tabela guia, 133) aparece no lugar das etapas.
-    const pos = jornadaAtual === 'posicionamento', em = jornadaAtual === 'emails';
-    ['#j-sub', '#jsum', '#jmap'].forEach(x => { $(x).hidden = pos || em; }); $('#guia').hidden = !pos; $('#jemails').hidden = !em;
-    if (em) { $('#j-h1').textContent = 'E-mails'; renderEmails(); return; }
+    const pos = jornadaAtual === 'posicionamento';
+    ['#j-sub', '#jsum', '#jmap'].forEach(x => { $(x).hidden = pos; }); $('#guia').hidden = !pos;
     if (pos) { $('#j-h1').textContent = 'Posicionamento'; renderGuia(); return; }
     const num = numeroDe();
     const J = JORNADAS[jornadaAtual], cont = s => etapasJ().filter(e => e.status === s).length;
@@ -3850,6 +3886,22 @@
     $('#mgrid').innerHTML = g.length ? g.map(([t, l]) => `<section class="agrp"><h3>${t} <span>${l.length}</span></h3>${l.join('')}</section>`).join('')
       : '<div class="empty" style="grid-column:1/-1">Ninguém encontrado</div>';
   }
+  /* Fichas (29/12/2026): quem ainda não preencheu a ficha, o que falta no cadastro e quantos lembretes já recebeu.
+     Primeiro quem precisa de alguém da equipe: sem e-mail que funcione e quem já recebeu os quatro. */
+  const faltaCad = m => [!isoOk(m.aniversario) && 'aniversário', !(m.end_rua || m.end_cep) && 'endereço', !(m.email || '').trim() && 'e-mail', !(m.telefone || '').trim() && 'telefone'].filter(Boolean);
+  const faltaTxt = m => { const l = faltaCad(m); return l.length ? `${l.length > 1 ? 'faltam' : 'falta'} ${l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : l[0]}` : ''; };
+  const fichaFaltam = () => fichaL.map(f => ({ f, m: byId(f.membro_id) })).filter(x => x.m && atual(x.m) && !fichaDe(x.m));
+  function renderFichasFaltam(termos) {
+    const todos = fichaFaltam().sort((a, b) => a.m.nome.localeCompare(b.m.nome, 'pt-BR')), l = todos.filter(x => !termos.length || termos.every(t => norm(x.m.nome).includes(t)));
+    const lig = emailsL.includes('email-ficha'), fora = x => !(x.m.email || '').trim() || x.f.recusado;
+    $('#mcount').textContent = `Quem ainda não preencheu a ficha · ${lig ? 'o e-mail sai sozinho às 15h, a cada 7 dias, até a pessoa preencher' : 'o e-mail que lembra a cada 7 dias está desligado'}`;
+    const linha = ({ f, m }) => { const wa = waLink(m.telefone), env = f.enviados ? `${f.enviados} ${f.enviados === 1 ? 'e-mail' : 'e-mails'}, o último em ${anivDia(f.ultimo)}` : lig ? 'nenhum e-mail ainda' : '';
+      const falta = faltaTxt(m) || 'faltam só as preferências', txt = [falta[0].toUpperCase() + falta.slice(1), f.recusado ? 'o endereço de e-mail foi recusado' : env].filter(Boolean).join(' · ');
+      return `<div class="arow"><button class="anm" data-open="${m.id}"><b>${esc(m.nome)}</b><span>${esc(txt)}</span></button>
+        <span class="aact">${wa ? `<a class="abtn" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="abtn pri" data-flinkm="${m.id}">Copiar link</button></span></div>`; };
+    const g = [['Sem e-mail que funcione', l.filter(fora)], ['Já receberam quatro e-mails ou mais', l.filter(x => !fora(x) && x.f.enviados >= 4)], ['Ainda não preencheram', l.filter(x => !fora(x) && x.f.enviados < 4)]].filter(x => x[1].length);
+    $('#mgrid').innerHTML = g.length ? g.map(([t, xs]) => `<section class="agrp"><h3>${t} <span>${xs.length}</span></h3>${xs.map(linha).join('')}</section>`).join('') : `<div class="empty" style="grid-column:1/-1">${todos.length ? 'Ninguém encontrado' : 'Todo mundo preencheu a ficha'}</div>`;
+  }
   function renderAcompanhamento(termos) {
     const bate = m => !termos.length || termos.every(t => norm(m.nome).includes(t));
     if (mfiltro === 'chamar') {
@@ -3893,6 +3945,7 @@
     const cm = e.target.closest('[data-cmlib],[data-cmfim],[data-cmbonus]'); if (cm) { e.stopPropagation(); cmAcao(cm); return; }
     const ch = e.target.closest('[data-chamei]'); if (ch) { e.stopPropagation(); const p = proximoContato(byId(ch.dataset.chamei)); registraContato(ch.dataset.chamei, 'trimestral'); return; }
     const af = e.target.closest('[data-anf]'); if (af) { e.preventDefault(); e.stopPropagation(); anelFiltro = af.dataset.anf; renderMembros(); return; }
+    const fl = e.target.closest('[data-flinkm]'); if (fl) { e.stopPropagation(); copiaFicha(fl, byId(fl.dataset.flinkm)); return; }
     const an = e.target.closest('[data-anel]'); if (an) { e.stopPropagation(); salvaMembro(an.dataset.anel, 'anel', an.dataset.v).then(() => toast(`Anel: ${ANEL[an.dataset.v].toLowerCase()}`)); return; }
     // O link "ficha" da lista de contratos é <a href="#">: sem o preventDefault, a página voltava para o Hoje.
     const ap = e.target.closest('[data-apl]'); if (ap) { e.preventDefault(); e.stopPropagation(); openApl(ap.dataset.apl); return; }
@@ -4650,6 +4703,9 @@
       emails: () => fetch('emails-previa.json').then(r => r.json()).catch(() => []),
       emailCorpo: chave => fetch('emails-previa.json').then(r => r.json()).then(l => l.filter(x => x.chave === chave)),
       emailsFila: () => wait([{ nome: 'Carla Exemplo', estado: 'enviado', criado_em: ago(2), enviado_em: ago(2) }]),
+      emailsLigados: () => wait(['lembrete-mensagens', ...(new URLSearchParams(location.search).has('ligado') ? ['email-ficha', 'email-aniversario'] : [])]),
+      fichaLembretes: async () => { await carregaCofre(); const h = hojeISO(), l = new URLSearchParams(location.search).has('ligado');
+        return M.filter(m => m.status !== 'removido' && !(m.status === 'convidado' && m.vencimento && m.vencimento < h) && !FI.some(f => f.membro_id === m.id && f.respondido_em)).map((m, i) => { const n = l ? [1, 2, 2, 3, 4, 5, 1][i % 7] : 0, u = n ? maisDias(h, -(i % 7)) : null; return { membro_id: m.id, enviados: n, ultimo: u, recusado: l && i === 9, proximo: m.email ? (u ? maisDias(u, 7) : h) : null }; }); },
       // Números de exemplo da prévia.
       metricas: p => {
         const k = { 1: 1 / 7, 7: 1, 30: 4.2 }[p], r = x => Math.round(x * k);
